@@ -58,7 +58,9 @@ final class AppTest extends TestCase
         $datos = sys_get_temp_dir() . '/aguasincal-nueva-' . bin2hex(random_bytes(4));
         $clave = (new App(dirname(__DIR__), $datos, ['entorno' => 'produccion']))->clave();
         $this->assertGreaterThanOrEqual(32, strlen($clave));
-        $this->assertSame('0600', substr(sprintf('%o', fileperms($datos . '/app.key')), -4));
+        if (PHP_OS_FAMILY !== 'Windows') { // Windows no tiene permisos Unix; el servidor sí
+            $this->assertSame('0600', substr(sprintf('%o', fileperms($datos . '/app.key')), -4));
+        }
         $this->assertSame($clave, (new App(dirname(__DIR__), $datos, ['entorno' => 'produccion']))->clave(), 'Se reutiliza');
     }
 

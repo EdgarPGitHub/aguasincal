@@ -55,7 +55,7 @@ final class Comprobaciones
         $validas = array_fill_keys(array_keys($paginas), true);
         $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($salida, \FilesystemIterator::SKIP_DOTS));
         foreach ($it as $f) {
-            $rel = substr($f->getPathname(), strlen($salida));
+            $rel = str_replace('\\', '/', substr($f->getPathname(), strlen($salida))); // Windows usa «\»
             $validas[$rel] = true;
             if (str_ends_with($rel, '/index.php') || str_ends_with($rel, '/index.html')) {
                 $validas[substr($rel, 0, -strlen(basename($rel)))] = true;

@@ -32,7 +32,7 @@ foreach (['TELEFONO', 'WHATSAPP'] as $variable) {
 }
 
 $salida = $op['salida'] ?? $raiz . '/dist';
-if (!str_starts_with($salida, '/')) {
+if (!str_starts_with($salida, '/') && !preg_match('#^[A-Za-z]:[\\\\/]#', $salida)) { // absoluta en Linux o Windows
     $salida = getcwd() . '/' . $salida;
 }
 $opciones = [
