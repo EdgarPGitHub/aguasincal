@@ -26,7 +26,7 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
   405, sin X-Powered-By, robots, títulos). Pendientes menores: og:image, HSTS con includeSubDomains (revisar antes
   que todos los subdominios del hosting van por HTTPS), registro CAA en el DNS y token del formulario de un solo uso.
 - 1.429 municipios con datos del SINAC (1.299 páginas de municipio indexables), 62 empresas en el directorio
-  (`data/empresas.csv`), 10 guías, 6 servicios, 1 vídeo. Los datos del SINAC se actualizan y publican solos cada lunes.
+  (`data/empresas.csv`), 10 guías, 6 servicios, 2 vídeos. Los datos del SINAC se actualizan y publican solos cada lunes.
 - **Despliegue incremental:** solo se suben los archivos que cambian (huellas en `aguasincal-data/subida-*.sha1`): ~1–2 min
   en vez de ~12. Con más de 400 cambios, o con «Subir toda la web» al lanzarlo a mano, se sube todo.
 - Hosting Raiola: `FTP_HOST = com1014.raiolanetworks.es` (el nombre del certificado; `ftp.aguasincal.es` no vale).
@@ -43,8 +43,8 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
 1. Bing Webmaster Tools: importar el sitio desde Search Console.
 2. En el panel: activar la cobertura del profesional (provincias 08, 17, 25, 43, 29) y marcar como inválidas las 3
    solicitudes de prueba («PRUEBA … Claude (borrar)»).
-3. Vídeos: Edgar no da por buena la voz de Piper ni la calidad actual. Buscar una voz más natural y un método de vídeo
-   de más calidad antes de publicar más (el de la ósmosis está montado solo en local, sin subir).
+3. Vídeos: rehacer el del descalcificador con la voz nueva (sigue con Piper) y, más adelante, buscar un método de
+   animación de más calidad.
 4. Revisar el resto de la lista de empresas candidatas y escribirles en tandas pequeñas.
 5. Guías nuevas según [ideas-webs-referencia.md](ideas-webs-referencia.md) y el estudio de keywords.
 6. Imágenes: mapa de España de dureza con los datos (se actualiza solo), mapas por provincia, esquemas para las guías.
@@ -77,11 +77,25 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
   También se incrusta en la página del servicio (`video: <nombre>` en el front matter). YouTube, opcional más adelante.
 - **Imágenes:** para dibujos, esquemas y la imagen al compartir, formato raster (WebP en página, JPG para og:image);
   SVG solo para iconos y logo.
-- **Voz elegida:** Piper, voz `es_ES-sharvard-medium`, hablante 0 (hombre), ajustes «D»: `lentitud 1.07`, `ritmo 0.7`,
-  pausa en comas de 0,22 s, unión de palabras solo ante vocal tónica. Licencia CC BY 3.0 (se cita en la página).
-  Descartadas: Kokoro y Qwen3-TTS (a Edgar no le gustaron) y las voces de pago.
+- **Voz actual (desde el 29-nov):** VoiceStudio (app de escritorio local, gratis) con el motor **VoxCPM2** (Apache-2.0,
+  uso comercial; se cita en la página). Perfil «Narrador AguaSinCal (5 Madrid)»: clon de una muestra aprobada por Edgar
+  (`var/videos/voces/narrador-5-espana-es.wav`, no está en git). En el guion: `"motor": "voicestudio"`, `"voz"` (id del
+  perfil), `"velocidad": 0.92`, `"pausa_frases": 0.7`. En CPU tarda ~2 min por frase.
+  - **Siempre un perfil clonado.** Un perfil «diseñado» (creado con una descripción) inventa una voz distinta en cada
+    frase: el primer montaje salió con cinco voces. Y sin `"instruccion"`: el clon copia tono y acento de la muestra;
+    con instrucciones sale más teatral.
+  - **Acento:** las voces de VoxCPM2 tienen un deje sutil sudamericano. La muestra elegida se generó pidiendo «locutor
+    nativo de Madrid, acento castellano peninsular…» y el clon conserva ese acento.
+  - Edgar quiere voz masculina joven, tranquila pero con energía, sin euforia; y vídeos con frases cortas, sin prisa.
+  - **No usar** OmniVoice (motor por defecto de VoiceStudio): licencia CC-BY-NC, no comercial. No aceptar licencias de
+    modelos sin preguntar a Edgar. Su voz clonada (perfiles «Edgar…») existe, pero no la quiere para narrar.
+  - Antes: Piper, voz `es_ES-sharvard-medium` (ajustes «D», CC BY 3.0), descartada por poco natural; también Kokoro y
+    Qwen3-TTS. El vídeo del descalcificador sigue con Piper.
 - **Reglas para escribir el guion** (aprendidas con las pruebas de Edgar):
-  - Nada de preguntas al principio: la entonación de pregunta suena mal. Mejor «Te explicamos cómo funciona…».
+  - Nada de preguntas de sí o no: la entonación de pregunta sale plana, y forzarla suena robótico. Valen «¿Y cómo…?»,
+    «¿Cuánto…?»; mejor aún, «Te explicamos cómo funciona…».
+  - Frases cortas (una idea por frase). El número de frases de cada escena está atado a la animación de
+    `escenas.html`: al cambiar el texto, mantenerlo o ajustar la escena.
   - Coma tras conectores («Por eso, …», «Y así, …»).
   - No dejar trozos cortos sueltos tras una coma o pausa («… | de vez en cuando» suena a frase nueva).
   - Evitar expresiones que suenan raras: «de vez en cuando» → «cada cierto tiempo»; «a la entrada de la casa» →
@@ -89,6 +103,8 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
   - El dominio se pronuncia «aguasincal punto es» y mejor con contexto: «en nuestra web, aguasincal punto es».
   - El script ya corrige la «ü» (desagüe) y quita el acento al artículo «un».
 - Vídeo del descalcificador: 1:15, publicado en `/videos/como-funciona-un-descalcificador/` y en `/descalcificadores/`.
+- Vídeo de la ósmosis inversa: 1:00, voz nueva, publicado el 29-nov en `/videos/como-funciona-la-osmosis-inversa/` y en
+  `/osmosis-inversa/`.
 
 ## Keywords (DataForSEO, nov-2026)
 

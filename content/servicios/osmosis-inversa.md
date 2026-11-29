@@ -9,6 +9,7 @@ entradilla: "Agua de grifo con sabor de agua mineral, sin cargar garrafas. Compr
 resumen: "Agua de calidad para beber y cocinar directamente del grifo. Venta y alquiler para casas y hostelería."
 ruta: /osmosis-inversa/
 estado: publicado
+video: osmosis-inversa
 revision: tecnica
 actualizado: 2026-10-05
 ---

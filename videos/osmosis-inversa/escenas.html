@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cómo funciona la ósmosis inversa (escenas)</title>
+<style>
+  /* Inter instalada en el sistema o, si no, en var/videos/fuentes/ (rsms/inter, OFL) */
+  @font-face { font-family: Inter; src: local("Inter"), url("../../var/videos/fuentes/InterVariable.ttf"); font-weight: 100 900; }
+  html, body { margin: 0; background: #f3f7fb; overflow: hidden; }
+  svg { display: block; font-family: Inter, "DejaVu Sans", sans-serif; }
+</style>
+</head>
+<body>
+<svg id="lienzo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <clipPath id="clip-deposito"><rect x="525" y="335" width="150" height="260" rx="65"/></clipPath>
+    <clipPath id="clip-vaso"><path d="M1081 300 L1087 378 H1113 L1119 300 Z"/></clipPath>
+    <clipPath id="clip-vaso-cocina"><path d="M743 200 L748 249 H772 L777 200 Z"/></clipPath>
+  </defs>
+</svg>
+<script src="../motor.js"></script>
+<script src="../piezas.js"></script>
+<script>
+'use strict';
+var C = M.C, el = M.el, set = M.set, p = M.p, P = window.Piezas;
+var fondo = P.fondo, texto = P.texto, ion = P.ion, poner = P.poner, gota = P.gota, pastilla = P.pastilla, check = P.check, tubo = P.tubo;
+var GRIS = '#9fb3c8', METAL = '#b8c4cf', METAL2 = '#8a99a8';
+var SEDIMENTO = '#9a6b3f', CARBON = '#3b4652', CLORO = '#9ccc3c', CLORO_BORDE = '#6b8f22', MINERAL = '#d1a21f';
+
+/* Cartucho de filtro vertical con su tapa; centrado en x, de y a y + h */
+function cartucho(g, x, y, w, h, color, borde) {
+  var gg = el('g', {}, g);
+  el('rect', { x: x - w / 2, y: y + 14, width: w, height: h - 14, rx: w * 0.3, fill: color, stroke: borde || C.marca, 'stroke-width': 4 }, gg);
+  el('rect', { x: x - w / 2 - 6, y: y, width: w + 12, height: 22, rx: 6, fill: C.marca }, gg);
+  return gg;
+}
+
+/* Carcasa de membrana horizontal (cápsula) */
+function capsula(g, x, y, w, h) {
+  var gg = el('g', {}, g);
+  el('rect', { x: x, y: y, width: w, height: h, rx: h / 2, fill: '#eaf3fa', stroke: C.marca, 'stroke-width': 5 }, gg);
+  for (var k = 1; k < 6; k++) {
+    el('line', { x1: x + k * w / 6, y1: y + 8, x2: x + k * w / 6, y2: y + h - 8, stroke: '#bfd3e4', 'stroke-width': 3 }, gg);
+  }
+  return gg;
+}
+
+/* Partícula sencilla (sedimento, cloro, mineral) */
+function bolita(g, r, color, borde, simbolo) {
+  var gg = el('g', {}, g);
+  el('circle', { r: r, fill: color, stroke: borde || color, 'stroke-width': 1.6 }, gg);
+  if (simbolo) {
+    el('text', { y: (r * 0.34).toFixed(1), 'text-anchor': 'middle', 'font-size': (r * 0.9).toFixed(1), 'font-weight': 700, fill: '#fff' }, gg, simbolo);
+  }
+  return gg;
+}
+
+/* 1. Título */
+M.escena('intro', function (g, o) {
+  var f = o.f;
+  fondo(g);
+  var ondas = [0, 1, 2].map(function () { return el('circle', { cx: 640, cy: 250, r: 70, fill: 'none', stroke: C.acento, 'stroke-width': 3, opacity: 0 }, g); });
+  var logo = gota(g);
+  var t1 = texto(g, 640, 440, '¿Cómo funciona la', { size: 62, peso: 800, color: C.marca });
+  var t2 = texto(g, 640, 515, 'ósmosis inversa?', { size: 62, peso: 800, color: C.acento });
+  var sub = texto(g, 640, 590, 'En poco más de un minuto', { size: 28, peso: 500, color: C.tinta2 });
+  return function (t) {
+    poner(logo, 640, 250, Math.max(0.001, 5 * p(t, 0.05, 0.7, M.rebote)));
+    ondas.forEach(function (c, i) {
+      var x = (t * 0.55 + i / 3) % 1;
+      set(c, { r: (80 + x * 170).toFixed(1), opacity: ((1 - x) * 0.3 * p(t, 0.6, 0.6)).toFixed(3) });
+    });
+    [t1, t2].forEach(function (e, i) { var q = p(t, 0.4 + i * 0.15, 0.6, M.salida); poner(e, 0, (1 - q) * 26, 1, q); });
+    sub.setAttribute('opacity', p(t, f[0].i + 0.55 * (f[0].f - f[0].i), 0.6).toFixed(3));
+  };
+});
+
+/* 2. Dónde va: bajo el fregadero, con un grifo propio */
+M.escena('cocina', function (g, o) {
+  var f = o.f;
+  fondo(g);
+  el('line', { x1: 0, y1: 640, x2: 1280, y2: 640, stroke: C.linea, 'stroke-width': 4 }, g);
+
+  /* Mueble abierto y lo que hay dentro */
+  el('rect', { x: 220, y: 276, width: 840, height: 364, fill: '#f7f9fb', stroke: C.marca, 'stroke-width': 5 }, g);
+  el('rect', { x: 234, y: 290, width: 812, height: 336, fill: '#e6edf4' }, g);
+  el('path', { d: 'M640 350 V440 Q640 470 670 470 H1046', fill: 'none', stroke: GRIS, 'stroke-width': 16, 'stroke-linejoin': 'round' }, g);
+  var equipo = el('g', { opacity: 0 }, g);
+  el('path', { d: 'M600 387 H720 V540 H820', fill: 'none', stroke: C.acento, 'stroke-width': 6, 'stroke-linejoin': 'round' }, equipo);
+  el('path', { d: 'M890 470 V320 H720 V276', fill: 'none', stroke: C.acento, 'stroke-width': 6, 'stroke-linejoin': 'round' }, equipo);
+  capsula(equipo, 300, 362, 300, 40);
+  el('rect', { x: 300, y: 406, width: 300, height: 14, rx: 4, fill: C.marca }, equipo);
+  cartucho(equipo, 345, 412, 52, 170, '#f1e6d6');
+  cartucho(equipo, 450, 412, 52, 170, CARBON);
+  cartucho(equipo, 555, 412, 52, 170, CARBON);
+  el('rect', { x: 820, y: 450, width: 140, height: 170, rx: 60, fill: '#dbe4ee', stroke: C.marca, 'stroke-width': 4 }, equipo);
+  var marco = el('rect', { x: 280, y: 344, width: 700, height: 290, rx: 24, fill: 'none', stroke: C.acento, 'stroke-width': 6, opacity: 0 }, g);
+  /* Puertas que se abren hacia los lados */
+  var puertaI = el('g', {}, g), puertaD = el('g', {}, g);
+  el('rect', { x: 234, y: 290, width: 404, height: 336, fill: '#fff', stroke: GRIS, 'stroke-width': 3 }, puertaI);
+  el('rect', { x: 608, y: 430, width: 10, height: 60, rx: 5, fill: METAL2 }, puertaI);
+  el('rect', { x: 642, y: 290, width: 404, height: 336, fill: '#fff', stroke: GRIS, 'stroke-width': 3 }, puertaD);
+  el('rect', { x: 662, y: 430, width: 10, height: 60, rx: 5, fill: METAL2 }, puertaD);
+
+  /* Encimera, fregadero y grifos */
+  el('rect', { x: 200, y: 250, width: 880, height: 26, fill: '#c9d3dd', stroke: METAL2, 'stroke-width': 3 }, g);
+  el('path', { d: 'M500 276 H780 V330 Q780 350 760 350 H520 Q500 350 500 330 Z', fill: '#e9f1f7', stroke: METAL2, 'stroke-width': 3 }, g);
+  el('rect', { x: 590, y: 170, width: 20, height: 80, rx: 4, fill: METAL }, g);
+  el('path', { d: 'M600 178 H648 V204', fill: 'none', stroke: METAL, 'stroke-width': 14, 'stroke-linejoin': 'round' }, g);
+  el('rect', { x: 572, y: 200, width: 56, height: 12, rx: 6, fill: METAL2 }, g);
+  var grifo = el('g', {}, g);
+  el('path', { d: 'M720 250 V150 Q720 136 734 136 H748 Q760 136 760 148 V160', fill: 'none', stroke: C.acento, 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, grifo);
+  el('rect', { x: 708, y: 196, width: 24, height: 9, rx: 4, fill: C.marca }, grifo);
+  var aro = el('circle', { cx: 738, cy: 190, r: 70, fill: 'none', stroke: C.acento, 'stroke-width': 5, opacity: 0 }, g);
+  var chorro = el('line', { x1: 760, y1: 164, x2: 760, y2: 248, stroke: '#8cc8ea', 'stroke-width': 5, 'stroke-linecap': 'round', opacity: 0 }, g);
+  var agua = el('rect', { x: 740, y: 250, width: 40, height: 0, fill: '#8cc8ea', 'clip-path': 'url(#clip-vaso-cocina)' }, g);
+  el('path', { d: 'M743 200 L748 249 H772 L777 200', fill: 'none', stroke: METAL2, 'stroke-width': 3, 'stroke-linejoin': 'round' }, g);
+
+  var etBajo = pastilla(g, 640, 684, 'Bajo el fregadero', { size: 24, fondo: C.marca, borde: C.marca, color: '#fff' });
+  var etGrifo = pastilla(g, 990, 150, 'Grifo de ósmosis', { size: 24, color: C.acento, borde: C.acento });
+  var etBeber = pastilla(g, 990, 205, 'Para beber y cocinar', { size: 22, color: C.tinta2 });
+
+  return function (t) {
+    var abre = p(t, f[0].i + 0.9, 0.9);
+    set(puertaI, { transform: 'translate(234 0) scale(' + Math.max(0.02, 1 - abre).toFixed(3) + ' 1) translate(-234 0)' });
+    set(puertaD, { transform: 'translate(1046 0) scale(' + Math.max(0.02, 1 - abre).toFixed(3) + ' 1) translate(-1046 0)' });
+    var aE = p(t, f[0].i + 1.3, 0.6);
+    equipo.setAttribute('opacity', aE.toFixed(3));
+    marco.setAttribute('opacity', (p(t, f[0].i + 1.9, 0.4) * (1 - p(t, f[1].i, 0.4)) * (0.65 + 0.35 * Math.sin(t * 5))).toFixed(3));
+    etBajo.setAttribute('opacity', p(t, f[0].i + 1.7, 0.5).toFixed(3));
+    var hg = p(t, f[1].i + 0.2, 0.5);
+    aro.setAttribute('opacity', (hg * (1 - p(t, f[1].f + 0.2, 0.5)) * (0.6 + 0.4 * Math.sin(t * 5))).toFixed(3));
+    etGrifo.setAttribute('opacity', hg.toFixed(3));
+    etBeber.setAttribute('opacity', p(t, f[1].i + 0.5 * (f[1].f - f[1].i), 0.5).toFixed(3));
+    var llena = p(t, f[1].i + 0.8, Math.max(1.2, f[1].f - f[1].i), M.lineal);
+    var h = 40 * llena;
+    set(agua, { y: (249 - h).toFixed(1), height: h.toFixed(1) });
+    var cae = llena > 0 && llena < 1 ? 1 : 0;
+    set(chorro, { y2: (249 - h).toFixed(1), opacity: cae });
+  };
+});
+
+/* 3. Prefiltros: sedimentos y carbón activo */
+M.escena('prefiltros', function (g, o) {
+  var f = o.f, az = M.azar(11);
+  fondo(g);
+  texto(g, 640, 100, 'Prefiltros', { size: 42, peso: 800, color: C.marca });
+  var t1 = tubo(g, 'M-20 360 H330'), t2 = tubo(g, 'M480 360 H720'), t3 = tubo(g, 'M870 360 H1180');
+  el('path', { d: 'M1180 330 L1220 360 L1180 390', fill: 'none', stroke: C.acento, 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+  var haciaMembrana = texto(g, 1180, 440, 'Hacia la membrana', { size: 22, peso: 700, color: C.acento, ancla: 'end' });
+
+  var c1 = el('g', { opacity: 0 }, g);
+  cartucho(c1, 405, 200, 150, 320, '#f1e6d6');
+  for (var k = 0; k < 9; k++) { el('line', { x1: 345 + k * 15, y1: 240, x2: 345 + k * 15, y2: 500, stroke: '#d9c6a8', 'stroke-width': 3 }, c1); }
+  var c2 = el('g', { opacity: 0 }, g);
+  cartucho(c2, 795, 200, 150, 320, CARBON);
+  for (k = 0; k < 60; k++) { el('circle', { cx: 735 + az() * 120, cy: 236 + az() * 264, r: 3 + az() * 4, fill: '#56626f' }, c2); }
+
+  var capa = el('g', {}, g);
+  var sedimentos = [];
+  for (k = 0; k < 24; k++) {
+    sedimentos.push({ e: bolita(capa, 5 + az() * 5, SEDIMENTO, '#6e4a2a'), y0: 360 + (az() - 0.5) * 12, x1: 322 - az() * 10, y1: 230 + az() * 260, k: az() });
+  }
+  var cloros = [];
+  for (k = 0; k < 16; k++) {
+    cloros.push({ e: bolita(capa, 11, CLORO, CLORO_BORDE, 'Cl'), y0: 360 + (az() - 0.5) * 12, x1: 710 - az() * 12, y1: 230 + az() * 260, k: az() });
+  }
+  var limpias = [];
+  for (k = 0; k < 7; k++) { limpias.push(el('circle', { r: 6, fill: '#4fa8dc' }, capa)); }
+
+  function rotulo(x, a, b) {
+    var gg = el('g', { opacity: 0 }, g);
+    texto(gg, x, 570, a, { size: 30, peso: 800, color: C.marca });
+    texto(gg, x, 606, b, { size: 24, peso: 500, color: C.tinta2 });
+    return gg;
+  }
+  var r1 = rotulo(405, 'Sedimentos', 'arena y óxido');
+  var r2 = rotulo(795, 'Carbón activo', 'quita el cloro');
+
+  return function (t) {
+    t1.dibujar(p(t, 0.1, 0.8, M.lineal)); t2.dibujar(p(t, 0.7, 0.5, M.lineal)); t3.dibujar(p(t, 1.0, 0.6, M.lineal));
+    t1.fluir(t); t2.fluir(t); t3.fluir(t);
+    haciaMembrana.setAttribute('opacity', p(t, 1.4, 0.5).toFixed(3));
+    var a1 = p(t, 0.3, 0.6, M.salida), a2 = p(t, 0.6, 0.6, M.salida);
+    poner(c1, 0, 30 * (1 - a1), 1, a1);
+    poner(c2, 0, 30 * (1 - a2), 1, a2);
+    var d1 = f[1].f - f[1].i;
+    sedimentos.forEach(function (s, k) {
+      var a = f[1].i + 0.2 + s.k * d1 * 0.75, q = p(t, a, 1.1, M.salida);
+      poner(s.e, M.mezcla(-20, s.x1, q), M.mezcla(s.y0, s.y1, q * q), 1, t < a ? 0 : 1);
+    });
+    var d2 = f[2].f - f[2].i;
+    cloros.forEach(function (s, k) {
+      var a = f[2].i + 0.2 + s.k * d2 * 0.7, q = p(t, a, 1.0, M.salida);
+      poner(s.e, M.mezcla(480, s.x1, q), M.mezcla(s.y0, s.y1, q * q), 1, t < a ? 0 : Math.min(1, (t - a) / 0.2));
+    });
+    var oL = p(t, f[2].i + 1.0, 0.5);
+    limpias.forEach(function (s, k) { var pt = t3.punto((t * 80 + k * t3.L / 7) % t3.L); poner(s, pt.x, pt.y, 1, oL); });
+    r1.setAttribute('opacity', p(t, f[1].i + 0.2, 0.5).toFixed(3));
+    r2.setAttribute('opacity', p(t, f[2].i + 0.2, 0.5).toFixed(3));
+  };
+});
+
+/* 4. La membrana: pasa el agua, se quedan las sales; el rechazo va al desagüe */
+M.escena('membrana', function (g, o) {
+  var f = o.f, az = M.azar(29);
+  fondo(g);
+  texto(g, 640, 82, 'La membrana', { size: 42, peso: 800, color: C.marca });
+  var entrada = tubo(g, 'M-20 355 H150', { ancho: 30 });
+  var desague = tubo(g, 'M300 560 V665 H140');
+  el('rect', { x: 140, y: 150, width: 1000, height: 410, rx: 28, fill: C.agua, stroke: C.aguaBorde, 'stroke-width': 6 }, g);
+  el('rect', { x: 640, y: 156, width: 494, height: 398, rx: 0, fill: '#eef8ff' }, g);
+  var brillo = el('rect', { x: 624, y: 150, width: 32, height: 410, fill: C.acento, opacity: 0 }, g);
+  for (var y = 156; y < 552; y += 16) {
+    el('line', { x1: 640, y1: y, x2: 640, y2: y + 10, stroke: C.marca, 'stroke-width': 12 }, g);
+  }
+  var etRed = texto(g, 390, 200, 'Agua de la red', { size: 26, peso: 700, color: C.marca });
+  var etTratada = texto(g, 890, 200, 'Agua tratada', { size: 26, peso: 700, color: C.marca });
+  set(etTratada, { opacity: 0 });
+
+  var capa = el('g', {}, g);
+  var aguas = [];
+  for (var k = 0; k < 46; k++) {
+    aguas.push({ e: el('circle', { r: 6, fill: '#4fa8dc' }, capa), xs: 170 + az() * 440, y: 235 + az() * 305, ph: az(), f1: az() * 6 });
+  }
+  var sales = [];
+  for (k = 0; k < 20; k++) {
+    sales.push({ e: ion(capa, ['Ca', 'Mg', 'Na', 'Ca'][k % 4], 12), xs: 180 + az() * 400, ys: 240 + az() * 290, px: 585 + az() * 36, f1: az() * 6, f2: az() * 6 });
+  }
+
+  var flechas = [0, 1, 2].map(function () {
+    return el('path', { d: 'M-12 -22 L10 0 L-12 22', fill: 'none', stroke: C.acento, 'stroke-width': 8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0 }, g);
+  });
+  var etPresion = pastilla(g, 90, 290, 'Presión', { size: 24, fondo: C.marca, borde: C.marca, color: '#fff' });
+  var etQueda = pastilla(g, 470, 610, 'Se quedan atrás', { size: 24, fondo: '#fbe8d8', borde: '#f0c7a3', color: '#8a3f00' });
+  var etPasa = pastilla(g, 890, 610, 'Pasa el agua', { size: 24, fondo: '#e3f4ec', borde: '#b5dfc8', color: '#17663f' });
+
+  var etDesague = el('g', { opacity: 0 }, g);
+  el('rect', { x: 84, y: 645, width: 56, height: 40, rx: 6, fill: '#c9d3dd', stroke: METAL2, 'stroke-width': 3 }, etDesague);
+  for (k = 0; k < 4; k++) { el('line', { x1: 94 + k * 12, y1: 653, x2: 94 + k * 12, y2: 677, stroke: METAL2, 'stroke-width': 3 }, etDesague); }
+  texto(etDesague, 112, 628, 'Desagüe', { size: 26, peso: 700, color: C.marca });
+
+  var leyenda = el('g', { opacity: 0 }, g);
+  el('circle', { cx: 960, cy: 112, r: 8, fill: '#4fa8dc' }, leyenda);
+  texto(leyenda, 976, 121, 'Agua', { ancla: 'start', size: 24, peso: 600 });
+  poner(ion(leyenda, 'Ca', 12), 1068, 112);
+  texto(leyenda, 1088, 121, 'Sales y cal', { ancla: 'start', size: 24, peso: 600 });
+
+  return function (t) {
+    entrada.dibujar(1); entrada.fluir(t);
+    brillo.setAttribute('opacity', (p(t, f[0].i + 1.0, 0.4) * (1 - p(t, f[1].i, 0.5)) * (0.25 + 0.2 * Math.sin(t * 5))).toFixed(3));
+    leyenda.setAttribute('opacity', p(t, f[0].i + 1.6, 0.5).toFixed(3));
+    var fl = p(t, f[1].i + 0.4, 1.0);
+    flechas.forEach(function (a, k) {
+      var x = ((t * 1.4 + k / 3) % 1);
+      poner(a, 30 + x * 100, 355, 1, fl * Math.sin(x * Math.PI));
+    });
+    etPresion.setAttribute('opacity', p(t, f[1].i + 0.3, 0.5).toFixed(3));
+    aguas.forEach(function (a) {
+      var quieta = a.xs + 7 * Math.sin(t * 0.9 + a.f1);
+      var viaje = 170 + ((t * 120 + a.ph * 950) % 950);
+      poner(a.e, M.mezcla(quieta, viaje, fl), a.y + 6 * Math.cos(t * 1.1 + a.f1));
+    });
+    sales.forEach(function (s, k) {
+      var x = M.mezcla(s.xs, s.px, fl) + (6 - 3 * fl) * Math.sin(t * 1.6 + s.f1), y = s.ys + 7 * Math.cos(t * 0.8 + s.f2);
+      if (k % 2 === 1) { poner(s.e, x, y); return; }
+      var d = f[3].i + 0.3 + k * 0.13, q = p(t, d, 0.9);
+      if (q < 1) { poner(s.e, M.mezcla(x, 300, q), M.mezcla(y, 555, q)); return; }
+      var pt = desague.punto(p(t, d + 0.9, 0.9, M.lineal) * desague.L);
+      poner(s.e, pt.x, pt.y, 1, 1 - p(t, d + 1.6, 0.25));
+    });
+    etTratada.setAttribute('opacity', p(t, f[2].i, 0.5).toFixed(3));
+    etQueda.setAttribute('opacity', (p(t, f[2].i + 0.5 * (f[2].f - f[2].i), 0.5) * (1 - p(t, f[3].i, 0.4))).toFixed(3));
+    etPasa.setAttribute('opacity', (p(t, f[2].i + 0.3, 0.5) * (1 - p(t, f[3].i, 0.4))).toFixed(3));
+    desague.dibujar(p(t, f[3].i - 0.2, 0.6, M.lineal)); desague.fluir(t);
+    etDesague.setAttribute('opacity', p(t, f[3].i + 0.1, 0.5).toFixed(3));
+  };
+});
+
+/* 5. Depósito, postfiltro y (opcional) remineralizador */
+M.escena('deposito', function (g, o) {
+  var f = o.f, az = M.azar(43);
+  fondo(g);
+  el('line', { x1: 1000, y1: 380, x2: 1210, y2: 380, stroke: C.linea, 'stroke-width': 6 }, g);
+  var t1 = tubo(g, 'M380 300 H560 V335', { ancho: 20 });
+  var t2 = tubo(g, 'M640 335 V200 H790', { ancho: 20 });
+  var t3 = tubo(g, 'M960 200 H1100 V238', { ancho: 20 });
+  capsula(g, 120, 270, 260, 60);
+  texto(g, 250, 370, 'Membrana', { size: 24, peso: 700, color: C.tinta2 });
+
+  el('rect', { x: 520, y: 330, width: 160, height: 270, rx: 70, fill: '#fff', stroke: C.marca, 'stroke-width': 5 }, g);
+  var nivel = el('rect', { x: 520, y: 600, width: 160, height: 0, fill: '#8cc8ea', 'clip-path': 'url(#clip-deposito)' }, g);
+  var etDeposito = pastilla(g, 600, 650, 'Depósito', { size: 24, fondo: C.marca, borde: C.marca, color: '#fff' });
+
+  var post = el('g', { opacity: 0 }, g);
+  el('rect', { x: 790, y: 176, width: 170, height: 48, rx: 22, fill: CARBON, stroke: C.marca, 'stroke-width': 4 }, post);
+  el('rect', { x: 784, y: 172, width: 20, height: 56, rx: 6, fill: C.marca }, post);
+  el('rect', { x: 946, y: 172, width: 20, height: 56, rx: 6, fill: C.marca }, post);
+  var etPost = pastilla(g, 875, 280, 'Último filtro: sabor', { size: 22, color: C.acento, borde: C.acento });
+
+  el('rect', { x: 1088, y: 232, width: 24, height: 12, rx: 4, fill: C.acento }, g);
+  var chorro = el('line', { x1: 1100, y1: 246, x2: 1100, y2: 378, stroke: '#8cc8ea', 'stroke-width': 5, 'stroke-linecap': 'round', opacity: 0 }, g);
+  var vasoAgua = el('rect', { x: 1076, y: 378, width: 48, height: 0, fill: '#8cc8ea', 'clip-path': 'url(#clip-vaso)' }, g);
+  el('path', { d: 'M1081 300 L1087 378 H1113 L1119 300', fill: 'none', stroke: METAL2, 'stroke-width': 3, 'stroke-linejoin': 'round' }, g);
+
+  var etMin = pastilla(g, 1050, 110, 'Minerales (en algunos equipos)', { size: 22, fondo: '#fbf3dc', borde: '#ead9a5', color: '#6d5310' });
+  var gotas = [];
+  for (var k = 0; k < 8; k++) { gotas.push(el('circle', { r: 5, fill: '#4fa8dc' }, g)); }
+  var minerales = [];
+  for (k = 0; k < 8; k++) { minerales.push({ e: bolita(g, 6, MINERAL, '#9c7a12'), ph: az() }); }
+
+  return function (t) {
+    t1.dibujar(p(t, 0.1, 0.6, M.lineal)); t1.fluir(t);
+    var llena = p(t, f[0].i + 0.6, Math.max(1.5, f[0].f - f[0].i), M.salida);
+    var h = 30 + 200 * llena;
+    set(nivel, { y: (600 - h).toFixed(1), height: h.toFixed(1) });
+    etDeposito.setAttribute('opacity', p(t, f[0].i + 0.8, 0.5).toFixed(3));
+    t2.dibujar(p(t, f[1].i, 0.6, M.lineal)); t2.fluir(t);
+    var aP = p(t, f[1].i + 0.5, 0.5, M.salida);
+    poner(post, 0, -20 * (1 - aP), 1, aP);
+    etPost.setAttribute('opacity', p(t, f[1].i + 0.8, 0.5).toFixed(3));
+    t3.dibujar(p(t, f[1].i + 1.0, 0.5, M.lineal)); t3.fluir(t);
+    var oG = p(t, f[1].i + 1.4, 0.4);
+    gotas.forEach(function (e, k) {
+      var s = (t * 90 + k * (t2.L + t3.L) / 8) % (t2.L + t3.L);
+      var pt = s < t2.L ? t2.punto(s) : t3.punto(s - t2.L);
+      poner(e, pt.x, pt.y, 1, oG);
+    });
+    var vaso = p(t, f[1].i + 1.6, Math.max(1.5, o.d - f[1].i - 2.0), M.lineal);
+    var hv = 70 * vaso;
+    set(vasoAgua, { y: (378 - hv).toFixed(1), height: hv.toFixed(1) });
+    set(chorro, { y2: (378 - hv).toFixed(1), opacity: vaso > 0 && vaso < 1 ? 1 : 0 });
+    etMin.setAttribute('opacity', p(t, f[2].i + 0.2, 0.5).toFixed(3));
+    var oM = p(t, f[2].i + 0.5, 0.5);
+    minerales.forEach(function (m) {
+      var q = (t * 0.45 + m.ph) % 1;
+      var pt = t3.punto(q * t3.L);
+      poner(m.e, pt.x, pt.y + (q < 0.2 ? -(0.2 - q) * 300 : 0), 1, oM * Math.min(1, Math.sin(q * Math.PI) * 2));
+    });
+  };
+});
+
+/* 6. Mantenimiento: filtros cada año, membrana cada 2 a 4 */
+M.escena('mantenimiento', function (g, o) {
+  var f = o.f;
+  fondo(g);
+  function tarjeta(x) {
+    var gg = el('g', { opacity: 0 }, g);
+    el('rect', { x: x, y: 150, width: 470, height: 430, rx: 28, fill: '#fff', stroke: C.linea, 'stroke-width': 4 }, gg);
+    return gg;
+  }
+  var izq = tarjeta(120), der = tarjeta(690);
+  var viejos = [], nuevos = [];
+  [290, 355, 420].forEach(function (x, k) {
+    viejos.push(cartucho(izq, x, 210, 46, 170, k === 0 ? '#c9b79a' : '#56626f'));
+    nuevos.push(cartucho(izq, x, 210, 46, 170, k === 0 ? '#f1e6d6' : CARBON));
+  });
+  texto(izq, 355, 465, 'Filtros', { size: 36, peso: 800, color: C.marca });
+  var tI = texto(izq, 355, 510, 'más o menos 1 vez al año', { size: 26, peso: 500, color: C.tinta2 });
+  capsula(der, 785, 250, 280, 70);
+  var aro = el('rect', { x: 770, y: 235, width: 310, height: 100, rx: 50, fill: 'none', stroke: C.acento, 'stroke-width': 5, opacity: 0 }, der);
+  texto(der, 925, 465, 'Membrana', { size: 36, peso: 800, color: C.marca });
+  var tD = texto(der, 925, 510, 'cada 2 a 4 años', { size: 26, peso: 500, color: C.tinta2 });
+  var nota = texto(der, 925, 548, 'según el agua y el uso', { size: 22, peso: 500, color: C.tinta2 });
+
+  return function (t) {
+    var aI = p(t, f[0].i, 0.5, M.salida), aD = p(t, f[1].i, 0.5, M.salida);
+    poner(izq, 0, 24 * (1 - aI), 1, aI);
+    poner(der, 0, 24 * (1 - aD), 1, aD);
+    viejos.forEach(function (v, k) {
+      var q = p(t, f[0].i + 0.6 + k * 0.35, 0.6);
+      poner(v, 0, -60 * q, 1, 1 - q);
+      var n = p(t, f[0].i + 0.9 + k * 0.35, 0.6, M.salida);
+      poner(nuevos[k], 0, -60 * (1 - n), 1, n);
+    });
+    tI.setAttribute('opacity', p(t, f[0].i + 0.8, 0.5).toFixed(3));
+    aro.setAttribute('opacity', (p(t, f[1].i + 0.4, 0.4) * (0.6 + 0.4 * Math.sin(t * 5))).toFixed(3));
+    tD.setAttribute('opacity', p(t, f[1].i + 0.6, 0.5).toFixed(3));
+    nota.setAttribute('opacity', p(t, f[1].i + 0.6 * (f[1].f - f[1].i), 0.5).toFixed(3));
+  };
+});
+
+/* 7. Cierre: un grifo frente a toda la casa, y la marca */
+M.escena('cierre', function (g, o) {
+  var f = o.f;
+  fondo(g);
+  var arriba = el('g', {}, g);
+  var izq = el('g', { opacity: 0 }, arriba);
+  el('rect', { x: 330, y: 360, width: 160, height: 18, fill: '#c9d3dd', stroke: METAL2, 'stroke-width': 3 }, izq);
+  el('path', { d: 'M400 360 V250 Q400 236 414 236 H428 Q440 236 440 248 V262', fill: 'none', stroke: C.acento, 'stroke-width': 10, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, izq);
+  el('path', { d: 'M424 296 L429 358 H451 L456 296', fill: '#d6ecf8', stroke: METAL2, 'stroke-width': 3, 'stroke-linejoin': 'round' }, izq);
+  texto(izq, 410, 440, 'Ósmosis', { size: 36, peso: 800, color: C.marca });
+  texto(izq, 410, 480, 'el agua de un grifo', { size: 26, peso: 500, color: C.tinta2 });
+  var der = el('g', { opacity: 0 }, arriba);
+  el('rect', { x: 800, y: 250, width: 180, height: 128, fill: '#fff', stroke: C.marca, 'stroke-width': 6 }, der);
+  el('path', { d: 'M780 262 L890 176 L1000 262', fill: 'none', stroke: C.marca, 'stroke-width': 8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, der);
+  el('rect', { x: 872, y: 318, width: 36, height: 60, fill: C.agua, stroke: C.marca, 'stroke-width': 4 }, der);
+  texto(der, 890, 440, 'Descalcificador', { size: 36, peso: 800, color: C.marca });
+  texto(der, 890, 480, 'toda la casa', { size: 26, peso: 500, color: C.tinta2 });
+  var vs = texto(arriba, 650, 330, 'y', { size: 34, peso: 600, color: C.tinta2 });
+
+  var final = el('g', { opacity: 0 }, g);
+  var logo = gota(final);
+  var marca = el('text', { x: 640, y: 470, 'text-anchor': 'middle', 'font-size': 78, 'font-weight': 800, fill: C.marca }, final);
+  el('tspan', {}, marca, 'Agua');
+  el('tspan', { fill: C.acento }, marca, 'SinCal');
+  el('tspan', { fill: C.tinta2, 'font-weight': 600 }, marca, '.es');
+  texto(final, 640, 530, 'Consulta gratis el agua de tu municipio', { size: 28, peso: 500, color: C.tinta2 });
+
+  return function (t) {
+    var aI = p(t, f[0].i + 0.2, 0.6, M.salida), aD = p(t, f[1].i + 0.2, 0.6, M.salida);
+    poner(izq, -30 * (1 - aI), 0, 1, aI);
+    poner(der, 30 * (1 - aD), 0, 1, aD);
+    vs.setAttribute('opacity', aD.toFixed(3));
+    var cambio = p(t, f[2].i - 0.2, 0.6);
+    poner(arriba, 0, -40 * cambio, 1, 1 - cambio);
+    final.setAttribute('opacity', cambio.toFixed(3));
+    poner(logo, 640, 330, Math.max(0.001, 3.4 * p(t, f[2].i, 0.7, M.rebote)));
+  };
+});
+
+/* Marca discreta en la esquina mientras se explica */
+window.encima = function (g) {
+  window.marcaEsquina = el('g', { opacity: 0 }, g);
+  poner(gota(window.marcaEsquina), 1112, 688, 0.85);
+  texto(window.marcaEsquina, 1128, 696, 'AguaSinCal.es', { ancla: 'start', size: 20, peso: 700, color: C.marca });
+};
+window.encimaPintar = function (t, l) {
+  var e = l.escenas;
+  var o = p(t, e[1].inicio + 0.3, 0.5) * (1 - p(t, e[e.length - 1].inicio, 0.4));
+  window.marcaEsquina.setAttribute('opacity', (o * 0.8).toFixed(3));
+};
+</script>
+</body>
+</html>

@@ -92,12 +92,16 @@ Animaciones propias con voz, montadas en local (no en GitHub Actions) y publicad
 - `videos/<nombre>/escenas.html`: el dibujo (SVG) de cada escena, sincronizado con las frases. Piezas comunes en `videos/piezas.js` y `videos/motor.js`.
 - Una página incrusta un vídeo con `video: <nombre>` en su front matter.
 
+Voz: VoiceStudio (app local) con el motor VoxCPM2 (Apache-2.0, uso comercial), con `"motor": "voicestudio"` y `"voz"` = un perfil **clonado** de una muestra aprobada (un perfil «diseñado» cambia de voz en cada frase). Voz actual: «Narrador AguaSinCal (5 Madrid)»; `"velocidad"` y `"pausa_frases"` ajustan el ritmo. En CPU tarda ~2 min por frase. Sin `"motor"` se usa Piper (voz es_ES-sharvard-medium en `var/videos/modelos/`), como en el vídeo del descalcificador.
+
 ```bash
-pip install piper-tts soundfile        # una vez; voz es_ES-sharvard-medium en var/videos/modelos/
-python3 scripts/video-voz.py videos/descalcificador                  # narración y tiempos
+pip install soundfile numpy            # una vez (más piper-tts si se usa Piper)
+python3 scripts/video-voz.py videos/osmosis-inversa                  # narración y tiempos
 node scripts/video-render.js videos/descalcificador --fotos=10,30    # capturas para revisar
 node scripts/video-render.js videos/descalcificador                  # MP4, portada, subtítulos y video.json
 ```
+
+Necesita ffmpeg en el PATH y `npm install --no-save playwright && npx playwright install chromium`. La letra es Inter: si no está instalada, se carga `var/videos/fuentes/InterVariable.ttf` (de github.com/rsms/inter, licencia OFL).
 
 Para que suene natural: coma tras conectores («Por eso, …»), « | » para una pausa de respiración que no sale en los subtítulos y `{"texto": "…", "voz": "…"}` para palabras que se leen mal.
 

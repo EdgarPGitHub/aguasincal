@@ -1,0 +1,78 @@
+{
+  "titulo": "Cómo funciona un equipo de ósmosis inversa",
+  "descripcion": "Vídeo de poco más de un minuto: dónde se instala la ósmosis inversa, qué hacen los prefiltros, cómo la membrana separa el agua de las sales, el depósito, el postfiltro y su mantenimiento.",
+  "ruta": "/videos/como-funciona-la-osmosis-inversa/",
+  "seo_title": "Cómo funciona la ósmosis inversa: vídeo explicativo",
+  "relacionadas": [
+    "/osmosis-inversa/",
+    "/guias/cada-cuanto-cambiar-filtros-osmosis/",
+    "/guias/descalcificador-o-osmosis/",
+    "/guias/alquiler-o-compra-osmosis/"
+  ],
+  "servicio_form": "osmosis-inversa",
+  "motor": "voicestudio",
+  "voz": "86517ca8",
+  "voz_nombre": "Narrador AguaSinCal (5 Madrid)",
+  "creditos": "Animación: AguaSinCal. Voz sintética: VoxCPM2 (Apache-2.0).",
+  "poster": "membrana",
+  "escenas": [
+    {
+      "id": "intro",
+      "frases": [
+        "Así funciona un equipo de ósmosis inversa."
+      ]
+    },
+    {
+      "id": "cocina",
+      "frases": [
+        "Se instala debajo del fregadero.",
+        "Y tiene su propio grifo, para beber y cocinar."
+      ]
+    },
+    {
+      "id": "prefiltros",
+      "frases": [
+        "Primero, el agua pasa por los prefiltros.",
+        "Uno retiene la arena y el óxido.",
+        "Y otro, de carbón, quita el cloro."
+      ]
+    },
+    {
+      "id": "membrana",
+      "frases": [
+        "Después llega a la membrana, una lámina con poros diminutos.",
+        "La presión empuja el agua contra ella.",
+        "El agua pasa, y casi toda la cal se queda atrás.",
+        "Lo que se retiene se va por el desagüe."
+      ]
+    },
+    {
+      "id": "deposito",
+      "frases": [
+        "El agua tratada espera en un pequeño depósito.",
+        "Un último filtro mejora el sabor.",
+        "Y algunos equipos le añaden minerales."
+      ]
+    },
+    {
+      "id": "mantenimiento",
+      "frases": [
+        "Los filtros se cambian una vez al año.",
+        "Y la membrana, cada dos a cuatro años."
+      ]
+    },
+    {
+      "id": "cierre",
+      "frases": [
+        "La ósmosis trata solo el agua de un grifo.",
+        "Para toda la casa, se usa un descalcificador.",
+        {
+          "texto": "Consulta gratis el agua de tu municipio en AguaSinCal.es.",
+          "voz": "Consulta gratis el agua de tu municipio en aguasincal punto es."
+        }
+      ]
+    }
+  ],
+  "velocidad": 0.92,
+  "pausa_frases": 0.7
+}

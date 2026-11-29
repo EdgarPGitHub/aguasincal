@@ -1,0 +1,23 @@
+{
+  "titulo": "Cómo funciona un equipo de ósmosis inversa",
+  "descripcion": "Vídeo de poco más de un minuto: dónde se instala la ósmosis inversa, qué hacen los prefiltros, cómo la membrana separa el agua de las sales, el depósito, el postfiltro y su mantenimiento.",
+  "duracion": 59.8,
+  "publicado": "2026-11-24",
+  "actualizado": "2026-11-27",
+  "mp4": "/assets/videos/osmosis-inversa.mp4",
+  "portada": "/assets/videos/osmosis-inversa.jpg",
+  "subtitulos": "/assets/videos/osmosis-inversa.vtt",
+  "ancho": 1920,
+  "alto": 1080,
+  "bytes": 3687553,
+  "transcripcion": [
+    "Así funciona un equipo de ósmosis inversa.",
+    "Se instala debajo del fregadero. Y tiene su propio grifo, para beber y cocinar.",
+    "Primero, el agua pasa por los prefiltros. Uno retiene la arena y el óxido. Y otro, de carbón, quita el cloro.",
+    "Después llega a la membrana, una lámina con poros diminutos. La presión empuja el agua contra ella. El agua pasa, y casi toda la cal se queda atrás. Lo que se retiene se va por el desagüe.",
+    "El agua tratada espera en un pequeño depósito. Un último filtro mejora el sabor. Y algunos equipos le añaden minerales.",
+    "Los filtros se cambian una vez al año. Y la membrana, cada dos a cuatro años.",
+    "La ósmosis trata solo el agua de un grifo. Para toda la casa, se usa un descalcificador. Consulta gratis el agua de tu municipio en AguaSinCal.es."
+  ],
+  "creditos": "Animación: AguaSinCal. Voz sintética: VoxCPM2 (Apache-2.0)."
+}

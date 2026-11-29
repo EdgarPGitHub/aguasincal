@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
 """
-Narración de un vídeo: lee videos/<nombre>/guion.json, genera la voz de cada frase con Piper (gratis, sin internet)
-y calcula la línea de tiempo que usa scripts/video-render.js.
+Narración de un vídeo: lee videos/<nombre>/guion.json, genera la voz de cada frase y calcula la línea de tiempo que
+usa scripts/video-render.js.
 
-    python3 scripts/video-voz.py videos/descalcificador
+    python3 scripts/video-voz.py videos/osmosis-inversa
 
-Preparación (una vez): pip install piper-tts soundfile y, en var/videos/modelos/, la voz es_ES-sharvard-medium
-(.onnx y .onnx.json, de huggingface.co/rhasspy/piper-voices; licencia CC BY 3.0: se cita en la página del vídeo).
+Dos motores, según el guion:
+  - "motor": "voicestudio" (el bueno): VoiceStudio en este equipo con el motor VoxCPM2 (Apache-2.0, uso comercial).
+    "voz" debe ser un perfil CLONADO de VoiceStudio (de una muestra aprobada): un perfil «diseñado» inventa una voz
+    distinta en cada frase. Sin "instruccion" la voz copia el tono y el acento de la muestra (lo más estable).
+    "velocidad" (<1 más despacio) y "pausa_frases" (segundos entre frases). Lento en CPU: ~5 min por frase.
+  - Piper (por defecto, sin "motor"): pip install piper-tts soundfile y, en var/videos/modelos/, la voz
+    es_ES-sharvard-medium (de huggingface.co/rhasspy/piper-voices; CC BY 3.0: se cita en la página del vídeo).
+Las dos necesitan numpy y soundfile.
 Escribe en var/videos/<nombre>/: voz.wav (narración completa) y linea.json (inicio y fin de cada escena y frase).
 Las frases ya generadas se reutilizan (caché por texto y ajustes de voz).
 
@@ -21,6 +27,8 @@ import hashlib
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 
 import numpy as np
@@ -44,14 +52,17 @@ def main() -> None:
     os.makedirs(trabajo, exist_ok=True)
     os.makedirs(cache, exist_ok=True)
 
-    ajustes = {
-        "voz": guion.get("voz", "es_ES-sharvard-medium"),
-        "hablante": int(guion.get("hablante", 0)),
-        "lentitud": float(guion.get("lentitud", 1.0)),   # >1 más despacio
-        "ritmo": guion.get("ritmo"),                     # variación de la duración de los sonidos (None = la del modelo)
-        "enlace": bool(guion.get("enlace", True)),
-        "pausa_coma": float(guion.get("pausa_coma", 0.22)),
-    }
+    if guion.get("motor") == "voicestudio":
+        ajustes = {
+            "motor": "voicestudio",
+            "voz": guion["voz"],                          # perfil de VoiceStudio (id o nombre)
+            "instruccion": guion.get("instruccion", ""),  # acento y tono, p. ej. «acento castellano de Madrid»
+            "semilla": guion.get("semilla"),
+            "velocidad": guion.get("velocidad"),
+        }
+    else:
+        ajustes = piper_ajustes(guion)
+    entre_frases = float(guion.get("pausa_frases", ENTRE_FRASES))
     voz = None
     sr = None
     t, pistas, escenas = 0.0, [], []
@@ -65,19 +76,25 @@ def main() -> None:
             clave = hashlib.sha1(json.dumps([VERSION, ajustes, dicho], sort_keys=True).encode()).hexdigest()[:16]
             wav = os.path.join(cache, clave + ".wav")
             if not os.path.exists(wav):
-                if voz is None:
-                    from piper import PiperVoice
-                    voz = PiperVoice.load(os.path.join(modelos, ajustes["voz"] + ".onnx"))
-                audio, sr_frase = hablar(voz, dicho, ajustes)
+                if ajustes.get("motor") == "voicestudio":
+                    audio, sr_frase = voicestudio(dicho, ajustes, wav)
+                else:
+                    if voz is None:
+                        from piper import PiperVoice
+                        voz = PiperVoice.load(os.path.join(modelos, ajustes["voz"] + ".onnx"))
+                    audio, sr_frase = hablar(voz, dicho, ajustes)
                 sf.write(wav, recortar(audio, sr_frase), sr_frase)
+                print(f"  {texto[:70]}", flush=True)
             audio, sr_frase = sf.read(wav, dtype="float32")
+            if audio.ndim > 1:
+                audio = audio.mean(axis=1)
             if sr is None:
                 sr = sr_frase
             duracion = len(audio) / sr
             frases.append({"texto": texto, "inicio": round(t, 3), "fin": round(t + duracion, 3)})
             pistas.append((t, audio))
-            t += duracion + ENTRE_FRASES
-        t += FINAL - ENTRE_FRASES
+            t += duracion + entre_frases
+        t += FINAL - entre_frases
         escenas.append({"id": escena["id"], "inicio": round(inicio, 3), "fin": round(t, 3), "frases": frases})
 
     total = np.zeros(int(t * sr) + sr, dtype=np.float32)
@@ -88,6 +105,38 @@ def main() -> None:
     linea = {"duracion": round(t, 3), "escenas": escenas}
     json.dump(linea, open(os.path.join(trabajo, "linea.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"{nombre}: {t:.1f} s, {sum(len(e['frases']) for e in escenas)} frases → {trabajo}")
+
+
+def voicestudio(texto: str, ajustes: dict, destino: str):
+    """
+    Genera la frase con VoiceStudio (motor VoxCPM2, licencia Apache-2.0, apto para uso comercial; en CPU tarda unos
+    4–6 minutos por frase). La app VoiceStudio debe estar instalada; su programa de terminal arranca el servidor solo.
+    «|» se lee como una coma.
+    """
+    cli = os.environ.get("VOICESTUDIO_CLI") or shutil.which("voicestudio") or os.path.join(
+        os.environ.get("LOCALAPPDATA", ""), "Programs", "VoiceStudio", "resources", "cli", "voicestudio.exe")
+    orden = [cli, "speak", "--voice", ajustes["voz"], "--engine", "voxcpm2", "--language", "Spanish",
+             "-o", destino, "--overwrite", "--timeout", "1800"]
+    if ajustes.get("instruccion"):
+        orden += ["--instruct", ajustes["instruccion"]]
+    if ajustes.get("semilla") is not None:
+        orden += ["--seed", str(ajustes["semilla"])]
+    if ajustes.get("velocidad"):
+        orden += ["--speed", str(ajustes["velocidad"])]
+    subprocess.run(orden + [re.sub(r"\s*\|\s*", ", ", texto)], check=True, stdout=subprocess.DEVNULL)
+    audio, sr = sf.read(destino, dtype="float32")
+    return (audio.mean(axis=1) if audio.ndim > 1 else audio), sr
+
+
+def piper_ajustes(guion: dict) -> dict:
+    return {
+        "voz": guion.get("voz", "es_ES-sharvard-medium"),
+        "hablante": int(guion.get("hablante", 0)),
+        "lentitud": float(guion.get("lentitud", 1.0)),   # >1 más despacio
+        "ritmo": guion.get("ritmo"),                     # variación de la duración de los sonidos (None = la del modelo)
+        "enlace": bool(guion.get("enlace", True)),
+        "pausa_coma": float(guion.get("pausa_coma", 0.22)),
+    }
 
 
 def hablar(voz, texto: str, ajustes: dict):
