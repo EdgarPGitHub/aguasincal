@@ -22,6 +22,10 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
   solicitudes de presupuesto llegan a info@aguasincal.es.
 - **Search Console** (cuenta de Edgar): propiedad `https://aguasincal.es/` verificada con archivo HTML (`config/site.php`
   → `verificacion_google`, no quitarlo) y sitemap enviado: «Correcto», 1.395 páginas descubiertas el 24-nov.
+- **IndexNow** (desde el 30-nov): cada despliegue avisa a Bing, Yandex y demás buscadores que lo usan de las páginas
+  del sitemap que han cambiado (`scripts/indexnow.php`, paso final de `deploy.yml`; solo con `INDEXAR=si` y sin parar
+  el despliegue si falla). La clave está en `config/site.php` (`indexnow_clave`) y se publica en `/<clave>.txt`.
+  Google no usa IndexNow: allí la indexación se pide a mano en Search Console (la lleva otra conversación de Edgar).
 - Batería de pruebas del 24-nov: sin fallos críticos ni importantes; corregidos los menores (redirecciones en un salto,
   405, sin X-Powered-By, robots, títulos). Pendientes menores: og:image, HSTS con includeSubDomains (revisar antes
   que todos los subdominios del hosting van por HTTPS), registro CAA en el DNS y token del formulario de un solo uso.

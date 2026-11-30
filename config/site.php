@@ -15,6 +15,10 @@ return [
     // No quitarlos: Google comprueba de vez en cuando que siguen ahí.
     'verificacion_google' => ['googlea53576292087bba5.html'],
 
+    // Clave de IndexNow (Bing, Yandex…): se publica en /<clave>.txt y el despliegue avisa de las páginas cambiadas.
+    // Es pública por diseño. Si se cambia, el siguiente despliegue publica la nueva.
+    'indexnow_clave' => '18985ca29563e806a46cf672aac31e22',
+
     // Se rellenan desde las variables TELEFONO y WHATSAPP (ver arriba).
     'telefono_visible' => '',
     'telefono_enlace' => '',

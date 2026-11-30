@@ -823,6 +823,10 @@ final class Generador
                 file_put_contents($salida . '/' . $archivo, 'google-site-verification: ' . $archivo);
             }
         }
+        $clave = (string) ($this->site['indexnow_clave'] ?? '');
+        if (preg_match('/^[a-f0-9]{32}$/', $clave)) {
+            file_put_contents($salida . '/' . $clave . '.txt', $clave);
+        }
         if (!is_dir($salida . '/datos')) {
             mkdir($salida . '/datos', 0755, true);
         }

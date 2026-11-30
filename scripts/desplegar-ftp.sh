@@ -6,6 +6,7 @@
 # Variables de entorno:
 #   FTP_HOST, FTP_USUARIO, LFTP_PASSWORD (contraseña FTP), CARPETA_PUBLICA (raíz del dominio, p. ej. aguasincal.es)
 #   FTP_PORT (21), FTP_VERIFICAR_CERT (si|no, por defecto si)
+#   CAMBIOS_DIR (opcional): carpeta donde dejar las listas cambiados-app y cambiados-web
 #
 # En el servidor (rutas relativas a la carpeta inicial de la cuenta FTP, que debe ser la carpeta personal):
 #   $CARPETA_PUBLICA/   ← web (mirror --delete; respeta .well-known, cgi-bin, .user.ini, php.ini, error_log)
@@ -80,6 +81,11 @@ subir() {
     echo "  $nombre: subida completa"
     timeout 1200 lftp -c "$AJUSTES; $CONECTAR; mkdir -p -f \"$destino\";
       mirror -R --delete --parallel=6 --no-perms --verbose=1 $* \"$origen/\" \"$destino/\"" < /dev/null
+  fi
+  # Archivos nuevos o cambiados (todos, si no había lista anterior), para avisar a los buscadores (IndexNow)
+  if [ -n "${CAMBIOS_DIR:-}" ]; then
+    if [ -f "$TRABAJO/cambiados-$nombre" ]; then cp "$TRABAJO/cambiados-$nombre" "$CAMBIOS_DIR/cambiados-$nombre"
+    else cut -c43- "$nuevo" > "$CAMBIOS_DIR/cambiados-$nombre"; fi
   fi
   # La lista se guarda solo si todo lo anterior ha ido bien (set -e)
   timeout 90 lftp -c "$AJUSTES; $CONECTAR; put \"$nuevo\" -o \"$lista\"" < /dev/null

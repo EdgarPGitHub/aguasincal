@@ -114,4 +114,30 @@ final class GeneradorTest extends TestCase
         $this->assertStringNotContainsString('tel:+', $guia);
         $this->assertStringNotContainsString('wa.me', $guia);
     }
+
+    public function testIndexNowPublicaLaClaveYSoloAvisaDePaginasDelSitemap(): void
+    {
+        $clave = (require dirname(__DIR__) . '/config/site.php')['indexnow_clave'];
+        $this->assertSame($clave, file_get_contents(self::$salida . '/' . $clave . '.txt'));
+
+        $base = 'https://aguasincal.es';
+        $urls = \AguaSinCal\Build\IndexNow::urls([
+            './index.html',
+            './guias/agua-dura-que-es/index.html',
+            './dureza-agua/barcelona/barcelona/index.html',
+            './404.html',                // no es una página del sitemap
+            './assets/css/web.css',      // no es una página
+            './no-existe/index.html',    // no está en el sitemap
+            './guias/agua-dura-que-es/index.html', // repetida
+        ], self::$salida, $base);
+        $this->assertSame([
+            "$base/",
+            "$base/guias/agua-dura-que-es/",
+            "$base/dureza-agua/barcelona/barcelona/",
+        ], $urls);
+
+        $cuerpo = json_decode(\AguaSinCal\Build\IndexNow::cuerpo($urls, $base, $clave), true);
+        $this->assertSame('aguasincal.es', $cuerpo['host']);
+        $this->assertSame("$base/$clave.txt", $cuerpo['keyLocation']);
+    }
 }
