@@ -26,6 +26,11 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
   del sitemap que han cambiado (`scripts/indexnow.php`, paso final de `deploy.yml`; solo con `INDEXAR=si` y sin parar
   el despliegue si falla). La clave está en `config/site.php` (`indexnow_clave`) y se publica en `/<clave>.txt`.
   Google no usa IndexNow: allí la indexación se pide a mano en Search Console (la lleva otra conversación de Edgar).
+- **Bing Webmaster Tools** (cuenta de Google de Edgar, la misma de sus otras webs): el sitio ya estaba
+  verificado; sitemap enviado el 17-dic. Allí se ven los avisos de IndexNow (797 páginas el 14-dic).
+- **Dependencias:** Dependabot abre PR contra `claude/bold-turing-l5nm4x`; el CI pasa `composer audit` y falla si hay
+  avisos de seguridad. El 17-dic: acciones de GitHub a checkout v7, upload-artifact v7 y download-artifact v8;
+  PHPMailer 7.5.0 (avisos de seguridad en versiones < 7.4.0) y CommonMark 2.10.10. Tras fusionar, subir también a `main`.
 - Batería de pruebas del 24-nov: sin fallos críticos ni importantes; corregidos los menores (redirecciones en un salto,
   405, sin X-Powered-By, robots, títulos). Pendientes menores: og:image, HSTS con includeSubDomains (revisar antes
   que todos los subdominios del hosting van por HTTPS), registro CAA en el DNS y token del formulario de un solo uso.
@@ -44,15 +49,14 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
 
 ## Pendiente, en este orden
 
-1. Bing Webmaster Tools: importar el sitio desde Search Console.
-2. En el panel: activar la cobertura del profesional (provincias 08, 17, 25, 43, 29) y marcar como inválidas las 3
+1. En el panel: activar la cobertura del profesional (provincias 08, 17, 25, 43, 29) y marcar como inválidas las 3
    solicitudes de prueba («PRUEBA … Claude (borrar)»).
-3. Vídeos: rehacer el del descalcificador con la voz nueva (sigue con Piper) y, más adelante, buscar un método de
+2. Vídeos: rehacer el del descalcificador con la voz nueva (sigue con Piper) y, más adelante, buscar un método de
    animación de más calidad.
-4. Revisar el resto de la lista de empresas candidatas y escribirles en tandas pequeñas.
-5. Guías nuevas según [ideas-webs-referencia.md](ideas-webs-referencia.md) y el estudio de keywords.
-6. Imágenes: mapa de España de dureza con los datos (se actualiza solo), mapas por provincia, esquemas para las guías.
-7. Precio y alcance de la ficha destacada (sin decidir; propuesta abajo).
+3. Revisar el resto de la lista de empresas candidatas y escribirles en tandas pequeñas.
+4. Guías nuevas según [ideas-webs-referencia.md](ideas-webs-referencia.md) y el estudio de keywords.
+5. Imágenes: mapa de España de dureza con los datos (se actualiza solo), mapas por provincia, esquemas para las guías.
+6. Precio y alcance de la ficha destacada (sin decidir; propuesta abajo).
 
 ## Decisiones tomadas
 
