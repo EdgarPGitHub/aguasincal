@@ -47,7 +47,7 @@ jobs:
           touch data/sinac.jsonl
           cp data/sinac.jsonl parte.jsonl
           php scripts/sinac.php --minutos=${{ inputs.minutos || '40' }} --particion=${{ matrix.parte }}/3 --salida=parte.jsonl
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: parte-${{ matrix.parte }}
