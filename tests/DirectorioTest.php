@@ -97,6 +97,36 @@ final class DirectorioTest extends TestCase
         $this->assertSame([], $soloOsmosis, 'Filtra por servicio');
     }
 
+    public function testLaDeRespaldoSoloCubreLosHuecosDeSusProvincias(): void
+    {
+        $app = $this->app();
+        $d = $app->directorio();
+        $vigente = ['destacada_hasta' => '2026-12-31'];
+        $this->publicar($app, ['nombre_comercial' => 'Zona Terrassa', 'municipio' => 'Terrassa'], $vigente);
+        $this->publicar($app, ['nombre_comercial' => 'Respaldo', 'municipio' => 'Sabadell', 'radio_km' => '10'], $vigente + ['provincias' => '08,17']);
+        $this->publicar($app, ['nombre_comercial' => 'Respaldo caducado', 'municipio' => 'Sabadell', 'radio_km' => '10'], ['destacada_hasta' => '2026-01-31', 'provincias' => '17']);
+        $this->publicar($app, ['nombre_comercial' => 'Local Girona', 'municipio' => 'Girona', 'provincia' => '17', 'radio_km' => '10']);
+        $hoy = '2026-11-12';
+        $m = $app->municipios();
+
+        $girona = $d->para($m->obtener('17079'), $hoy);
+        $this->assertSame(['Respaldo', 'Local Girona'], array_column($girona, 'nombre_comercial'), 'En un hueco sale la de respaldo, primero');
+        $this->assertTrue($girona[0]['respaldo']);
+        $this->assertSame(1, Directorio::locales($girona), 'La de respaldo no cuenta para indexar la página');
+
+        $terrassa = array_column($d->para($m->obtener('08279'), $hoy), 'nombre_comercial');
+        $this->assertSame(['Zona Terrassa', 'Respaldo caducado'], $terrassa, 'Con destacada de la zona, la de respaldo no sale (la caducada es una más)');
+
+        $this->assertSame([], $d->para($m->obtener('25120'), $hoy), 'Lleida no está entre sus provincias');
+        $sabadell = array_column($d->para($m->obtener('08187'), $hoy), 'nombre_comercial');
+        $this->assertSame(['Zona Terrassa', 'Respaldo caducado'], $sabadell, 'En su propio radio tampoco tapa a la de la zona; caducada sale como una más');
+
+        $this->assertSame('Respaldo', $d->destacadaDeZona('girona', '17', $hoy)['nombre_comercial'] ?? null);
+        $this->assertSame('Zona Terrassa', $d->destacadaDeZona('Terrassa', '08', $hoy)['nombre_comercial'] ?? null);
+        $this->assertNull($d->destacadaDeZona('Lleida', '25', $hoy));
+        $this->assertNull($d->destacadaDeZona('', '08', $hoy));
+    }
+
     public function testElRadioLimitaDondeAparece(): void
     {
         $app = $this->app();

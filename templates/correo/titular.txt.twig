@@ -8,7 +8,8 @@ Nombre:     {{ lead.nombre }}
 Teléfono:   {{ lead.telefono }}
 Email:      {{ lead.email ?: '-' }}
 Zona:       {{ lead.municipio ?: '-' }} · CP {{ lead.cp }} · {{ provincias[lead.provincia].nombre ?? lead.provincia }}
-{% if lead.personas %}Personas:   {{ lead.personas }}
+{% if zona %}Destacada:  {{ zona.nombre_comercial }}{% if zona.web %} ({{ zona.web }}){% endif %}{{ zona.respaldo ? ' · de respaldo en la provincia' }}
+{% endif %}{% if lead.personas %}Personas:   {{ lead.personas }}
 {% endif %}
 Mensaje:    {{ lead.mensaje ?: '-' }}
 

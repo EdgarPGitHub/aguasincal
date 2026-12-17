@@ -5,7 +5,7 @@
     {% if e.destacada %}<span class="etiqueta etiqueta--destacada">Destacada</span>{% endif %}
     {% if e.verificada %}<span class="etiqueta etiqueta--verificada" title="La empresa ha confirmado sus datos">Verificada</span>{% endif %}
   </div>
-  <p class="empresa__lugar">{{ e.base.nombre ?? '' }}{% if m is defined and m and e.distancia > 0 %} · a {{ e.distancia|num }} km{% endif %}</p>
+  <p class="empresa__lugar">{{ e.base.nombre ?? '' }}{% if (e.respaldo ?? false) and e.distancia > 50 %} · atiende toda la provincia{% elseif m is defined and m and e.distancia > 0 %} · a {{ e.distancia|num }} km{% endif %}</p>
   {% if e.servicios %}<ul class="chips chips--peque">{% for s in e.servicios %}<li class="chip">{{ servicios_lista[s].nombre ?? s }}</li>{% endfor %}</ul>{% endif %}
   {% if e.descripcion %}<p class="empresa__texto">{{ e.descripcion|length > 220 ? e.descripcion|slice(0, 220)|trim ~ '…' : e.descripcion }}</p>{% endif %}
   <p class="empresa__acciones">

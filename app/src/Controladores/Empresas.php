@@ -96,7 +96,7 @@ final class Empresas
         $empresas = $this->directorio->para($m, $this->hoy(), $servicio);
         $ruta = $this->rutaMunicipio($m);
         $prov = $this->app->provincias()->nombre($m['provincia']);
-        $indexable = $servicio === null && count($empresas) >= Directorio::MIN_INDEXABLE;
+        $indexable = $servicio === null && Directorio::locales($empresas) >= Directorio::MIN_INDEXABLE;
         $migas = [['nombre' => 'Empresas', 'ruta' => '/empresas/'], ['nombre' => $m['nombre'], 'ruta' => $ruta]];
         $pagina = $this->pagina(
             'Empresas de tratamiento de agua en ' . $m['nombre'],
@@ -304,7 +304,7 @@ final class Empresas
             // Municipios dentro del radio de alguna empresa: solo los que llegan al mínimo de empresas.
             if ($e['base'] !== null && !isset($municipiosVistos[$e['base']['ine']])) {
                 $municipiosVistos[$e['base']['ine']] = true;
-                if (count($this->directorio->para($e['base'], $hoy, null, $publicadas)) >= Directorio::MIN_INDEXABLE) {
+                if (Directorio::locales($this->directorio->para($e['base'], $hoy, null, $publicadas)) >= Directorio::MIN_INDEXABLE) {
                     $urls[] = [$this->rutaMunicipio($e['base']), null];
                 }
             }

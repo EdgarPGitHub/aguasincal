@@ -392,7 +392,7 @@ final class Panel
         $sugerencias = [];
         $datos = $profesional ?? ['nombre_comercial' => '', 'razon_social' => '', 'email' => '', 'whatsapp' => '', 'precio_lead' => 0, 'notas' => '',
             'activo' => 1, 'servicios' => [], 'radio_km' => 25, 'origen' => 'propia', 'ficha' => 'oculta', 'destacada_hasta' => '', 'prioridad' => 0,
-            'verificada' => 0, 'descripcion' => '', 'web' => '', 'telefono' => '', 'base' => null];
+            'provincias' => [], 'verificada' => 0, 'descripcion' => '', 'web' => '', 'telefono' => '', 'base' => null];
         $datos['municipio_texto'] ??= $profesional['base']['nombre'] ?? '';
         $datos['provincia'] ??= $profesional['base']['provincia'] ?? '';
         if (Http::esPost()) {
@@ -405,6 +405,11 @@ final class Panel
                 'destacada_hasta' => $fecha && $fecha->format('Y-m-d') === $texto('destacada_hasta') ? $texto('destacada_hasta') : null,
                 'prioridad' => max(-10, min(10, (int) ($_POST['prioridad'] ?? 0))),
                 'verificada' => !empty($_POST['verificada']) ? 1 : 0,
+                // Provincias de respaldo: códigos INE válidos, sin repetir («8» vale como «08»).
+                'provincias' => implode(',', array_values(array_unique(array_filter(
+                    array_map(fn ($c) => str_pad(trim($c), 2, '0', STR_PAD_LEFT), explode(',', $texto('provincias'))),
+                    fn ($c) => $this->app->provincias()->existe($c),
+                )))),
             ];
             // Un email nuevo no está confirmado: la empresa tendrá que guardar la ficha con su enlace.
             if ($profesional !== null && mb_strtolower(trim((string) $profesional['email'])) !== mb_strtolower(trim($texto('email')))) {

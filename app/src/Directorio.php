@@ -11,7 +11,8 @@ use PDO;
  *
  * Orden en un municipio: primero las destacadas vigentes y luego el resto; dentro de cada grupo, de más cerca
  * a más lejos (la prioridad interna del panel, 0 por defecto, puede subir o bajar una ficha en su grupo).
- * Cada empresa aparece en los municipios dentro de su radio.
+ * Cada empresa aparece en los municipios dentro de su radio. Una destacada puede ser «de respaldo» en provincias
+ * enteras (columna provincias): sale en ellas y en su radio, pero solo donde no hay otra destacada.
  */
 final class Directorio
 {
@@ -71,16 +72,43 @@ final class Directorio
                 continue;
             }
             $distancia = $e['base']['ine'] === $m['ine'] ? 0.0 : Municipios::distanciaKm($m, $e['base']);
-            if ($distancia > min((int) $e['radio_km'], max(self::RADIOS))) {
+            $e['destacada'] = self::destacada($e, $hoy);
+            // Una destacada con provincias de respaldo es siempre de respaldo, también dentro de su radio.
+            $e['respaldo'] = $e['destacada'] && $e['provincias'] !== [];
+            $enRadio = $distancia <= min((int) $e['radio_km'], max(self::RADIOS));
+            if (!$enRadio && !($e['respaldo'] && in_array($m['provincia'], $e['provincias'], true))) {
                 continue;
             }
             $e['distancia'] = round($distancia);
-            $e['destacada'] = self::destacada($e, $hoy);
             $lista[] = $e;
+        }
+        // Las de respaldo solo cubren huecos: si ya hay una destacada de la zona, no salen.
+        foreach ($lista as $e) {
+            if ($e['destacada'] && !$e['respaldo']) {
+                $lista = array_values(array_filter($lista, fn ($x) => !$x['respaldo']));
+                break;
+            }
         }
         usort($lista, fn ($a, $b) => [$a['destacada'] ? 0 : 1, -$a['prioridad'], $a['distancia'], $a['nombre_comercial']]
             <=> [$b['destacada'] ? 0 : 1, -$b['prioridad'], $b['distancia'], $b['nombre_comercial']]);
         return $lista;
+    }
+
+    /** Empresas de la propia zona (sin las de respaldo): las que cuentan para indexar la página de un municipio. */
+    public static function locales(array $lista): int
+    {
+        return count(array_filter($lista, fn ($e) => empty($e['respaldo'])));
+    }
+
+    /**
+     * Destacada que corresponde al municipio escrito en una solicitud (o null): a qué web o empresa de la zona
+     * le toca el lead.
+     */
+    public function destacadaDeZona(string $municipio, string $provincia, string $hoy, ?string $servicio = null): ?array
+    {
+        $m = $this->municipios->buscar($municipio, $provincia, 1)[0] ?? null;
+        $primera = $m !== null ? ($this->para($m, $hoy, $servicio)[0] ?? null) : null;
+        return $primera !== null && $primera['destacada'] ? $primera : null;
     }
 
     /**
@@ -224,8 +252,8 @@ final class Directorio
     public function guardarAdmin(int $id, array $admin): void
     {
         $st = $this->db->prepare('UPDATE profesionales SET origen = :origen, ficha = :ficha, destacada_hasta = :destacada_hasta,
-            prioridad = :prioridad, verificada = :verificada, actualizado = :ahora WHERE id = :id');
-        $st->execute($admin + ['ahora' => Db::ahora(), 'id' => $id]);
+            prioridad = :prioridad, verificada = :verificada, provincias = :provincias, actualizado = :ahora WHERE id = :id');
+        $st->execute($admin + ['provincias' => '', 'ahora' => Db::ahora(), 'id' => $id]);
         if ($admin['ficha'] !== 'oculta' && $this->porId($id)['slug'] === null) {
             throw new \RuntimeException('Una ficha publicada necesita municipio y servicios.');
         }
@@ -338,6 +366,7 @@ final class Directorio
         $fila['base'] = ($fila['municipio_ine'] ?? '') !== '' ? $this->municipios->obtener((string) $fila['municipio_ine']) : null;
         $fila['prioridad'] = (int) ($fila['prioridad'] ?? 0);
         $fila['verificada'] = (int) ($fila['verificada'] ?? 0);
+        $fila['provincias'] = array_values(array_filter(explode(',', (string) ($fila['provincias'] ?? ''))));
         return $fila;
     }
 

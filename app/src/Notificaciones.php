@@ -37,7 +37,12 @@ final class Notificaciones
             $this->app->provincias()->nombre($lead['provincia']),
             $lead['modo'] === 'activo' ? 'ACTIVO' : 'LISTA DE ESPERA',
         );
-        $texto = $this->app->twig()->render('correo/titular.txt.twig', ['lead' => $lead, 'enlaces' => $enlaces] + $this->comun());
+        // Destacada de la zona del cliente (a qué web o empresa propia le toca), si el municipio se reconoce.
+        $zona = $lead['municipio'] !== ''
+            ? $this->app->directorio()->destacadaDeZona($lead['municipio'], $lead['provincia'], date('Y-m-d', $ahora),
+                Leads::servicioEfectivo($lead['servicio'], $lead['tipo_cliente']))
+            : null;
+        $texto = $this->app->twig()->render('correo/titular.txt.twig', ['lead' => $lead, 'enlaces' => $enlaces, 'zona' => $zona] + $this->comun());
         return $this->correo->enviar($para, $asunto, $texto);
     }
 

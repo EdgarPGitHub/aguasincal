@@ -4,7 +4,7 @@ descripcion: "Condiciones para aparecer en el directorio de empresas de tratamie
 ruta: /condiciones-directorio/
 estado: publicado
 indexable: false
-actualizado: 2026-11-12
+actualizado: 2026-12-17
 ---
 
 ## Qué es el directorio
@@ -14,7 +14,7 @@ El directorio de AguaSinCal muestra empresas de tratamiento de agua (descalcific
 ## Tipos de ficha
 
 - **Ficha gratuita.** Nombre, municipio, servicios, radio de trabajo y descripción. Los clientes contactan con el formulario de AguaSinCal y la empresa recibe la solicitud por email.
-- **Ficha destacada.** Además, sale la primera en los municipios de su radio, con la etiqueta «Destacada», y muestra teléfono y web. Tiene un precio y una duración que se acuerdan por escrito; al terminar vuelve a ser gratuita sin hacer nada.
+- **Ficha destacada.** Además, sale la primera en los municipios de su radio, con la etiqueta «Destacada», y muestra teléfono y web. Tiene un precio y una duración que se acuerdan por escrito; al terminar vuelve a ser gratuita sin hacer nada. Algunas destacadas son servicios del propio equipo de AguaSinCal, que atienden instaladores colaboradores de cada zona.
 - **Fichas añadidas por AguaSinCal.** Para que el directorio sea útil desde el principio, podemos crear fichas con datos públicos de empresas (nombre, municipio y servicios). Cualquier empresa puede pedir que se modifique o se retire su ficha desde el enlace «¿Es tu empresa?» o escribiendo a %titular.email%.
 
 ## Alta y revisión

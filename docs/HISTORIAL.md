@@ -49,14 +49,16 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
 
 ## Pendiente, en este orden
 
-1. En el panel: activar la cobertura del profesional (provincias 08, 17, 25, 43, 29) y marcar como inválidas las 3
+1. Dar de alta juntos, una a una, las 4 destacadas propias (para comprobar que el alta es sencilla), marcarlas
+   destacadas en el panel y poner a SAT el respaldo `08,17,25,43`. La de Viladecans ya existe como ficha automática.
+2. En el panel: activar la cobertura del profesional (provincias 08, 17, 25, 43, 29) y marcar como inválidas las 3
    solicitudes de prueba («PRUEBA … Claude (borrar)»).
-2. Vídeos: rehacer el del descalcificador con la voz nueva (sigue con Piper) y, más adelante, buscar un método de
+3. Vídeos: rehacer el del descalcificador con la voz nueva (sigue con Piper) y, más adelante, buscar un método de
    animación de más calidad.
-3. Revisar el resto de la lista de empresas candidatas y escribirles en tandas pequeñas.
-4. Guías nuevas según [ideas-webs-referencia.md](ideas-webs-referencia.md) y el estudio de keywords.
-5. Imágenes: mapa de España de dureza con los datos (se actualiza solo), mapas por provincia, esquemas para las guías.
-6. Precio y alcance de la ficha destacada (sin decidir; propuesta abajo).
+4. Revisar el resto de la lista de empresas candidatas y escribirles en tandas pequeñas.
+5. Guías nuevas según [ideas-webs-referencia.md](ideas-webs-referencia.md) y el estudio de keywords.
+6. Imágenes: mapa de España de dureza con los datos (se actualiza solo), mapas por provincia, esquemas para las guías.
+7. Precio y alcance de la ficha destacada (sin decidir; propuesta abajo).
 
 ## Decisiones tomadas
 
@@ -71,6 +73,15 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
     poblaciones, vacías salvo los profesionales propios. Se les puede escribir para avisar de que están.
   - **Destacadas (propuesta, sin cerrar):** aparecen arriba dentro de su radio de servicio; precio mensual fijo, cobro
     manual y caducidad por fecha (`destacada_hasta`), que ya funciona.
+  - **Primeras destacadas (17-dic):** las webs de captación de Edgar, cuyos trabajos atienden empresas con las que
+    tiene acuerdo: descalcificadoresprom.es (Martorell y alrededores), descalcificadoresterrassa.es (Terrassa),
+    descalcificadoresviladecans.es (Viladecans) y satdescalcificadores.es (resto de Cataluña y huecos).
+  - **Respaldo por provincias:** en el panel, «Respaldo en provincias enteras» (p. ej. `08,17,25,43`). Una destacada
+    con provincias sale en todos sus municipios, pero solo donde no hay otra destacada; no cuenta para indexar la
+    página del municipio. El email de cada lead indica la destacada de la zona del cliente.
+  - **Transparencia discreta:** «Quiénes somos» y las condiciones del directorio dicen, en una frase, que algunas
+    destacadas son servicios del propio equipo atendidos por instaladores de cada zona. Etiqueta «Destacada», nunca
+    «Recomendada».
 - **Correo:** un solo buzón, info@aguasincal.es, para todo (envío de la web y contacto). Sin envíos masivos: escribir a
   empresas en tandas pequeñas y personalizadas (10–20 al día). Si algún día se escribe a cientos, usar otra dirección.
 - **Menú móvil:** pantalla completa sin scroll de página, opciones arriba, botón de presupuesto abajo, icono X y texto

@@ -21,6 +21,9 @@
     <label class="campo"><span>Prioridad interna (−10 a 10; sube o baja en su grupo)</span>
       <input name="prioridad" type="number" min="-10" max="10" value="{{ datos.prioridad }}">
     </label>
+    <label class="campo"><span>Respaldo en provincias enteras (solo destacadas; sale donde no haya otra destacada). Códigos INE separados por comas, p. ej. 08,17,25,43</span>
+      <input name="provincias" value="{{ datos.provincias is iterable ? datos.provincias|join(',') : datos.provincias }}" pattern="[0-9, ]*">
+    </label>
     <label class="consentimiento"><input type="checkbox" name="verificada" value="1"{{ datos.verificada ? ' checked' }}> <span>Verificada (la empresa confirmó su email; sus leads del directorio le llegan solos)</span></label>
   </div>
   {% if datos.slug ?? null %}<p class="nota">Ficha: <a href="/empresa/{{ datos.slug }}/" target="_blank" rel="noopener">/empresa/{{ datos.slug }}/</a></p>{% endif %}
