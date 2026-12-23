@@ -265,6 +265,8 @@ input[type="checkbox"] { width: 20px; height: 20px; flex: none; margin: 2px 0 0;
 .lista-enlaces a { text-decoration: none; font-weight: 500; }
 
 /* Vídeos */
+.ilustracion { display: block; width: 100%; height: auto; border-radius: 12px; margin: 0 0 1.75rem; }
+.lista-guias img { display: block; width: 100%; height: auto; border-radius: 10px; margin-bottom: 14px; }
 .video { margin: 0 0 1.75rem; }
 .video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--fondo-suave); }
 .video__marco { position: relative; }

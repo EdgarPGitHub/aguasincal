@@ -89,6 +89,10 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
     controlan el dominio, no que sean una empresa del sector. La página del enlace enseña todos los datos y señales
     automáticas (`app/src/Revision.php`): dominio, spam, enlaces, duplicados. También salen en el email y en el panel. En el panel,
     «Revisar y publicar» lo hace en una pantalla, con destacar, radio y web propia.
+- **Imágenes para compartir y para Google (23-dic):** todas las páginas llevan `og:image` (antes, 4 de 1.379) con una ilustración
+  propia de `ilustraciones/dibujos.js` (exportar: `node scripts/ilustraciones.js [nombre]`; reparto en `app/src/Imagenes.php`). Los
+  municipios usan una por nivel de dureza. Sin texto encima y con lo importante en el centro, como pide Google. Guías y servicios
+  sin vídeo la enseñan también en la página. Una guía nueva necesita su dibujo, con el nombre del último tramo de su URL.
 - **Miniaturas de vídeo (23-dic):** `videos/<nombre>/portada.html` + `node scripts/video-portada.js videos/<nombre>` generan la
   JPG (Google y redes) y la WebP de unos 30 KB que carga la web (antes, un fotograma de 146 KB). El vídeo no se descarga hasta
   pulsar; la etiqueta `<video>` se mantiene en el HTML para que Google la vea. Las páginas de /videos/ llevan datos de vídeo en

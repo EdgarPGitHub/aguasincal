@@ -52,6 +52,7 @@ final class Vista
 
         $twig->addFunction(new TwigFunction('asset', fn (string $ruta): string => '/assets/' . ltrim($ruta, '/') . '?v=' . $version));
         $twig->addFunction(new TwigFunction('url_abs', fn (string $ruta = '/'): string => rtrim($site['url'], '/') . $ruta));
+        $twig->addFunction(new TwigFunction('imagen_pagina', [Imagenes::class, 'dePagina']));
         $twig->addFunction(new TwigFunction('dureza', [Agua::class, 'categoria']));
         $twig->addFunction(new TwigFunction('whatsapp_url', fn (string $texto = ''): string => $site['whatsapp'] === ''
             ? '' : 'https://wa.me/' . $site['whatsapp'] . ($texto !== '' ? '?text=' . rawurlencode($texto) : '')));

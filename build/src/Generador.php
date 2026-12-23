@@ -176,9 +176,6 @@ final class Generador
             ));
             $servicioForm = (string) ($fm['servicio_form'] ?? $servicio);
             $video = $this->videoDe($doc);
-            if ($video) {
-                $pagina['imagen'] = $video['portada'];
-            }
             $this->registrar($fm['ruta'], 'pages/servicio.twig', [
                 'pagina' => $pagina,
                 'video' => $video,
@@ -264,9 +261,6 @@ final class Generador
                 }
             }
             $video = $this->videoDe($doc);
-            if ($video) {
-                $pagina['imagen'] = $video['portada'];
-            }
             $this->registrar($fm['ruta'], 'pages/guia.twig', [
                 'pagina' => $pagina,
                 'video' => $video,
@@ -772,6 +766,7 @@ final class Generador
             '@type' => 'Article',
             'headline' => $fm['titulo'],
             'description' => $descripcion,
+            'image' => $this->site['url'] . '/assets/' . \AguaSinCal\Imagenes::dePagina($fm['ruta'])['jpg'] . '?v=' . $this->version,
             'datePublished' => $fm['publicado'] ?? $fm['actualizado'] ?? '',
             'dateModified' => $fm['actualizado'] ?? '',
             'inLanguage' => 'es-ES',
@@ -1053,6 +1048,9 @@ final class Generador
         $hash = hash_init('sha1');
         foreach (['css/estilos.css', 'js/app.js'] as $f) {
             hash_update($hash, (string) file_get_contents($this->app->raiz . '/assets/' . $f));
+        }
+        foreach (glob($this->app->raiz . '/assets/img/*') ?: [] as $f) {
+            hash_update($hash, (string) sha1_file($f));
         }
         return substr(hash_final($hash), 0, 10);
     }

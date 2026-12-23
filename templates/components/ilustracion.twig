@@ -1,0 +1,4 @@
+{#- Ilustración propia de la página, bajo el título (solo si la tiene). Variable: ruta. -#}
+{% set i = imagen_pagina(ruta) %}
+{% if i.propia %}<img class="ilustracion" src="{{ asset(i.webp) }}" alt="{{ i.alt }}" width="900" height="473" fetchpriority="high">{% endif %}
+

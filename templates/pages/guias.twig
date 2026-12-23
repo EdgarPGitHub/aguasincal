@@ -10,7 +10,7 @@
     <h2>{{ grupo.nombre }}</h2>
     <ul class="rejilla rejilla--2 lista-guias">
       {% for g in grupo.guias %}
-      <li class="tarjeta tarjeta--enlace"><h3><a href="{{ g.ruta }}">{{ g.titulo }}</a></h3><p>{{ g.descripcion }}</p></li>
+      {% set i = imagen_pagina(g.ruta) %}<li class="tarjeta tarjeta--enlace">{% if i.propia %}<img src="{{ asset(i.webp) }}" alt="" width="900" height="473" loading="lazy" decoding="async">{% endif %}<h3><a href="{{ g.ruta }}">{{ g.titulo }}</a></h3><p>{{ g.descripcion }}</p></li>
       {% endfor %}
     </ul>
   </section>

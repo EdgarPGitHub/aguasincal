@@ -85,4 +85,26 @@ final class AppTest extends TestCase
         touch($dir . '/t/b.twig', $fecha); // el FTP puede conservar una fecha anterior a la copia compilada
         $this->assertSame('dos', $ver());
     }
+
+    public function testCadaPaginaTieneSuIlustracion(): void
+    {
+        $de = fn (string $ruta, ?float $fh = null) => \AguaSinCal\Imagenes::dePagina($ruta, $fh)['nombre'];
+        $this->assertSame('inicio', $de('/'));
+        $this->assertSame('precio-descalcificador', $de('/guias/precio-descalcificador/'));
+        $this->assertSame('descalcificadores', $de('/descalcificadores/barcelona/'));
+        $this->assertSame('dureza-muy-dura', $de('/dureza-agua/barcelona/martorell/', 60.0));
+        $this->assertSame('dureza-agua', $de('/dureza-agua/barcelona/'));
+        $this->assertSame('empresas', $de('/empresa/mantenimiento-reparacion/'));
+        $this->assertFalse(\AguaSinCal\Imagenes::dePagina('/guias/una-nueva/')['propia']);
+        foreach (array_keys(\AguaSinCal\Imagenes::DIBUJOS) as $nombre) {
+            foreach (['jpg' => [1200, 630], 'webp' => [900, 473]] as $ext => $medidas) {
+                $this->assertSame($medidas, array_slice((array) getimagesize(dirname(__DIR__) . "/assets/img/$nombre.$ext"), 0, 2), "$nombre.$ext");
+            }
+        }
+        // Toda guía y todo servicio publicado necesita su propio dibujo.
+        foreach (glob(dirname(__DIR__) . '/content/{guias,servicios}/*.md', GLOB_BRACE) ?: [] as $archivo) {
+            preg_match('/^ruta:\s*(\S+)/m', (string) file_get_contents($archivo), $r);
+            $this->assertTrue(\AguaSinCal\Imagenes::dePagina($r[1])['propia'], basename($archivo));
+        }
+    }
 }
