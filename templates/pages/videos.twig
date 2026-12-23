@@ -9,7 +9,7 @@
     {% for v in videos %}
     <li class="tarjeta video-tarjeta">
       <a href="{{ v.ruta }}">
-        <img src="{{ v.portada }}" alt="" width="1280" height="720" loading="lazy" decoding="async">
+        <span class="video-tarjeta__marco"><img src="{{ v.miniatura }}" alt="" width="960" height="540" decoding="async"><span class="video__pastilla" aria-hidden="true">{% include 'components/icono.twig' with {icono: 'play'} only %}{{ v.duracion_texto }}</span></span>
         <span class="video-tarjeta__titulo">{{ v.titulo }}</span>
       </a>
       <p class="nota">{{ v.duracion_texto }} min · {{ v.descripcion }}</p>

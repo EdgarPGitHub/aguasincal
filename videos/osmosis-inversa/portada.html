@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Portada: cómo funciona un equipo de ósmosis inversa</title>
+<style>
+  @font-face { font-family: Inter; src: local("Inter"), url("../../var/videos/fuentes/InterVariable.ttf"); font-weight: 100 900; }
+  html, body { margin: 0; background: #f3f7fb; overflow: hidden; }
+  svg { display: block; font-family: Inter, "DejaVu Sans", sans-serif; }
+</style>
+</head>
+<body>
+<!-- Miniatura del vídeo (scripts/video-portada.js). Abajo a la izquierda se deja hueco para el botón «Ver el vídeo» de la web. -->
+<svg id="lienzo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs><clipPath id="clip"><rect x="690" y="180" width="530" height="370" rx="44"/></clipPath></defs>
+</svg>
+<script src="../motor.js"></script>
+<script src="../piezas.js"></script>
+<script>
+'use strict';
+var C = M.C, el = M.el, P = window.Piezas, g = document.getElementById('lienzo'), az = M.azar(11);
+P.fondo(g);
+var titulo = { ancla: 'start', size: 78, peso: 800, color: C.marca };
+P.texto(g, 70, 170, 'Cómo funciona', titulo);
+P.texto(g, 70, 270, 'la ósmosis', Object.assign({}, titulo, { color: C.acento }));
+P.texto(g, 70, 370, 'inversa', Object.assign({}, titulo, { color: C.acento }));
+
+/* La membrana: la cal se queda a un lado y el agua pasa al otro */
+el('rect', { x: 690, y: 180, width: 530, height: 370, rx: 44, fill: '#fff' }, g);
+var dentro = el('g', { 'clip-path': 'url(#clip)' }, g);
+el('rect', { x: 690, y: 180, width: 275, height: 370, fill: C.agua }, dentro);
+el('rect', { x: 965, y: 180, width: 255, height: 370, fill: '#eef8fe' }, dentro);
+function gotas(n, x0, x1) {
+  for (var i = 0; i < n; i++) { el('circle', { cx: (x0 + (x1 - x0) * az()).toFixed(1), cy: (212 + 306 * ((i + az()) / n)).toFixed(1), r: 9, fill: '#4aa8dc' }, dentro); }
+}
+gotas(12, 720, 830); gotas(16, 1010, 1190);
+[[920, 220], [866, 256], [926, 290], [872, 330], [924, 364], [862, 406], [922, 436], [874, 482], [926, 512], [790, 300], [782, 446]].forEach(function (q, i) {
+  P.poner(P.ion(dentro, ['Ca', 'Mg', 'Ca', 'Na'][i % 4], 25), q[0], q[1]);
+});
+el('path', { d: 'M965 184 V546', stroke: C.marca, 'stroke-width': 18, 'stroke-dasharray': '20 11' }, g);
+el('path', { d: 'M1060 365 H1150 M1118 332 L1152 365 L1118 398', fill: 'none', stroke: C.acento, 'stroke-width': 14, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+el('rect', { x: 690, y: 180, width: 530, height: 370, rx: 44, fill: 'none', stroke: C.marca, 'stroke-width': 10 }, g);
+P.pastilla(g, 815, 618, 'La cal se queda', { size: 34, fondo: '#fff', borde: C.cal, color: C.calBorde, visible: true });
+P.pastilla(g, 1105, 618, 'El agua pasa', { size: 34, fondo: '#fff', borde: C.acento, color: C.acento, visible: true });
+document.querySelectorAll('rect[rx="999"]').forEach(function (r) { r.setAttribute('rx', r.getAttribute('height') / 2); });
+</script>
+</body>
+</html>

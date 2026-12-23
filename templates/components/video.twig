@@ -1,9 +1,13 @@
-{#- Vídeo explicativo: MP4 con portada y subtítulos. Se descarga solo al pulsar «play» (preload="none"). -#}
+{#- Vídeo explicativo: miniatura ligera con botón. El vídeo no se descarga hasta pulsarlo (preload="none"); la etiqueta
+    <video> está siempre en la página para que Google lo encuentre y para que funcione sin JavaScript. -#}
 <figure class="video">
-  <video controls preload="none" playsinline poster="{{ v.portada }}" width="{{ v.ancho }}" height="{{ v.alto }}">
-    <source src="{{ v.mp4 }}" type="video/mp4">
-    <track kind="captions" src="{{ v.subtitulos }}" srclang="es" label="Español">
-    <a href="{{ v.mp4 }}">Descargar el vídeo</a>
-  </video>
+  <div class="video__marco">
+    <video controls preload="none" playsinline poster="{{ v.miniatura }}" width="{{ v.ancho }}" height="{{ v.alto }}" aria-label="{{ v.titulo }}">
+      <source src="{{ v.mp4 }}" type="video/mp4">
+      <track kind="captions" src="{{ v.subtitulos }}" srclang="es" label="Español">
+      <a href="{{ v.mp4 }}">Descargar el vídeo</a>
+    </video>
+    <button class="video__boton" type="button" hidden aria-label="Ver el vídeo: {{ v.titulo }} ({{ v.duracion_texto }} min)"><span class="video__pastilla">{% include 'components/icono.twig' with {icono: 'play'} only %}<span class="video__texto">Ver el vídeo ·</span> {{ v.duracion_texto }}</span></button>
+  </div>
   <figcaption>{{ v.titulo }} · {{ v.duracion_texto }} min, con subtítulos{% if enlace ?? false %} · <a href="{{ v.ruta }}">Leer la transcripción</a>{% endif %}</figcaption>
 </figure>

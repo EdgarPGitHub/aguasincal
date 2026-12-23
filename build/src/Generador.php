@@ -305,10 +305,12 @@ final class Generador
                 $this->informe->aviso("videos/$clave: falta el guion con su ruta, video.json o el MP4; no se publica.");
                 continue;
             }
-            // Los archivos se sirven con caché larga: la huella del MP4 cambia la URL al volver a montarlo.
-            $huella = substr((string) md5_file($mp4), 0, 10);
-            foreach (['mp4', 'portada', 'subtitulos'] as $k) {
-                $v[$k] .= '?v=' . $huella;
+            // Miniatura ligera para la web (WebP); la JPG se queda para Google y redes.
+            $webp = (string) preg_replace('/\.jpg$/', '.webp', (string) $v['portada']);
+            $v['miniatura'] = is_file($this->app->raiz . $webp) ? $webp : $v['portada'];
+            // Los archivos se sirven con caché larga: la huella de cada uno cambia su URL al rehacerlo.
+            foreach (['mp4', 'portada', 'miniatura', 'subtitulos'] as $k) {
+                $v[$k] .= '?v=' . substr((string) @md5_file($this->app->raiz . $v[$k]), 0, 10);
             }
             $segundos = (int) round((float) $v['duracion']);
             $this->videos[$clave] = [
@@ -874,10 +876,11 @@ final class Generador
             if (!$urls) {
                 continue;
             }
-            $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+            $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">' . "\n";
             foreach ($urls as $p) {
                 $xml .= '  <url><loc>' . htmlspecialchars($this->site['url'] . $p['ruta'], ENT_XML1) . '</loc>'
                     . ($p['lastmod'] ? '<lastmod>' . htmlspecialchars(substr($p['lastmod'], 0, 10), ENT_XML1) . '</lastmod>' : '')
+                    . ($p['tipo'] === 'video' ? $this->sitemapVideo($p['vars']['video']) : '')
                     . "</url>\n";
             }
             $xml .= "</urlset>\n";
@@ -890,6 +893,18 @@ final class Generador
             $xml .= '  <sitemap><loc>' . $this->site['url'] . '/' . $archivo . "</loc></sitemap>\n";
         }
         file_put_contents("$salida/sitemap.xml", $xml . "</sitemapindex>\n");
+    }
+
+    /** Datos del vídeo para el sitemap, en la página donde es lo principal (/videos/…/) */
+    private function sitemapVideo(array $v): string
+    {
+        $x = fn (string $t) => htmlspecialchars($t, ENT_XML1);
+        return '<video:video><video:thumbnail_loc>' . $x($this->site['url'] . $v['portada']) . '</video:thumbnail_loc>'
+            . '<video:title>' . $x($v['titulo']) . '</video:title>'
+            . '<video:description>' . $x($v['descripcion']) . '</video:description>'
+            . '<video:content_loc>' . $x($this->site['url'] . $v['mp4']) . '</video:content_loc>'
+            . '<video:duration>' . (int) round((float) $v['duracion']) . '</video:duration>'
+            . '<video:publication_date>' . $x($v['publicado']) . '</video:publication_date></video:video>';
     }
 
     /** Datos abiertos: dureza por municipio (los mismos de las fichas), para citar o reutilizar con atribución. */

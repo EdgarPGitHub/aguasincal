@@ -7,7 +7,7 @@
  *   node scripts/video-render.js videos/descalcificador               # vídeo completo
  *   node scripts/video-render.js videos/descalcificador --fotos=3,12  # solo capturas para revisar (var/videos/)
  *
- * Escribe en assets/videos/: <nombre>.mp4 (1920×1080), <nombre>.jpg (portada 1280×720) y <nombre>.vtt (subtítulos),
+ * Escribe en assets/videos/: <nombre>.mp4 (1920×1080), <nombre>.jpg y .webp (portada, scripts/video-portada.js) y <nombre>.vtt (subtítulos),
  * y en videos/<nombre>/video.json los datos que usa la web (duración, fecha, transcripción).
  * Necesita ffmpeg y Playwright con Chromium.
  */
@@ -16,6 +16,7 @@ const { chromium } = require('playwright');
 const { spawn, execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { hacerPortada } = require('./video-portada');
 
 const FPS = 30;
 const ESCALA = 1.5; // 1280×720 de diseño → 1920×1080
@@ -74,14 +75,11 @@ async function main() {
   ffmpeg.stdin.end();
   await termina;
 
-  // Portada: el final de la escena indicada en el guion (por defecto, la primera)
+  // Portada: videos/<nombre>/portada.html o, si no hay, el final de la escena indicada en el guion (por defecto, la primera)
   const escenaPortada = linea.escenas.find((e) => e.id === guion.poster) || linea.escenas[0];
   await pagina.evaluate((x) => window.pintar(x), escenaPortada.fin - 0.05);
-  const png = path.join(trabajo, 'portada.png');
-  await pagina.screenshot({ path: png });
+  await hacerPortada(navegador, carpeta, await pagina.screenshot());
   await navegador.close();
-  const jpg = path.join(destino, nombre + '.jpg');
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', png, '-vf', 'scale=1280:720:flags=lanczos', '-q:v', '3', jpg]);
 
   fs.writeFileSync(path.join(destino, nombre + '.vtt'), vtt(linea));
 

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Portada: cómo funciona un descalcificador</title>
+<style>
+  @font-face { font-family: Inter; src: local("Inter"), url("../../var/videos/fuentes/InterVariable.ttf"); font-weight: 100 900; }
+  html, body { margin: 0; background: #f3f7fb; overflow: hidden; }
+  svg { display: block; font-family: Inter, "DejaVu Sans", sans-serif; }
+</style>
+</head>
+<body>
+<!-- Miniatura del vídeo (scripts/video-portada.js). Abajo a la izquierda se deja hueco para el botón «Ver el vídeo» de la web. -->
+<svg id="lienzo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs><clipPath id="clip"><rect x="800" y="140" width="330" height="440" rx="66"/></clipPath></defs>
+</svg>
+<script src="../motor.js"></script>
+<script src="../piezas.js"></script>
+<script>
+'use strict';
+var C = M.C, el = M.el, P = window.Piezas, g = document.getElementById('lienzo');
+P.fondo(g);
+var titulo = { ancla: 'start', size: 76, peso: 800, color: C.marca };
+P.texto(g, 70, 210, 'Cómo funciona un', titulo);
+P.texto(g, 70, 304, 'descalcificador', Object.assign({}, titulo, { color: C.acento }));
+
+/* Botella con resina: entra agua con cal, sale agua sin cal */
+el('path', { d: 'M965 0 V140 M965 580 V720', stroke: '#9fb3c8', 'stroke-width': 64 }, g);
+el('path', { d: 'M965 0 V140', stroke: C.agua, 'stroke-width': 46 }, g);
+el('path', { d: 'M965 580 V720', stroke: '#8cc8ea', 'stroke-width': 46 }, g);
+el('rect', { x: 800, y: 140, width: 330, height: 440, rx: 66, fill: C.agua }, g);
+var dentro = el('g', { 'clip-path': 'url(#clip)' }, g);
+for (var f = 0; f < 7; f++) {
+  for (var c = 0; c < 6; c++) {
+    var x = 806 + c * 66 + (f % 2 ? 33 : 0) - 6, y = 186 + f * 60;
+    el('circle', { cx: x, cy: y, r: 28, fill: C.resina, stroke: C.resinaBorde, 'stroke-width': 3 }, dentro);
+  }
+}
+[[868, 172], [934, 196], [1002, 168], [1066, 200], [842, 246], [905, 262], [972, 240], [1040, 262], [1092, 252], [872, 318], [944, 312], [1012, 326], [1074, 316]].forEach(function (q, i) {
+  P.poner(P.ion(dentro, i % 3 === 2 ? 'Mg' : 'Ca', 25), q[0], q[1]);
+});
+el('rect', { x: 800, y: 140, width: 330, height: 440, rx: 66, fill: 'none', stroke: C.marca, 'stroke-width': 10 }, g);
+P.poner(P.ion(g, 'Ca', 20), 957, 36); P.poner(P.ion(g, 'Mg', 20), 973, 92);
+P.pastilla(g, 1138, 66, 'Agua con cal', { size: 34, fondo: '#fff', borde: C.cal, color: C.calBorde, visible: true });
+P.pastilla(g, 1138, 650, 'Agua sin cal', { size: 34, fondo: '#fff', borde: C.sodio, color: C.sodioBorde, visible: true });
+document.querySelectorAll('rect[rx="999"]').forEach(function (r) { r.setAttribute('rx', r.getAttribute('height') / 2); });
+</script>
+</body>
+</html>

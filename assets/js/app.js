@@ -73,6 +73,20 @@
     navigator.sendBeacon('/api/evento.php', datos);
   });
 
+  /* Vídeos: miniatura con botón; el vídeo se descarga y arranca al pulsar */
+  document.querySelectorAll('.video__boton').forEach(function (boton) {
+    var video = boton.parentNode.querySelector('video');
+    video.controls = false;
+    boton.hidden = false;
+    boton.addEventListener('click', function () {
+      boton.hidden = true;
+      video.controls = true;
+      video.focus();
+      var arranca = video.play();
+      if (arranca) { arranca.catch(function () { /* el navegador no deja arrancar: quedan los controles */ }); }
+    });
+  });
+
   /* Confirmaciones del panel */
   document.querySelectorAll('form[data-confirmar]').forEach(function (form) {
     form.addEventListener('submit', function (ev) {
