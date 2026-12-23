@@ -12,6 +12,7 @@
 <dl class="ficha ficha--datos">
   <dt>Teléfono</dt><dd>{% if empresa.telefono %}<a href="tel:{{ empresa.telefono }}">{{ empresa.telefono }}</a>{% else %}–{% endif %}</dd>
   <dt>Web</dt><dd>{% if empresa.web %}<a href="{{ empresa.web }}" target="_blank" rel="nofollow noopener noreferrer">{{ empresa.web }}</a>{% else %}–{% endif %}</dd>
+  <dt>Perfil de Google</dt><dd>{% if empresa.google_url %}<a href="{{ empresa.google_url }}" target="_blank" rel="nofollow noopener noreferrer">Abrir el perfil</a> (comprueba que es el suyo){% else %}–{% endif %}</dd>
 </dl>
 <h2>No se publica</h2>
 <dl class="ficha ficha--datos">

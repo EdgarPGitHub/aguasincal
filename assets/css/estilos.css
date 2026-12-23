@@ -407,6 +407,8 @@ input[type="checkbox"] { width: 20px; height: 20px; flex: none; margin: 2px 0 0;
 .boton--llamar:hover { background: var(--ok); border-color: var(--ok); color: #fff; }
 .boton--web { background: #fff; border-color: #a9cfe6; color: var(--acento-oscuro); }
 .boton--web:hover { background: var(--marca); border-color: var(--marca); color: #fff; }
+.boton--resenas { background: #fff; border-color: #ecc46f; color: #7a5200; }
+.boton--resenas:hover { background: #7a5200; border-color: #7a5200; color: #fff; }
 @media (max-width: 560px) { .empresa__acciones .boton { flex: 1 1 40%; } .empresa__acciones .boton:first-child { flex-basis: 100%; } }
 .etiqueta--destacada { background: #fdf0d2; color: #7a5200; }
 .etiqueta--verificada { background: var(--ok-suave); color: var(--ok); }

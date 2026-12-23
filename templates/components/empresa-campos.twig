@@ -46,10 +46,14 @@
     {% if errores.web is defined %}<em class="error">{{ errores.web }}</em>{% endif %}
   </label>
 </div>
+<label class="campo{{ errores.google_url is defined ? ' campo--error' }}"><span>Perfil de Google <small>(opcional: abre tu ficha en Google Maps, pulsa «Compartir» y copia el enlace)</small></span>
+  <input name="google_url" type="url" inputmode="url" maxlength="600" placeholder="https://maps.app.goo.gl/…" value="{{ datos.google_url ?? '' }}">
+  {% if errores.google_url is defined %}<em class="error">{{ errores.google_url }}</em>{% endif %}
+</label>
 {% if con_email ?? false %}
 <label class="campo{{ errores.email is defined ? ' campo--error' }}"><span>Email <small>(no se publica: aquí recibes los clientes y el enlace para editar)</small></span>
   <input name="email" type="email" required maxlength="120" autocomplete="email" value="{{ datos.email ?? '' }}">
   {% if errores.email is defined %}<em class="error">{{ errores.email }}</em>{% endif %}
 </label>
 {% endif %}
-<p class="nota">El teléfono y la web se muestran en las fichas destacadas. En las gratuitas, los clientes te contactan con nuestro formulario y te llega su solicitud por email.</p>
+<p class="nota">El teléfono, la web y el enlace a tus reseñas de Google se muestran en las fichas destacadas. En las gratuitas, los clientes te contactan con nuestro formulario y te llega su solicitud por email.</p>

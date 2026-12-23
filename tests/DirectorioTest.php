@@ -65,6 +65,32 @@ final class DirectorioTest extends TestCase
         $this->assertNotEmpty($sugerencias);
     }
 
+    public function testElPerfilDeGoogleSoloSeVeEnLasDestacadas(): void
+    {
+        foreach (['https://maps.app.goo.gl/abc123', 'https://www.google.com/maps/place/Prueba/@41.4,2.1,17z/data=!3m1', 'https://g.page/r/abc/review', 'https://www.google.es/maps?cid=123'] as $url) {
+            $this->assertTrue(Directorio::esPerfilGoogle($url), $url);
+        }
+        foreach (['http://maps.app.goo.gl/abc', 'https://maps.app.goo.gl.malo.example/abc', 'https://www.google.com/url?q=https://malo.example', 'https://malo.example/www.google.com/maps/', 'javascript:alert(1)'] as $url) {
+            $this->assertFalse(Directorio::esPerfilGoogle($url), $url);
+        }
+        $app = $this->app();
+        [, $errores] = $app->directorio()->validarFicha($this->ficha(['google_url' => 'https://malo.example/']), true);
+        $this->assertArrayHasKey('google_url', $errores);
+
+        $url = 'https://maps.app.goo.gl/abc123';
+        $this->publicar($app, ['nombre_comercial' => 'Con Estrella', 'google_url' => $url], ['destacada_hasta' => '2099-12-31']);
+        $id = $this->publicar($app, ['nombre_comercial' => 'Gratuita', 'google_url' => $url]);
+        $this->assertSame($url, $app->directorio()->porId($id)['google_url']);
+        $m = $app->municipios()->obtener('08015');
+        $html = [];
+        foreach ($app->directorio()->para($m, '2026-12-23') as $e) {
+            $html[$e['nombre_comercial']] = $app->twig()->render('components/empresa-acciones.twig', ['e' => $e]);
+        }
+        $this->assertStringContainsString($url, $html['Con Estrella']);
+        $this->assertStringContainsString('Reseñas en Google', $html['Con Estrella']);
+        $this->assertStringNotContainsString($url, $html['Gratuita']);
+    }
+
     public function testElAltaQuedaPendienteYConSlugUnico(): void
     {
         $app = $this->app();

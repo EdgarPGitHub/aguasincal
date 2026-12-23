@@ -436,7 +436,7 @@ final class Panel
         $sugerencias = [];
         $datos = $profesional ?? ['nombre_comercial' => '', 'razon_social' => '', 'email' => '', 'whatsapp' => '', 'precio_lead' => 0, 'notas' => '',
             'activo' => 1, 'servicios' => [], 'radio_km' => 25, 'origen' => 'propia', 'ficha' => 'oculta', 'destacada_hasta' => '', 'prioridad' => 0,
-            'provincias' => [], 'verificada' => 0, 'descripcion' => '', 'web' => '', 'telefono' => '', 'base' => null];
+            'provincias' => [], 'verificada' => 0, 'descripcion' => '', 'web' => '', 'telefono' => '', 'google_url' => '', 'base' => null];
         $datos['municipio_texto'] ??= $profesional['base']['nombre'] ?? '';
         $datos['provincia'] ??= $profesional['base']['provincia'] ?? '';
         if (Http::esPost()) {
@@ -476,7 +476,7 @@ final class Panel
                 Http::redirigir($this->base . '?r=profesionales');
             }
             $datos = $internos + $admin + ($publicos ?? []) + ['servicios' => (array) ($_POST['servicios'] ?? []), 'municipio_texto' => (string) ($_POST['municipio'] ?? ''),
-                'provincia' => (string) ($_POST['provincia'] ?? ''), 'descripcion' => (string) ($_POST['descripcion'] ?? ''), 'web' => (string) ($_POST['web'] ?? ''),
+                'provincia' => (string) ($_POST['provincia'] ?? ''), 'descripcion' => (string) ($_POST['descripcion'] ?? ''), 'web' => (string) ($_POST['web'] ?? ''), 'google_url' => $texto('google_url'),
                 'telefono' => (string) ($_POST['telefono'] ?? ''), 'radio_km' => (int) ($_POST['radio_km'] ?? 25), 'slug' => $profesional['slug'] ?? null];
         }
         $guardada = $id ? $directorio->porId((int) $id) : null;

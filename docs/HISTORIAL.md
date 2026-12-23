@@ -89,6 +89,9 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
     controlan el dominio, no que sean una empresa del sector. La página del enlace enseña todos los datos y señales
     automáticas (`app/src/Revision.php`): dominio, spam, enlaces, duplicados. También salen en el email y en el panel. En el panel,
     «Revisar y publicar» lo hace en una pantalla, con destacar, radio y web propia.
+- **Reseñas de Google (23-dic):** las destacadas muestran un botón «Reseñas en Google» con el enlace al perfil (campo
+  `google_url`). La nota no se copia ni se guarda: las condiciones de Google Maps no lo permiten. Enseñar las estrellas
+  exigiría pedirlas a su API en cada visita (clave, tarjeta; 1.000 consultas gratis al mes y luego unos 20 $ por 1.000).
 - **Plantillas en el servidor (23-dic):** la copia compilada de Twig depende del contenido (`Vista::cargador`). Antes solo del
   nombre: las plantillas PHP cambiadas no se veían hasta que cambiaba la versión de Twig.
 - **Correo:** un solo buzón, info@aguasincal.es, para todo (envío de la web y contacto). Sin envíos masivos: escribir a

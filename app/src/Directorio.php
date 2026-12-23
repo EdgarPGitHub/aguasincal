@@ -166,6 +166,7 @@ final class Directorio
             'email' => trim((string) ($in['email'] ?? '')),
             'telefono' => preg_replace('/[^\d+]/', '', (string) ($in['telefono'] ?? '')),
             'web' => $web,
+            'google_url' => trim((string) ($in['google_url'] ?? '')),
             'descripcion' => (string) preg_replace("/\n{3,}/", "\n\n", str_replace("\r", '', $descripcion)),
             'servicios' => $servicios,
             'radio_km' => in_array((int) ($in['radio_km'] ?? 25), self::RADIOS, true) ? (int) ($in['radio_km'] ?? 25) : 25,
@@ -194,6 +195,9 @@ final class Directorio
         }
         if ($web !== '' && (!filter_var($web, FILTER_VALIDATE_URL) || mb_strlen($web) > 200)) {
             $errores['web'] = 'La web no parece válida.';
+        }
+        if ($datos['google_url'] !== '' && !self::esPerfilGoogle($datos['google_url'])) {
+            $errores['google_url'] = 'Pega el enlace de tu ficha de Google Maps: ábrela, pulsa «Compartir» y copia el enlace.';
         }
         if (mb_strlen($datos['descripcion']) > 1200) {
             $errores['descripcion'] = 'La descripción puede tener como máximo 1.200 caracteres.';
@@ -283,9 +287,9 @@ final class Directorio
     public function alta(array $datos): int
     {
         $st = $this->db->prepare("INSERT INTO profesionales (nombre_comercial, razon_social, email, whatsapp, precio_lead, notas, activo, creado,
-                slug, municipio_ine, servicios, descripcion, web, telefono, radio_km, origen, ficha, verificada, actualizado)
+                slug, municipio_ine, servicios, descripcion, web, telefono, google_url, radio_km, origen, ficha, verificada, actualizado)
             VALUES (:nombre_comercial, :razon_social, :email, '', 0, '', 1, :ahora,
-                :slug, :municipio_ine, :servicios, :descripcion, :web, :telefono, :radio_km, 'empresa', 'pendiente', 0, :ahora)");
+                :slug, :municipio_ine, :servicios, :descripcion, :web, :telefono, :google_url, :radio_km, 'empresa', 'pendiente', 0, :ahora)");
         $st->execute($this->columnas($datos) + ['email' => $datos['email'], 'slug' => $this->slugUnico($datos), 'ahora' => Db::ahora()]);
         return (int) $this->db->lastInsertId();
     }
@@ -294,7 +298,7 @@ final class Directorio
     public function actualizarFicha(int $id, array $datos): void
     {
         $st = $this->db->prepare('UPDATE profesionales SET nombre_comercial = :nombre_comercial, razon_social = :razon_social,
-            municipio_ine = :municipio_ine, servicios = :servicios, descripcion = :descripcion, web = :web, telefono = :telefono,
+            municipio_ine = :municipio_ine, servicios = :servicios, descripcion = :descripcion, web = :web, telefono = :telefono, google_url = :google_url,
             radio_km = :radio_km, actualizado = :ahora WHERE id = :id');
         $st->execute($this->columnas($datos) + ['ahora' => Db::ahora(), 'id' => $id]);
         $actual = $this->porId($id);
@@ -408,6 +412,13 @@ final class Directorio
         return $nuevas;
     }
 
+    /** Enlace a una ficha de Google Maps (el que da «Compartir», el largo de Maps o el corto de reseñas). */
+    public static function esPerfilGoogle(string $url): bool
+    {
+        return mb_strlen($url) <= 600 && filter_var($url, FILTER_VALIDATE_URL) !== false
+            && preg_match('#^https://(maps\.app\.goo\.gl/\w|share\.google/\w|g\.page/\w|g\.co/kgs/\w|goo\.gl/maps/\w|maps\.google\.(com|es)/|(www\.)?google\.(com|es)/maps[/?]|search\.google\.com/local/)#i', $url) === 1;
+    }
+
     /** Texto de una línea, sin etiquetas, saltos de línea ni caracteres de control. */
     private static function linea(string $texto): string
     {
@@ -435,6 +446,7 @@ final class Directorio
             'descripcion' => $datos['descripcion'],
             'web' => $datos['web'],
             'telefono' => $datos['telefono'],
+            'google_url' => $datos['google_url'] ?? '',
             'radio_km' => $datos['radio_km'],
         ];
     }
