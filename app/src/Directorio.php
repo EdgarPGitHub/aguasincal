@@ -260,6 +260,14 @@ final class Directorio
             ->execute([in_array($radio, self::RADIOS, true) ? $radio : 25, $propia ? 'propia' : 'empresa', $destacadaHasta, Db::ahora(), $id]);
     }
 
+    /** Destaca una ficha hasta ese día (null = deja de estarlo) e indica si es una web nuestra. */
+    public function destacarFicha(int $id, ?string $hasta, bool $propia): void
+    {
+        $origen = $propia ? "'propia'" : "CASE origen WHEN 'propia' THEN 'empresa' ELSE origen END";
+        $this->db->prepare("UPDATE profesionales SET destacada_hasta = ?, origen = $origen, actualizado = ? WHERE id = ?")
+            ->execute([$hasta, Db::ahora(), $id]);
+    }
+
     /** La pendiente que lleva más tiempo esperando, o null. */
     public function siguientePendiente(): ?int
     {

@@ -434,4 +434,23 @@ final class DirectorioTest extends TestCase
         $this->assertNull(\AguaSinCal\Controladores\Panel::finDestacado(0, $hoy));
         $this->assertNull(\AguaSinCal\Controladores\Panel::finDestacado(99, $hoy));
     }
+
+    public function testDestacarUnaFichaYVolverAEllaTrasEntrar(): void
+    {
+        $app = $this->app();
+        $id = $this->publicar($app, [], ['origen' => 'auto', 'ficha' => 'publicada', 'destacada_hasta' => null, 'prioridad' => 2, 'verificada' => 1]);
+        $d = $app->directorio();
+        $d->destacarFicha($id, '2027-12-23', true);
+        $e = $d->porId($id);
+        $this->assertSame(['propia', '2027-12-23', 2, 1, 'publicada'], [$e['origen'], $e['destacada_hasta'], $e['prioridad'], $e['verificada'], $e['ficha']]);
+        $d->destacarFicha($id, null, false);
+        $this->assertSame(['empresa', null], [$d->porId($id)['origen'], $d->porId($id)['destacada_hasta']]);
+
+        $panel = \AguaSinCal\Controladores\Panel::class;
+        $this->assertSame('?r=destacar&empresa=aguas-pepe-sabadell', $panel::urlDestino('destacar.aguas-pepe-sabadell'));
+        $this->assertSame('?r=revisar&id=12', $panel::urlDestino('revisar.12'));
+        foreach (['', 'salir.1', 'destacar.', 'destacar.//malo.example', "destacar.12\n", 'https://malo.example'] as $malo) {
+            $this->assertSame('', $panel::urlDestino($malo), $malo);
+        }
+    }
 }

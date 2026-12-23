@@ -23,7 +23,10 @@ final class Panel
     private string $base;
     private ?array $usuario = null;
 
-    /** Meses => texto, al publicar una ficha desde la revisión. */
+    /** Pantallas de una empresa a las que se vuelve después de iniciar sesión. */
+    private const RUTAS_EMPRESA = ['revisar', 'destacar', 'profesional'];
+
+    /** Meses => texto, al publicar una ficha desde la revisión o al destacarla. */
     private const DURACIONES_DESTACADA = [0 => 'No destacar', 1 => '1 mes', 3 => '3 meses', 6 => '6 meses', 12 => '1 año'];
 
     public function __construct(private readonly App $app)
@@ -75,6 +78,9 @@ final class Panel
                 break;
             case 'revisar':
                 echo $this->revisar(isset($_GET['id']) ? (int) $_GET['id'] : null);
+                break;
+            case 'destacar':
+                echo $this->destacar();
                 break;
             case 'profesional':
                 echo $this->profesional(isset($_GET['id']) ? (int) $_GET['id'] : null);
@@ -158,7 +164,12 @@ final class Panel
             }
         }
         if ($ruta !== 'login' && !Http::esPost()) {
-            Http::redirigir($this->base . '?r=login');
+            // El destino va en la URL: al llegar desde un correo, la cookie (SameSite=Strict) aún no se conserva.
+            $destino = in_array($ruta, self::RUTAS_EMPRESA, true) ? $ruta . '.' . self::texto($_GET['empresa'] ?? $_GET['id'] ?? '') : '';
+            Http::redirigir($this->base . '?r=login' . (self::urlDestino($destino) !== '' ? '&ir=' . rawurlencode($destino) : ''));
+        }
+        if (!Http::esPost()) {
+            $_SESSION['destino'] = self::urlDestino(self::texto($_GET['ir'] ?? ''));
         }
         return $this->render('panel/login.twig', ['error' => $error]);
     }
@@ -174,15 +185,30 @@ final class Panel
         }
     }
 
+    private static function texto(mixed $v): string
+    {
+        return is_string($v) ? $v : '';
+    }
+
+    /** «destacar.aguas-pepe-sabadell» o «revisar.12» → parámetros del panel; cualquier otra cosa → ''. */
+    public static function urlDestino(string $destino): string
+    {
+        if (!preg_match('/^(' . implode('|', self::RUTAS_EMPRESA) . ')\.([a-z0-9-]{1,100})$/D', $destino, $m)) {
+            return '';
+        }
+        return '?r=' . $m[1] . (ctype_digit($m[2]) ? '&id=' : '&empresa=') . $m[2];
+    }
+
     private function entrar(array $usuario): never
     {
         session_regenerate_id(true);
-        unset($_SESSION['pendiente']);
+        $destino = (string) ($_SESSION['destino'] ?? '');
+        unset($_SESSION['pendiente'], $_SESSION['destino']);
         $_SESSION['usuario'] = (int) $usuario['id'];
         $_SESSION['inicio'] = time();
         $_SESSION['actividad'] = time();
         $this->app->auth()->registrarAcceso((int) $usuario['id']);
-        Http::redirigir($this->base);
+        Http::redirigir($this->base . $destino);
     }
 
     private function autenticado(): bool
@@ -386,7 +412,6 @@ final class Panel
         ]);
     }
 
-    /** Alta y edición de una empresa: datos internos (leads) y ficha pública del directorio. */
     /** Revisión de un alta en una sola pantalla: datos, comprobaciones y publicar (y destacar) o descartar. Sin id, la más antigua. */
     private function revisar(?int $id): string
     {
@@ -417,12 +442,55 @@ final class Panel
         ]);
     }
 
+    /** Destacar una ficha publicada (o cambiarla) en una sola pantalla. Se abre con ?id=… o ?empresa=<slug>. */
+    private function destacar(): string
+    {
+        $directorio = $this->app->directorio();
+        $slug = self::texto($_GET['empresa'] ?? '');
+        $id = $slug !== '' ? (int) ($directorio->publicada($slug)['id'] ?? 0) : (int) ($_GET['id'] ?? 0);
+        $empresa = $directorio->porId($id);
+        if ($empresa === null) {
+            http_response_code(404);
+            return $this->render('panel/mensaje.twig', ['mensaje' => 'Empresa no encontrada.']);
+        }
+        if ($empresa['ficha'] !== 'publicada' || $empresa['base'] === null) {
+            Http::redirigir($this->base . '?r=' . ($empresa['ficha'] === 'pendiente' ? 'revisar' : 'profesional') . '&id=' . $id);
+        }
+        $hoy = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Madrid'));
+        $vigente = Directorio::destacada($empresa, $hoy->format('Y-m-d'));
+        $datos = $empresa;
+        $errores = [];
+        $elegida = $vigente ? 'igual' : '12';
+        $propia = $empresa['origen'] === 'propia';
+        if (Http::esPost()) {
+            $elegida = self::texto($_POST['destacar'] ?? '');
+            $propia = !empty($_POST['propia']);
+            // Lo que no está en esta pantalla (nombre, municipio) se queda como estaba.
+            $fijos = ['nombre_comercial' => $empresa['nombre_comercial'], 'razon_social' => $empresa['razon_social'],
+                'municipio' => $empresa['base']['nombre'], 'municipio_ine' => $empresa['base']['ine'], 'provincia' => $empresa['base']['provincia']];
+            [$datos, $errores] = $directorio->validarFicha($fijos + $_POST, false);
+            if (!$errores) {
+                $directorio->actualizarFicha($id, $datos);
+                $directorio->destacarFicha($id, $elegida === 'igual' && $vigente ? $empresa['destacada_hasta'] : self::finDestacado((int) $elegida, $hoy), $propia);
+                if (mb_strtolower($datos['email']) !== mb_strtolower(trim((string) $empresa['email']))) {
+                    $directorio->asignarEmail($id, $datos['email']);
+                }
+                Http::redirigir($this->base . '?r=profesionales&revisada=' . $id);
+            }
+        }
+        return $this->render('panel/destacar.twig', [
+            'empresa' => $empresa, 'datos' => $datos, 'errores' => $errores, 'vigente' => $vigente, 'elegida' => $elegida, 'propia' => $propia,
+            'servicios' => $this->app->servicios(), 'radios' => Directorio::RADIOS, 'duraciones' => self::DURACIONES_DESTACADA,
+        ]);
+    }
+
     /** Último día destacado para una duración de la lista (null = no destacar). */
     public static function finDestacado(int $meses, \DateTimeImmutable $hoy): ?string
     {
         return $meses > 0 && isset(self::DURACIONES_DESTACADA[$meses]) ? $hoy->modify("+$meses months")->format('Y-m-d') : null;
     }
 
+    /** Alta y edición de una empresa: datos internos (leads) y ficha pública del directorio. */
     private function profesional(?int $id): string
     {
         $repo = $this->app->profesionales();

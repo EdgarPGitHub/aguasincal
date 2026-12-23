@@ -1,0 +1,52 @@
+{% extends 'panel/layout.twig' %}
+{% block titulo %}Destacar {{ empresa.nombre_comercial }}{% endblock %}
+{% block contenido %}
+<p><a href="{{ base }}?r=profesionales">← Empresas</a></p>
+<h1>{{ vigente ? 'Cambiar' : 'Destacar' }} {{ empresa.nombre_comercial }}</h1>
+<p class="nota">{{ empresa.base.nombre }} · {% if vigente %}destacada hasta el {{ empresa.destacada_hasta|date('d/m/Y') }}{% else %}ahora no está destacada{% endif %} · <a href="/empresa/{{ empresa.slug }}/" target="_blank" rel="noopener">Ver la ficha</a></p>
+{% if errores %}<p class="aviso aviso--error" role="alert">No se ha guardado. Revisa los campos marcados.</p>{% endif %}
+<form method="post" action="{{ base }}?r=destacar&amp;id={{ empresa.id }}" class="tarjeta">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="campos campos--2">
+    <label class="campo"><span>Destacarla</span>
+      <select name="destacar">
+        {% if vigente %}<option value="igual"{{ elegida == 'igual' ? ' selected' }}>Sin cambios: hasta el {{ empresa.destacada_hasta|date('d/m/Y') }}</option>{% endif %}
+        {% for meses, nombre in duraciones|filter((n, m) => m > 0) %}<option value="{{ meses }}"{{ elegida == meses ~ '' ? ' selected' }}>{{ nombre }} desde hoy</option>{% endfor %}
+        <option value="0"{{ elegida == '0' ? ' selected' }}>{{ vigente ? 'Quitar de destacadas' : 'No destacar' }}</option>
+      </select>
+    </label>
+    <label class="campo"><span>Hasta dónde trabaja</span>
+      <select name="radio_km">{% for r in radios %}<option value="{{ r }}"{{ r == datos.radio_km ? ' selected' }}>Hasta {{ r }} km</option>{% endfor %}</select>
+    </label>
+    <label class="campo{{ errores.telefono is defined ? ' campo--error' }}"><span>Teléfono</span>
+      <input name="telefono" type="tel" inputmode="tel" maxlength="20" value="{{ datos.telefono }}">
+      {% if errores.telefono is defined %}<em class="error">{{ errores.telefono }}</em>{% endif %}
+    </label>
+    <label class="campo{{ errores.web is defined ? ' campo--error' }}"><span>Web</span>
+      <input name="web" inputmode="url" maxlength="200" placeholder="https://" value="{{ datos.web }}">
+      {% if errores.web is defined %}<em class="error">{{ errores.web }}</em>{% endif %}
+    </label>
+  </div>
+  <label class="campo{{ errores.google_url is defined ? ' campo--error' }}"><span>Perfil de Google <small>(opcional: el enlace de «Compartir» en Google Maps)</small></span>
+    <input name="google_url" inputmode="url" maxlength="600" placeholder="https://maps.app.goo.gl/…" value="{{ datos.google_url }}">
+    {% if errores.google_url is defined %}<em class="error">{{ errores.google_url }}</em>{% endif %}
+  </label>
+  <label class="campo{{ errores.descripcion is defined ? ' campo--error' }}"><span>Descripción <small>(sin enlaces)</small></span>
+    <textarea name="descripcion" rows="4" maxlength="1200">{{ datos.descripcion }}</textarea>
+    {% if errores.descripcion is defined %}<em class="error">{{ errores.descripcion }}</em>{% endif %}
+  </label>
+  <fieldset class="campo{{ errores.servicios is defined ? ' campo--error' }}"><legend>Servicios</legend>
+    <div class="opciones">
+    {% for clave, s in servicios %}<label class="opcion"><input type="checkbox" name="servicios[]" value="{{ clave }}"{{ clave in datos.servicios ? ' checked' }}> {{ s.nombre }}</label>{% endfor %}
+    </div>
+    {% if errores.servicios is defined %}<em class="error">{{ errores.servicios }}</em>{% endif %}
+  </fieldset>
+  <label class="campo{{ errores.email is defined ? ' campo--error' }}"><span>Email donde recibe los clientes <small>(no se publica; si lo cambias, hay que confirmarlo otra vez)</small></span>
+    <input name="email" type="email" maxlength="120" value="{{ datos.email }}">
+    {% if errores.email is defined %}<em class="error">{{ errores.email }}</em>{% endif %}
+  </label>
+  <label class="consentimiento"><input type="checkbox" name="propia" value="1"{{ propia ? ' checked' }}> <span>Es una web nuestra</span></label>
+  <button class="boton" type="submit">Guardar</button>
+  <p class="nota">Los cambios se ven en la web al momento. Para el nombre, el municipio o los leads, <a href="{{ base }}?r=profesional&amp;id={{ empresa.id }}">edita la ficha completa</a>.</p>
+</form>
+{% endblock %}

@@ -27,7 +27,7 @@
       <td>{% if p.ficha == 'publicada' and p.slug %}<a href="/empresa/{{ p.slug }}/" target="_blank" rel="noopener">publicada</a>{% elseif p.ficha == 'pendiente' %}<span class="estado estado--espera">pendiente</span>{% else %}{{ p.ficha }}{% endif %}</td>
       <td>{{ p.creado|date('d/m/Y') }}</td>
       <td>{{ p.origen }}</td>
-      <td>{% if p.destacada_hasta %}<span class="{{ p.destacada_hasta >= hoy ? 'estado estado--enviado' : 'estado estado--invalido' }}">{{ p.destacada_hasta|date('d/m/Y') }}</span>{% else %}–{% endif %}</td>
+      <td>{% if p.destacada_hasta %}<span class="{{ p.destacada_hasta >= hoy ? 'estado estado--enviado' : 'estado estado--invalido' }}">{{ p.destacada_hasta|date('d/m/Y') }}</span>{% endif %}{% if p.ficha == 'publicada' %} <a class="boton boton--peque boton--sec" href="{{ base }}?r=destacar&amp;id={{ p.id }}">{{ p.destacada_hasta and p.destacada_hasta >= hoy ? 'Cambiar' : 'Destacar' }}<span class="solo-lector"> {{ p.nombre_comercial }}</span></a>{% elseif not p.destacada_hasta %}–{% endif %}</td>
       <td>{{ p.email ?: '–' }}</td>
       <td>{{ p.precio_lead|num(2) }}</td>
       <td>{{ p.activo ? 'Sí' : 'No' }}</td>
