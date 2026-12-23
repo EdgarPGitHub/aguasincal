@@ -79,7 +79,7 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
   - **Primeras destacadas (17-dic):** las webs de captación de Edgar, cuyos trabajos atienden empresas con las que
     tiene acuerdo: descalcificadoresprom.es (Martorell y alrededores), descalcificadoresterrassa.es (Terrassa),
     descalcificadoresviladecans.es (Viladecans) y satdescalcificadores.es (resto de Cataluña y huecos).
-  - **Respaldo por provincias:** en el panel, «Respaldo en provincias enteras» (p. ej. `08,17,25,43`). Una destacada
+  - **Respaldo por provincias:** en el panel, «Provincias donde es suplente» (p. ej. `08,17,25,43`). Una destacada
     con provincias sale en todos sus municipios, pero solo donde no hay otra destacada; no cuenta para indexar la
     página del municipio. El email de cada lead indica la destacada de la zona del cliente.
   - **Transparencia discreta:** «Quiénes somos» y las condiciones del directorio dicen, en una frase, que algunas
