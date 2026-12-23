@@ -435,10 +435,12 @@ final class Panel
                 'provincia' => (string) ($_POST['provincia'] ?? ''), 'descripcion' => (string) ($_POST['descripcion'] ?? ''), 'web' => (string) ($_POST['web'] ?? ''),
                 'telefono' => (string) ($_POST['telefono'] ?? ''), 'radio_km' => (int) ($_POST['radio_km'] ?? 25), 'slug' => $profesional['slug'] ?? null];
         }
+        $guardada = $id ? $directorio->porId((int) $id) : null;
         return $this->render('panel/profesional.twig', [
             'datos' => $datos, 'id' => $id, 'errores' => $errores, 'sugerencias' => $sugerencias,
             'servicios_lista' => $this->app->servicios(), 'radios' => Directorio::RADIOS, 'provincias' => $this->app->provincias()->todas(),
             'origenes' => Directorio::ORIGENES, 'fichas' => Directorio::FICHAS,
+            'senales' => $guardada ? \AguaSinCal\Revision::senales($guardada, $directorio->parecidas($guardada)) : null,
         ]);
     }
 

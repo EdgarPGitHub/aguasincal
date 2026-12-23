@@ -15,6 +15,11 @@ Servicios: {% for s in empresa.servicios %}{{ servicios[s].nombre ?? s }}{{ loop
 Email de la ficha: {{ empresa.email ?: '–' }} · Teléfono: {{ empresa.telefono ?: '–' }} · Web: {{ empresa.web ?: '–' }}
 Descripción:
 {{ empresa.descripcion ?: '–' }}
+
+Comprobaciones automáticas:
+{% for s in senales %}
+{{ s.ok ? '  OK    ' : '  MIRAR ' }} {{ s.texto }}
+{% endfor %}
 {% if tipo == 'reclamacion' %}
 
 Email que la reclama: {{ extra.email }}
@@ -26,8 +31,7 @@ Asignar ese email a la ficha y enviarle el enlace de edición:
 {% endif %}
 {% if enlaces.publicar is defined %}
 
-Publicar la ficha: {{ enlaces.publicar }}
-Descartar: {{ enlaces.descartar }}
+Revisar y publicar o descartar: {{ enlaces.publicar }}
 {% endif %}
 
 Ficha pública{{ empresa.ficha == 'publicada' ? '' : ' (cuando esté publicada)' }}: {{ ficha }}

@@ -224,6 +224,31 @@ final class Directorio
         return [$datos, $errores, $sugerencias];
     }
 
+    /**
+     * Otras fichas no ocultas con el mismo nombre, teléfono, web o email (posible duplicado al revisar un alta).
+     * @return array<int, array{id: int, nombre_comercial: string, ficha: string, coincide: string[]}>
+     */
+    public function parecidas(array $e): array
+    {
+        $claves = fn (array $f) => array_filter([
+            'nombre' => Municipios::normalizar((string) $f['nombre_comercial']),
+            'teléfono' => substr((string) preg_replace('/\D/', '', (string) $f['telefono']), -9),
+            'web' => Revision::dominioWeb((string) $f['web']),
+            'email' => mb_strtolower(trim((string) $f['email'])),
+        ]);
+        $mias = $claves($e);
+        $st = $this->db->prepare("SELECT id, nombre_comercial, telefono, web, email, ficha FROM profesionales WHERE id <> ? AND ficha <> 'oculta' ORDER BY nombre_comercial");
+        $st->execute([(int) $e['id']]);
+        $res = [];
+        foreach ($st->fetchAll() as $f) {
+            $coincide = array_keys(array_intersect_assoc($mias, $claves($f)));
+            if ($coincide) {
+                $res[] = ['id' => (int) $f['id'], 'nombre_comercial' => $f['nombre_comercial'], 'ficha' => $f['ficha'], 'coincide' => $coincide];
+            }
+        }
+        return $res;
+    }
+
     /** Alta pública: queda pendiente de revisión. */
     public function alta(array $datos): int
     {

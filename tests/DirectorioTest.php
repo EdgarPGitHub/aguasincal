@@ -251,7 +251,7 @@ final class DirectorioTest extends TestCase
             $correo = (string) file_get_contents($this->correos()[0]);
             $this->assertStringContainsString($texto, $correo);
             // Los enlaces para publicar o descartar solo valen mientras está pendiente.
-            $this->assertSame($ficha === 'pendiente', str_contains($correo, 'Publicar la ficha: '), $ficha);
+            $this->assertSame($ficha === 'pendiente', str_contains($correo, 'Revisar y publicar o descartar: '), $ficha);
         }
     }
 
@@ -303,5 +303,73 @@ final class DirectorioTest extends TestCase
         $html = $this->editar($app, $id, $this->ficha(['servicios' => []]));
         $this->assertStringContainsString('No se han guardado los cambios', $html);
         $this->assertStringNotContainsString('✓', $html);
+    }
+
+    private function avisos(array $cambios, array $otras = []): string
+    {
+        $e = $cambios + ['nombre_comercial' => 'Aguas Prueba', 'razon_social' => '', 'descripcion' => 'Instalamos descalcificadores.', 'email' => 'hola@aguas.example',
+            'web' => 'https://www.aguas.example/es/', 'telefono' => '600112233', 'verificada' => 1];
+        return implode("\n", array_column(array_filter(\AguaSinCal\Revision::senales($e, $otras), fn ($s) => !$s['ok']), 'texto'));
+    }
+
+    public function testSenalesDeRevision(): void
+    {
+        $this->assertSame('', $this->avisos([]), 'Una ficha normal no tiene nada que mirar');
+        $this->assertStringContainsString('email gratuito (gmail.com)', $this->avisos(['email' => 'aguas@gmail.com']));
+        $this->assertStringContainsString('no es del dominio', $this->avisos(['email' => 'x@otraaguas.example']));
+        $this->assertStringContainsString('no es del dominio', $this->avisos(['email' => 'x@guas.example']), 'Un final parecido no es el mismo dominio');
+        $this->assertStringContainsString('sin confirmar', $this->avisos(['verificada' => 0]));
+        $this->assertStringContainsString('casino', $this->avisos(['descripcion' => 'Agua y Casino online']));
+        $this->assertStringContainsString('dentro del texto', $this->avisos(['descripcion' => 'Agua pura en ofertas.shop']));
+        $this->assertStringContainsString('teléfono dentro', $this->avisos(['descripcion' => 'Agua. Llama al 600 11 22 33']));
+        $this->assertStringContainsString('otro alfabeto', $this->avisos(['descripcion' => 'Agua вода']));
+        $this->assertStringContainsString('mayúsculas', $this->avisos(['descripcion' => 'INSTALAMOS DESCALCIFICADORES EN TODA LA PROVINCIA']));
+        $this->assertStringContainsString('no menciona', $this->avisos(['nombre_comercial' => 'Muebles Pepe', 'descripcion' => 'Sofás y mesas a medida.']));
+        $this->assertSame('', $this->avisos(['nombre_comercial' => 'Aigües Núria', 'descripcion' => "Instal·lació d'osmosi i descalcificadors des de 1998-2026."]), 'El catalán y los años no son sospechosos');
+    }
+
+    public function testAvisaDeFichasRepetidas(): void
+    {
+        $app = $this->app();
+        $a = $this->publicar($app);
+        $b = $this->publicar($app, ['nombre_comercial' => 'Otra', 'telefono' => '+34 600112233', 'web' => 'www.aguasprueba.example/es', 'email' => 'otra@ejemplo.test']);
+        $this->publicar($app, ['nombre_comercial' => 'Distinta', 'telefono' => '', 'web' => '', 'email' => 'distinta@ejemplo.test']);
+        $otras = $app->directorio()->parecidas($app->directorio()->porId($b));
+        $this->assertSame([[$a, ['teléfono', 'web']]], array_map(fn ($o) => [$o['id'], $o['coincide']], $otras));
+        $app->directorio()->cambiarFicha($a, 'oculta');
+        $this->assertSame([], $app->directorio()->parecidas($app->directorio()->porId($b)));
+    }
+
+    public function testLaRevisionEnsenaTodoYDejaPublicarODescartar(): void
+    {
+        $app = $this->app();
+        $id = $this->publicar($app, ['descripcion' => 'Descalcificadores <b>a medida</b> & "ósmosis"'], ['ficha' => 'pendiente', 'origen' => 'empresa', 'destacada_hasta' => null, 'prioridad' => 0, 'verificada' => 0]);
+        $abrir = function (string $accion, array $post = []) use ($app, $id): string {
+            $t = $app->firma()->firmar(['a' => $accion, 'e' => $id], time() + 3600);
+            [$get, $antes, $servidor] = [$_GET, $_POST, $_SERVER];
+            $_SERVER['REQUEST_METHOD'] = $post ? 'POST' : 'GET';
+            [$_GET, $_POST] = $post ? [[], $post + ['t' => $t]] : [['t' => $t], []];
+            try {
+                return @(new \AguaSinCal\Controladores\Accion($app))->manejar();
+            } finally {
+                [$_GET, $_POST, $_SERVER] = [$get, $antes, $servidor];
+            }
+        };
+        $html = $abrir('publicar_empresa');
+        foreach (['Descalcificadores a medida &amp; &quot;ósmosis&quot;', 'https://aguasprueba.example', '600112233', 'empresa@ejemplo.test', 'Badalona', 'Email sin confirmar', 'value="descartar_empresa"'] as $texto) {
+            $this->assertStringContainsString($texto, $html);
+        }
+        $this->assertSame('pendiente', $app->directorio()->porId($id)['ficha'], 'Abrir el enlace no publica');
+        $abrir('publicar_empresa', ['decision' => 'descartar_empresa']);
+        $this->assertSame('oculta', $app->directorio()->porId($id)['ficha']);
+        $this->assertStringContainsString('ya no está pendiente', $abrir('publicar_empresa', ['decision' => 'publicar_empresa']));
+        $this->assertSame('oculta', $app->directorio()->porId($id)['ficha']);
+        $app->directorio()->cambiarFicha($id, 'pendiente');
+        $abrir('descartar_empresa', ['decision' => 'publicar_empresa']);
+        $this->assertSame('publicada', $app->directorio()->porId($id)['ficha']);
+
+        $app->directorio()->cambiarFicha($id, 'pendiente');
+        $this->assertStringNotContainsString('Tu ficha', $abrir('asignar_email', ['decision' => 'publicar_empresa']));
+        $this->assertSame('pendiente', $app->directorio()->porId($id)['ficha'], 'El enlace de reclamación no sirve para publicar');
     }
 }

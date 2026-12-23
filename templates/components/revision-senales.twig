@@ -1,0 +1,5 @@
+{#- Señales automáticas para revisar una ficha. Variable: senales (Revision::senales). -#}
+<ul class="senales">
+{% for s in senales %}  <li class="{{ s.ok ? 'senal--ok' : 'senal--ojo' }}"><span aria-hidden="true">{{ s.ok ? '✓' : '!' }}</span><span><span class="solo-lector">{{ s.ok ? 'Bien: ' : 'Mirar: ' }}</span>{{ s.texto }}</span></li>
+{% endfor %}
+</ul>

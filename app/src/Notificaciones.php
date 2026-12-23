@@ -119,7 +119,6 @@ final class Notificaciones
         $enlaces = ['panel' => $this->app->url($this->app->rutaPanel() . '?r=profesional&id=' . (int) $empresa['id'])];
         if ($tipo === 'alta' || (in_array($tipo, ['cambios', 'confirmada'], true) && $empresa['ficha'] === 'pendiente')) {
             $enlaces['publicar'] = $firmar(['a' => 'publicar_empresa']);
-            $enlaces['descartar'] = $firmar(['a' => 'descartar_empresa']);
         } elseif ($tipo === 'reclamacion') {
             $enlaces['asignar'] = $firmar(['a' => 'asignar_email', 'm' => (string) $extra['email']]);
         }
@@ -127,6 +126,7 @@ final class Notificaciones
         $texto = $this->app->twig()->render('correo/titular-empresa.txt.twig', [
             'empresa' => $empresa, 'tipo' => $tipo, 'extra' => $extra, 'enlaces' => $enlaces,
             'ficha' => $this->app->url('/empresa/' . $empresa['slug'] . '/'),
+            'senales' => Revision::senales($empresa, $this->app->directorio()->parecidas($empresa)),
         ] + $this->comun());
         return $this->correo->enviar($para, '[AguaSinCal] ' . ($asuntos[$tipo] ?? 'Empresa') . ': ' . $empresa['nombre_comercial'], $texto);
     }

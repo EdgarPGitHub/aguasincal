@@ -6,6 +6,7 @@ namespace AguaSinCal\Controladores;
 use AguaSinCal\App;
 use AguaSinCal\Http;
 use AguaSinCal\Leads;
+use AguaSinCal\Revision;
 
 /**
  * /accion/?t=… — enlaces de un clic del email de aviso.
@@ -102,16 +103,25 @@ final class Accion
             return $this->render(['error' => 'Esta empresa ya no existe.']);
         }
         $vars = ['token' => $token, 'accion' => $datos['a'], 'accion_nombre' => self::ACCIONES_EMPRESA[$datos['a']], 'empresa' => $empresa, 'email_nuevo' => $datos['m'] ?? ''];
+        $revision = $datos['a'] !== 'asignar_email';
         if (!Http::esPost()) {
-            return $this->render($vars);
+            header('Referrer-Policy: no-referrer'); // el enlace lleva el token y la página enlaza a la web de la empresa
+            return $this->render($vars + ($revision ? [
+                'senales' => Revision::senales($empresa, $directorio->parecidas($empresa)),
+                'provincia_nombre' => $empresa['base'] ? $this->app->provincias()->nombre($empresa['base']['provincia']) : '',
+                'servicios' => $this->app->servicios(),
+                'panel' => $this->app->rutaPanel() . '?r=profesional&id=' . (int) $empresa['id'],
+            ] : []));
         }
+        // Los dos enlaces (publicar y descartar) abren la misma revisión, con los dos botones.
+        $accion = $revision && in_array($_POST['decision'] ?? '', ['publicar_empresa', 'descartar_empresa'], true) ? $_POST['decision'] : $datos['a'];
         $id = (int) $empresa['id'];
         $avisos = $this->app->notificaciones();
         // Los enlaces de revisión solo sirven mientras el alta está pendiente (no reabren fichas ocultadas después).
-        if (in_array($datos['a'], ['publicar_empresa', 'descartar_empresa'], true) && $empresa['ficha'] !== 'pendiente') {
+        if ($revision && $empresa['ficha'] !== 'pendiente') {
             return $this->render($vars + ['error' => 'Esta ficha ya no está pendiente (ahora: ' . $empresa['ficha'] . '). Gestiónala desde el panel.']);
         }
-        switch ($datos['a']) {
+        switch ($accion) {
             case 'publicar_empresa':
                 $directorio->cambiarFicha($id, 'publicada');
                 $avisos->avisarEmpresaPublicada($directorio->porId($id));
@@ -132,7 +142,7 @@ final class Accion
     private function render(array $vars): string
     {
         return $this->app->twig()->render('pages/accion.twig', $vars + [
-            'pagina' => ['titulo' => 'Gestionar lead', 'seo_title' => 'Gestionar lead | AguaSinCal', 'descripcion' => '', 'ruta' => '/accion/', 'indexable' => false],
+            'pagina' => ['titulo' => isset($vars['empresa']) ? 'Revisar ficha' : 'Gestionar lead', 'seo_title' => (isset($vars['empresa']) ? 'Revisar ficha' : 'Gestionar lead') . ' | AguaSinCal', 'descripcion' => '', 'ruta' => '/accion/', 'indexable' => false],
         ]);
     }
 }

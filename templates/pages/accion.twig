@@ -1,4 +1,5 @@
 {% extends 'base.twig' %}
+{% set body_class = 'pagina-form' %}
 {% block contenido %}
 <div class="contenedor contenedor--form">
   <div class="tarjeta resultado">
@@ -9,6 +10,38 @@
     <h1>Hecho</h1>
     <p class="aviso aviso--ok">{{ hecho }}</p>
     {% if whatsapp_url is defined %}<p><a class="boton" href="{{ whatsapp_url }}" rel="noopener">Abrir WhatsApp</a></p>{% endif %}
+  {% elseif empresa is defined and accion != 'asignar_email' %}
+    <h1>Revisar la ficha de {{ empresa.nombre_comercial }}</h1>
+    {% if empresa.ficha != 'pendiente' %}<p class="aviso aviso--espera">Esta ficha ya no está pendiente (ahora: {{ empresa.ficha }}). Gestiónala desde el <a href="{{ panel }}">panel</a>.</p>{% endif %}
+    <h2>Comprobaciones automáticas</h2>
+    {% include 'components/revision-senales.twig' with {senales: senales} only %}
+    <h2>Se verá en la web</h2>
+    <dl class="ficha ficha--datos">
+      <dt>Nombre</dt><dd><b>{{ empresa.nombre_comercial }}</b></dd>
+      <dt>Municipio</dt><dd>{{ empresa.base.nombre ?? '–' }}{% if provincia_nombre %} ({{ provincia_nombre }}){% endif %} · hasta {{ empresa.radio_km }} km</dd>
+      <dt>Servicios</dt><dd>{% for s in empresa.servicios %}{{ servicios[s].nombre ?? s }}{{ loop.last ? '' : ', ' }}{% else %}–{% endfor %}</dd>
+      <dt>Descripción</dt><dd class="mensaje">{{ empresa.descripcion ?: '–' }}</dd>
+    </dl>
+    <h2>Solo se ve si es destacada</h2>
+    <dl class="ficha ficha--datos">
+      <dt>Teléfono</dt><dd>{% if empresa.telefono %}<a href="tel:{{ empresa.telefono }}">{{ empresa.telefono }}</a>{% else %}–{% endif %}</dd>
+      <dt>Web</dt><dd>{% if empresa.web %}<a href="{{ empresa.web }}" target="_blank" rel="nofollow noopener noreferrer">{{ empresa.web }}</a>{% else %}–{% endif %}</dd>
+    </dl>
+    <h2>No se publica</h2>
+    <dl class="ficha ficha--datos">
+      <dt>Razón social</dt><dd>{{ empresa.razon_social ?: '–' }}</dd>
+      <dt>Email</dt><dd>{{ empresa.email ?: '–' }}</dd>
+      <dt>Alta</dt><dd>{{ empresa.creado|fecha }}</dd>
+    </dl>
+    <p><a href="https://www.google.com/search?q={{ ('"' ~ empresa.nombre_comercial ~ '" ' ~ (empresa.base.nombre ?? ''))|url_encode }}" target="_blank" rel="noopener noreferrer">Buscar la empresa en Google</a> · <a href="{{ panel }}">Editar en el panel</a></p>
+    {% if empresa.ficha == 'pendiente' %}
+    <form method="post" action="/accion/" class="decision">
+      <input type="hidden" name="t" value="{{ token }}">
+      <button class="boton" type="submit" name="decision" value="publicar_empresa">Publicar la ficha</button>
+      <button class="boton boton--sec" type="submit" name="decision" value="descartar_empresa">Descartar</button>
+    </form>
+    <p class="nota">Al publicarla, avisamos a la empresa por email. Al descartarla queda oculta y no se avisa a nadie; puedes recuperarla desde el panel.</p>
+    {% endif %}
   {% elseif empresa is defined %}
     <h1>{{ accion_nombre }}</h1>
     <p><b>{{ empresa.nombre_comercial }}</b>{% if empresa.base %} · {{ empresa.base.nombre }}{% endif %} · ficha {{ empresa.ficha }}</p>

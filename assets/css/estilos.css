@@ -229,6 +229,14 @@ input[type="checkbox"] { width: 20px; height: 20px; flex: none; margin: 2px 0 0;
 .progreso .hecho .progreso__marca { background: var(--ok); border-color: var(--ok); color: #fff; }
 .progreso .actual { color: var(--tinta); font-weight: 700; }
 .progreso .actual .progreso__marca { background: var(--acento); border-color: var(--acento); color: #fff; }
+.senales { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 8px; }
+.senales li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; }
+.senales li > span:first-child { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; font-weight: 700; font-size: .85rem; }
+.senal--ok > span:first-child { background: var(--ok); }
+.senal--ojo > span:first-child { background: var(--espera); }
+.senal--ojo { font-weight: 600; }
+.resultado h2 { font-size: 1.1rem; margin: 24px 0 10px; }
+.decision { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .editar-ficha { margin-top: 20px; }
 .editar-ficha summary { cursor: pointer; font-weight: 700; color: var(--marca); }
 .editar-ficha[open] summary { margin-bottom: 16px; }
