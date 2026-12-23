@@ -117,7 +117,7 @@ final class Notificaciones
         $caduca = $ahora + self::CADUCIDAD_ENLACES;
         $firmar = fn (array $datos) => $this->app->url('/accion/?t=' . $this->app->firma()->firmar($datos + ['e' => (int) $empresa['id']], $caduca));
         $enlaces = ['panel' => $this->app->url($this->app->rutaPanel() . '?r=profesional&id=' . (int) $empresa['id'])];
-        if ($tipo === 'alta') {
+        if ($tipo === 'alta' || ($tipo === 'cambios' && $empresa['ficha'] === 'pendiente')) {
             $enlaces['publicar'] = $firmar(['a' => 'publicar_empresa']);
             $enlaces['descartar'] = $firmar(['a' => 'descartar_empresa']);
         } elseif ($tipo === 'reclamacion') {

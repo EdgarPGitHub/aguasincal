@@ -3,7 +3,7 @@ Nueva empresa pendiente de revisión.
 {%- elseif tipo == 'reclamacion' -%}
 Alguien quiere gestionar una ficha del directorio con un email que no es el de la ficha.
 {%- else -%}
-La empresa ha actualizado su ficha (ya está visible con los cambios).
+La empresa ha revisado su ficha y ha pulsado «Guardar»{{ empresa.ficha == 'publicada' ? ' (los cambios ya están visibles)' : (empresa.ficha == 'pendiente' ? '. Sigue pendiente: no se ve en la web hasta que la publiques' : '. Está oculta: no se ve en la web') }}.
 {%- endif %}
 
 
@@ -24,11 +24,11 @@ Comprueba que es de la empresa (por ejemplo, que el dominio coincide con su web 
 Asignar ese email a la ficha y enviarle el enlace de edición:
 {{ enlaces.asignar }}
 {% endif %}
-{% if tipo == 'alta' %}
+{% if enlaces.publicar is defined %}
 
 Publicar la ficha: {{ enlaces.publicar }}
 Descartar: {{ enlaces.descartar }}
 {% endif %}
 
-Ficha pública: {{ ficha }}
+Ficha pública{{ empresa.ficha == 'publicada' ? '' : ' (cuando esté publicada)' }}: {{ ficha }}
 Panel: {{ enlaces.panel }}

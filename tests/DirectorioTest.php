@@ -240,4 +240,18 @@ final class DirectorioTest extends TestCase
         $this->assertStringContainsString('?r=profesional&id=' . $id, $correo);
         $this->assertStringNotContainsString('&amp;', $correo);
     }
+
+    public function testElAvisoDeCambiosDiceSiLaFichaSeVe(): void
+    {
+        $app = $this->app();
+        $empresa = $app->directorio()->porId($this->publicar($app));
+        foreach (['publicada' => 'los cambios ya están visibles', 'pendiente' => 'Sigue pendiente', 'oculta' => 'Está oculta'] as $ficha => $texto) {
+            array_map('unlink', $this->correos());
+            $app->notificaciones()->avisarTitularEmpresa(['ficha' => $ficha] + $empresa, 'cambios', time());
+            $correo = (string) file_get_contents($this->correos()[0]);
+            $this->assertStringContainsString($texto, $correo);
+            // Los enlaces para publicar o descartar solo valen mientras está pendiente.
+            $this->assertSame($ficha === 'pendiente', str_contains($correo, 'Publicar la ficha: '), $ficha);
+        }
+    }
 }
