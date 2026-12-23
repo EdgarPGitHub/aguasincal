@@ -388,4 +388,24 @@ final class DirectorioTest extends TestCase
         $app->directorio()->cambiarFicha($id, 'pendiente');
         $this->assertSame(1, $app->directorio()->numPendientes());
     }
+
+    public function testPublicarDesdeLaRevisionDelPanel(): void
+    {
+        $app = $this->app();
+        $d = $app->directorio();
+        $id = $this->publicar($app, [], ['ficha' => 'pendiente', 'origen' => 'empresa', 'destacada_hasta' => null, 'prioridad' => 3, 'verificada' => 1]);
+        $this->assertSame($id, $d->siguientePendiente());
+        $d->publicarRevisada($id, 50, true, '2027-12-23');
+        $e = $d->porId($id);
+        $this->assertSame(['publicada', 50, 'propia', '2027-12-23', 3, 1], [$e['ficha'], (int) $e['radio_km'], $e['origen'], $e['destacada_hasta'], $e['prioridad'], $e['verificada']]);
+        $this->assertNull($d->siguientePendiente());
+        $d->cambiarFicha($id, 'oculta');
+        $d->publicarRevisada($id, 10, false, null);
+        $this->assertSame('oculta', $d->porId($id)['ficha'], 'Solo publica altas pendientes');
+
+        $hoy = new \DateTimeImmutable('2026-12-23');
+        $this->assertSame('2027-12-23', \AguaSinCal\Controladores\Panel::finDestacado(12, $hoy));
+        $this->assertNull(\AguaSinCal\Controladores\Panel::finDestacado(0, $hoy));
+        $this->assertNull(\AguaSinCal\Controladores\Panel::finDestacado(99, $hoy));
+    }
 }

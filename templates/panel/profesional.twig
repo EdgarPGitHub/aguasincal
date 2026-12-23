@@ -4,6 +4,7 @@
 <p><a href="{{ base }}?r=profesionales">← Empresas</a></p>
 <h1>{{ id ? datos.nombre_comercial : 'Nueva empresa' }}</h1>
 {% if errores %}<p class="aviso aviso--error" role="alert">Revisa los campos marcados.</p>{% endif %}
+{% if id and datos.ficha == 'pendiente' %}<p class="aviso aviso--espera">Esta ficha espera revisión. <a href="{{ base }}?r=revisar&amp;id={{ id }}">Revisar y publicar</a></p>{% endif %}
 {% if senales ?? null %}<div class="tarjeta"><h2>Comprobaciones automáticas</h2>{% include 'components/revision-senales.twig' with {senales: senales} only %}</div>{% endif %}
 <form method="post" class="tarjeta">
   <input type="hidden" name="csrf" value="{{ csrf }}">

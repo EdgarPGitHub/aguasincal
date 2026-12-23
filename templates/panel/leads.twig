@@ -1,7 +1,7 @@
 {% extends 'panel/layout.twig' %}
 {% block titulo %}Leads{% endblock %}
 {% block contenido %}
-{% if altas_pendientes %}<p class="aviso aviso--espera">{{ altas_pendientes == 1 ? 'Hay 1 empresa' : 'Hay ' ~ altas_pendientes ~ ' empresas' }} por revisar en el directorio. <a href="{{ base }}?r=profesionales&amp;ficha=pendiente">Ver</a></p>{% endif %}
+{% if altas_pendientes %}<p class="aviso aviso--espera">{{ altas_pendientes == 1 ? 'Hay 1 empresa' : 'Hay ' ~ altas_pendientes ~ ' empresas' }} por revisar en el directorio. <a href="{{ base }}?r=revisar">Revisar y publicar</a></p>{% endif %}
 <h1>Leads <small class="nota">solicitudes de clientes</small></h1>
 <ul class="resumen-estados" aria-label="Este mes">
   <li><b>{{ resumen.nuevo }}</b> nuevos</li>

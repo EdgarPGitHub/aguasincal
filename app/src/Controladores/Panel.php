@@ -23,6 +23,9 @@ final class Panel
     private string $base;
     private ?array $usuario = null;
 
+    /** Meses => texto, al publicar una ficha desde la revisión. */
+    private const DURACIONES_DESTACADA = [0 => 'No destacar', 1 => '1 mes', 3 => '3 meses', 6 => '6 meses', 12 => '1 año'];
+
     public function __construct(private readonly App $app)
     {
         $this->base = $app->rutaPanel();
@@ -64,9 +67,14 @@ final class Panel
                     'profesionales' => $filtro ? array_values(array_filter($todas, fn ($p) => $p['ficha'] === $filtro)) : $todas,
                     'filtro' => $filtro,
                     'pendientes' => count(array_filter($todas, fn ($p) => $p['ficha'] === 'pendiente')),
+                    'por_revisar' => array_values(array_filter($todas, fn ($p) => $p['ficha'] === 'pendiente')),
+                    'revisada' => isset($_GET['revisada']) ? $this->app->directorio()->porId((int) $_GET['revisada']) : null,
                     'fichas' => Directorio::FICHAS,
                     'hoy' => (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Madrid')))->format('Y-m-d'),
                 ]);
+                break;
+            case 'revisar':
+                echo $this->revisar(isset($_GET['id']) ? (int) $_GET['id'] : null);
                 break;
             case 'profesional':
                 echo $this->profesional(isset($_GET['id']) ? (int) $_GET['id'] : null);
@@ -379,6 +387,42 @@ final class Panel
     }
 
     /** Alta y edición de una empresa: datos internos (leads) y ficha pública del directorio. */
+    /** Revisión de un alta en una sola pantalla: datos, comprobaciones y publicar (y destacar) o descartar. Sin id, la más antigua. */
+    private function revisar(?int $id): string
+    {
+        $directorio = $this->app->directorio();
+        $id ??= $directorio->siguientePendiente();
+        $empresa = $id !== null ? $directorio->porId($id) : null;
+        if ($empresa === null || $empresa['ficha'] !== 'pendiente') {
+            Http::redirigir($this->base . '?r=profesionales');
+        }
+        if (Http::esPost()) {
+            $decision = $_POST['decision'] ?? '';
+            if ($decision === 'publicar') {
+                $meses = (int) ($_POST['destacar'] ?? 0);
+                $directorio->publicarRevisada($id, (int) ($_POST['radio_km'] ?? 0), !empty($_POST['propia']), self::finDestacado($meses, new \DateTimeImmutable('now', new \DateTimeZone('Europe/Madrid'))));
+                $this->app->notificaciones()->avisarEmpresaPublicada($directorio->porId($id));
+            } elseif ($decision === 'descartar') {
+                $directorio->cambiarFicha($id, 'oculta');
+            }
+            Http::redirigir($this->base . '?r=profesionales&revisada=' . $id);
+        }
+        return $this->render('panel/revisar.twig', [
+            'empresa' => $empresa,
+            'senales' => \AguaSinCal\Revision::senales($empresa, $directorio->parecidas($empresa)),
+            'servicios' => $this->app->servicios(),
+            'provincia_nombre' => $empresa['base'] ? $this->app->provincias()->nombre($empresa['base']['provincia']) : '',
+            'radios' => Directorio::RADIOS,
+            'duraciones' => self::DURACIONES_DESTACADA,
+        ]);
+    }
+
+    /** Último día destacado para una duración de la lista (null = no destacar). */
+    public static function finDestacado(int $meses, \DateTimeImmutable $hoy): ?string
+    {
+        return $meses > 0 && isset(self::DURACIONES_DESTACADA[$meses]) ? $hoy->modify("+$meses months")->format('Y-m-d') : null;
+    }
+
     private function profesional(?int $id): string
     {
         $repo = $this->app->profesionales();

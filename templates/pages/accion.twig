@@ -13,27 +13,7 @@
   {% elseif empresa is defined and accion != 'asignar_email' %}
     <h1>Revisar la ficha de {{ empresa.nombre_comercial }}</h1>
     {% if empresa.ficha != 'pendiente' %}<p class="aviso aviso--espera">Esta ficha ya no está pendiente (ahora: {{ empresa.ficha }}). Gestiónala desde el <a href="{{ panel }}">panel</a>.</p>{% endif %}
-    <h2>Comprobaciones automáticas</h2>
-    {% include 'components/revision-senales.twig' with {senales: senales} only %}
-    <h2>Se verá en la web</h2>
-    <dl class="ficha ficha--datos">
-      <dt>Nombre</dt><dd><b>{{ empresa.nombre_comercial }}</b></dd>
-      <dt>Municipio</dt><dd>{{ empresa.base.nombre ?? '–' }}{% if provincia_nombre %} ({{ provincia_nombre }}){% endif %} · hasta {{ empresa.radio_km }} km</dd>
-      <dt>Servicios</dt><dd>{% for s in empresa.servicios %}{{ servicios[s].nombre ?? s }}{{ loop.last ? '' : ', ' }}{% else %}–{% endfor %}</dd>
-      <dt>Descripción</dt><dd class="mensaje">{{ empresa.descripcion ?: '–' }}</dd>
-    </dl>
-    <h2>Solo se ve si es destacada</h2>
-    <dl class="ficha ficha--datos">
-      <dt>Teléfono</dt><dd>{% if empresa.telefono %}<a href="tel:{{ empresa.telefono }}">{{ empresa.telefono }}</a>{% else %}–{% endif %}</dd>
-      <dt>Web</dt><dd>{% if empresa.web %}<a href="{{ empresa.web }}" target="_blank" rel="nofollow noopener noreferrer">{{ empresa.web }}</a>{% else %}–{% endif %}</dd>
-    </dl>
-    <h2>No se publica</h2>
-    <dl class="ficha ficha--datos">
-      <dt>Razón social</dt><dd>{{ empresa.razon_social ?: '–' }}</dd>
-      <dt>Email</dt><dd>{{ empresa.email ?: '–' }}</dd>
-      <dt>Alta</dt><dd>{{ empresa.creado|fecha }}</dd>
-    </dl>
-    <p><a href="https://www.google.com/search?q={{ ('"' ~ empresa.nombre_comercial ~ '" ' ~ (empresa.base.nombre ?? ''))|url_encode }}" target="_blank" rel="noopener noreferrer">Buscar la empresa en Google</a> · <a href="{{ panel }}">Editar en el panel</a></p>
+    {% include 'components/revision-ficha.twig' with {empresa: empresa, senales: senales, servicios: servicios, provincia_nombre: provincia_nombre, editar: panel} only %}
     {% if empresa.ficha == 'pendiente' %}
     <form method="post" action="/accion/" class="decision">
       <input type="hidden" name="t" value="{{ token }}">

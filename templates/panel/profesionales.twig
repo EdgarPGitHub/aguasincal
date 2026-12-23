@@ -3,6 +3,14 @@
 {% block contenido %}
 <h1>Empresas</h1>
 <p class="nota">Cada empresa puede tener ficha pública en el directorio y recibir leads (cobertura o desde su ficha). Las altas desde la web llegan como «pendiente».</p>
+{% if revisada ?? null %}<p class="aviso aviso--ok" role="status">✓ {{ revisada.nombre_comercial }}: {% if revisada.ficha == 'publicada' %}publicada{% if revisada.destacada_hasta %} y destacada hasta el {{ revisada.destacada_hasta|date('d/m/Y') }}{% endif %}. <a href="/empresa/{{ revisada.slug }}/" target="_blank" rel="noopener">Ver la ficha</a>{% else %}{{ fichas[revisada.ficha]|lower }}.{% endif %}</p>{% endif %}
+{% if por_revisar %}
+<section class="tarjeta por-revisar">
+  <h2>Por revisar</h2>
+  {% for p in por_revisar %}<p><span><b>{{ p.nombre_comercial }}</b> · {{ p.base.nombre ?? '–' }} · {{ p.creado|date('d/m/Y') }} · {{ p.verificada ? 'email confirmado' : 'email sin confirmar' }}</span> <a class="boton boton--peque" href="{{ base }}?r=revisar&amp;id={{ p.id }}">Revisar y publicar</a></p>{% endfor %}
+
+</section>
+{% endif %}
 <p>
   <a class="boton" href="{{ base }}?r=profesional">+ Nueva empresa</a>
   <a href="{{ base }}?r=profesionales"{{ filtro is null ? ' aria-current="page"' }}>Todas</a> ·
@@ -23,7 +31,7 @@
       <td>{{ p.email ?: '–' }}</td>
       <td>{{ p.precio_lead|num(2) }}</td>
       <td>{{ p.activo ? 'Sí' : 'No' }}</td>
-      <td><a href="{{ base }}?r=profesional&amp;id={{ p.id }}">{{ p.ficha == 'pendiente' ? 'Revisar' : 'Editar' }}</a></td>
+      <td><a href="{{ base }}?r={{ p.ficha == 'pendiente' ? 'revisar' : 'profesional' }}&amp;id={{ p.id }}">{{ p.ficha == 'pendiente' ? 'Revisar' : 'Editar' }}</a></td>
     </tr>
   {% else %}
     <tr><td colspan="10">Todavía no hay empresas.</td></tr>

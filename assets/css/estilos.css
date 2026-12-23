@@ -236,6 +236,14 @@ input[type="checkbox"] { width: 20px; height: 20px; flex: none; margin: 2px 0 0;
 .senal--ojo > span:first-child { background: var(--espera); }
 .senal--ojo { font-weight: 600; }
 .resultado h2 { font-size: 1.1rem; margin: 24px 0 10px; }
+.revisar { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.revisar .resultado h2:first-child, .revisar form h2, .por-revisar h2 { margin-top: 0; }
+.revisar .resultado h2:not(:first-child) { margin-top: 24px; }
+.revisar form .boton { margin-top: 12px; }
+@media (max-width: 860px) { .revisar { grid-template-columns: minmax(0, 1fr); } }
+.por-revisar { margin-bottom: 20px; }
+.por-revisar p { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin: 0; padding: 10px 0; }
+.por-revisar p + p { border-top: 1px solid var(--linea); }
 .decision { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .editar-ficha { margin-top: 20px; }
 .editar-ficha summary { cursor: pointer; font-weight: 700; color: var(--marca); }

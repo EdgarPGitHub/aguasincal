@@ -249,6 +249,20 @@ final class Directorio
         return $res;
     }
 
+    /** Publica un alta desde la revisión del panel, con lo que decide el titular en ese momento. */
+    public function publicarRevisada(int $id, int $radio, bool $propia, ?string $destacadaHasta): void
+    {
+        $this->db->prepare("UPDATE profesionales SET ficha = 'publicada', radio_km = ?, origen = ?, destacada_hasta = ?, actualizado = ? WHERE id = ? AND ficha = 'pendiente'")
+            ->execute([in_array($radio, self::RADIOS, true) ? $radio : 25, $propia ? 'propia' : 'empresa', $destacadaHasta, Db::ahora(), $id]);
+    }
+
+    /** La pendiente que lleva más tiempo esperando, o null. */
+    public function siguientePendiente(): ?int
+    {
+        $id = $this->db->query("SELECT id FROM profesionales WHERE ficha = 'pendiente' ORDER BY creado, id LIMIT 1")->fetchColumn();
+        return $id === false ? null : (int) $id;
+    }
+
     /** Cuántas altas esperan revisión (aviso del panel). */
     public function numPendientes(): int
     {

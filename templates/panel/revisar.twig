@@ -1,0 +1,25 @@
+{% extends 'panel/layout.twig' %}
+{% block titulo %}Revisar {{ empresa.nombre_comercial }}{% endblock %}
+{% block contenido %}
+<p><a href="{{ base }}?r=profesionales">← Empresas</a></p>
+<h1>Revisar la ficha de {{ empresa.nombre_comercial }}</h1>
+<div class="revisar">
+  <div class="tarjeta resultado">
+    {% include 'components/revision-ficha.twig' with {empresa: empresa, senales: senales, servicios: servicios, provincia_nombre: provincia_nombre, editar: base ~ '?r=profesional&id=' ~ empresa.id} only %}
+  </div>
+  <form method="post" action="{{ base }}?r=revisar&amp;id={{ empresa.id }}" class="tarjeta">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <h2>Publicar</h2>
+    <label class="campo"><span>Destacarla (sale primero, con teléfono y web)</span>
+      <select name="destacar">{% for meses, nombre in duraciones %}<option value="{{ meses }}">{{ nombre }}</option>{% endfor %}</select>
+    </label>
+    <label class="campo"><span>Hasta dónde trabaja</span>
+      <select name="radio_km">{% for r in radios %}<option value="{{ r }}"{{ r == empresa.radio_km ? ' selected' }}>Hasta {{ r }} km</option>{% endfor %}</select>
+    </label>
+    <label class="consentimiento"><input type="checkbox" name="propia" value="1"{{ empresa.origen == 'propia' ? ' checked' }}> <span>Es una web nuestra</span></label>
+    <button class="boton boton--ancho" type="submit" name="decision" value="publicar">Publicar la ficha</button>
+    <button class="boton boton--sec boton--ancho" type="submit" name="decision" value="descartar">Descartar</button>
+    <p class="nota">Al publicarla, avisamos a la empresa por email. Al descartarla queda oculta y no se avisa a nadie; puedes recuperarla en «Oculta».</p>
+  </form>
+</div>
+{% endblock %}
