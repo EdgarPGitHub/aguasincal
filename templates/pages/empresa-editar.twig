@@ -1,20 +1,43 @@
 {% extends 'base.twig' %}
 {% set body_class = 'pagina-form' %}
 {% block contenido %}
+{#- hecho: '' (acaba de abrir el enlace), 'confirmado' (acaba de confirmar el email) o 'guardado' (ha guardado cambios). -#}
+{% set pendiente = empresa.ficha == 'pendiente' %}
 <div class="contenedor contenedor--form">
+  {% if pendiente %}{% include 'components/pasos-alta.twig' with {paso: empresa.verificada ? 3 : 2} only %}{% endif %}
+  {% if not empresa.verificada %}
+  <div class="tarjeta resultado">
+    <h1>Confirma tu email</h1>
+    <p class="entradilla">Pulsa el botón para confirmar que <b>{{ empresa.email }}</b> es el email de {{ empresa.nombre_comercial }}. Ahí te llegarán las solicitudes de los clientes.</p>
+    <form action="/empresas/editar/" method="post">
+      <input type="hidden" name="t" value="{{ token }}">
+      <input type="hidden" name="accion" value="confirmar">
+      <button class="boton boton--ancho" type="submit">Confirmar mi email</button>
+    </form>
+  </div>
+  {% elseif hecho or pendiente %}
+  <div class="tarjeta resultado resultado--ok" role="status">
+    <h1>{{ hecho == 'guardado' ? '✓ Cambios guardados' : '✓ Email confirmado' }}</h1>
+    <p class="entradilla">{% if hecho == 'guardado' %}Tu email <b>{{ empresa.email }}</b> está confirmado{% else %}Hemos confirmado <b>{{ empresa.email }}</b>{% endif %}: ahí te llegarán las solicitudes de los clientes.</p>
+    {% if pendiente %}<p><b>Ya no tienes que hacer nada más.</b> Ahora revisamos la ficha, normalmente en 1 o 2 días laborables, y te avisaremos por email cuando esté publicada.</p>
+    {% elseif empresa.ficha == 'publicada' %}<p>Tu ficha está publicada. <a href="/empresa/{{ empresa.slug }}/">Ver la ficha</a></p>
+    {% else %}<p>Tu ficha está oculta ahora mismo. Si crees que es un error, responde al email del enlace.</p>{% endif %}
+  </div>
+  {% else %}
   <header class="cabecera-pagina">
     <h1>{{ pagina.titulo }}</h1>
-    <p class="entradilla">Estado de la ficha: <b>{{ empresa.ficha == 'publicada' ? 'publicada' : (empresa.ficha == 'pendiente' ? 'pendiente de revisión' : 'oculta') }}</b>{% if empresa.ficha == 'publicada' %} · <a href="/empresa/{{ empresa.slug }}/">ver ficha</a>{% endif %}.</p>
+    <p class="entradilla">Estado de la ficha: <b>{{ empresa.ficha == 'publicada' ? 'publicada' : 'oculta' }}</b>{% if empresa.ficha == 'publicada' %} · <a href="/empresa/{{ empresa.slug }}/">ver ficha</a>{% endif %}.</p>
   </header>
-  {% if hecho %}<p class="aviso aviso--ok" role="status">Cambios guardados.{% if empresa.verificada %} Tu email está confirmado: las solicitudes de los clientes te llegarán directamente.{% endif %}</p>
-  {% elseif not empresa.verificada %}<p class="aviso">Revisa los datos y pulsa «Guardar» para confirmar tu email. Desde entonces, las solicitudes que te hagan desde la ficha te llegarán directamente.</p>{% endif %}
-  <div class="tarjeta">
+  {% endif %}
+  {% if errores %}<p class="aviso aviso--error" role="alert">No se han guardado los cambios. Revisa los campos marcados.</p>{% endif %}
+  <details class="tarjeta editar-ficha"{{ errores or (empresa.verificada and not hecho and not pendiente) ? ' open' }}>
+    <summary>Revisar o cambiar los datos de la ficha</summary>
   <form action="/empresas/editar/" method="post" novalidate>
     <input type="hidden" name="t" value="{{ token }}">
     {% include 'components/empresa-campos.twig' with {datos: datos, errores: errores, sugerencias: sugerencias, servicios_lista: servicios_lista, radios: radios, provincias: provincias, con_email: false} only %}
-    <button class="boton boton--ancho" type="submit">Guardar cambios</button>
+    <button class="boton boton--ancho" type="submit">{{ empresa.verificada ? 'Guardar cambios' : 'Guardar y confirmar mi email' }}</button>
   </form>
-  </div>
+  </details>
   <p class="nota">¿Quieres salir el primero en tu zona y mostrar tu teléfono y tu web? Responde al email del enlace y te contamos cómo destacar la ficha.</p>
 </div>
 {% endblock %}

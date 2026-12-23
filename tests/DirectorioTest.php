@@ -254,4 +254,54 @@ final class DirectorioTest extends TestCase
             $this->assertSame($ficha === 'pendiente', str_contains($correo, 'Publicar la ficha: '), $ficha);
         }
     }
+
+    /** Página de edición con el enlace del email, como la ve la empresa. */
+    private function editar(App $app, int $id, array $post = []): string
+    {
+        $e = $app->directorio()->porId($id);
+        $t = $app->firma()->firmar(['a' => 'editar_empresa', 'e' => $id, 'h' => Directorio::huellaEmail($e['email'])], time() + 3600);
+        [$get, $antes, $servidor] = [$_GET, $_POST, $_SERVER];
+        $_SERVER['REQUEST_URI'] = '/empresas/editar/?t=' . $t;
+        $_SERVER['REQUEST_METHOD'] = $post ? 'POST' : 'GET';
+        $_GET = ['t' => $t];
+        $_POST = $post ? $post + ['t' => $t] : [];
+        try {
+            return @(new \AguaSinCal\Controladores\Empresas($app))->manejar();
+        } finally {
+            [$_GET, $_POST, $_SERVER] = [$get, $antes, $servidor];
+        }
+    }
+
+    public function testConfirmarElEmailSeVeYAvisaUnaVez(): void
+    {
+        $app = $this->app();
+        $id = $this->publicar($app, [], ['ficha' => 'pendiente', 'origen' => 'empresa', 'destacada_hasta' => null, 'prioridad' => 0, 'verificada' => 0]);
+
+        $html = $this->editar($app, $id);
+        $this->assertStringContainsString('<h1>Confirma tu email</h1>', $html);
+        $this->assertSame(0, (int) $app->directorio()->porId($id)['verificada'], 'Abrir el enlace no confirma: los antivirus abren enlaces solos');
+
+        $html = $this->editar($app, $id, ['accion' => 'confirmar']);
+        $this->assertStringContainsString('✓ Email confirmado', $html);
+        $this->assertStringContainsString('Ya no tienes que hacer nada más', $html);
+        $this->assertSame(1, (int) $app->directorio()->porId($id)['verificada']);
+
+        $this->editar($app, $id, ['accion' => 'confirmar']);
+        $this->assertCount(1, $this->correos(), 'Solo se avisa la primera vez');
+        $this->assertStringContainsString('✓ Email confirmado', $this->editar($app, $id), 'Al volver a abrir el enlace se sigue viendo');
+    }
+
+    public function testGuardarCambiosTambienConfirmaElEmail(): void
+    {
+        $app = $this->app();
+        $id = $this->publicar($app);
+        $html = $this->editar($app, $id, $this->ficha(['nombre_comercial' => 'Aguas Nuevas']));
+        $this->assertStringContainsString('✓ Cambios guardados', $html);
+        $this->assertStringContainsString('Tu ficha está publicada', $html);
+        $this->assertSame(1, (int) $app->directorio()->porId($id)['verificada']);
+
+        $html = $this->editar($app, $id, $this->ficha(['servicios' => []]));
+        $this->assertStringContainsString('No se han guardado los cambios', $html);
+        $this->assertStringNotContainsString('✓', $html);
+    }
 }

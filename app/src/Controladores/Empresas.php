@@ -166,7 +166,7 @@ final class Empresas
         $ahora = time();
         if (Http::esPost()) {
             if (self::texto($_POST, self::CAMPO_TRAMPA) !== '') {
-                return $this->renderAlta(['hecho' => true] + $vars, $ahora);
+                return $this->renderAlta(['hecho' => true, 'datos' => ['email' => self::texto($_POST, 'email')]] + $vars, $ahora);
             }
             [$datos, $errores, $sugerencias] = $this->directorio->validarFicha($_POST, true);
             if (empty($_POST['acepto'])) {
@@ -185,7 +185,7 @@ final class Empresas
                 $avisos = $this->app->notificaciones();
                 $avisos->enlaceEdicionEmpresa($empresa, $ahora, true);
                 $avisos->avisarTitularEmpresa($empresa, 'alta', $ahora);
-                return $this->renderAlta(['hecho' => true] + $vars, $ahora);
+                return $this->renderAlta(['hecho' => true, 'datos' => $datos] + $vars, $ahora);
             }
             $vars = ['datos' => $datos, 'errores' => $errores, 'sugerencias' => $sugerencias] + $vars;
         }
@@ -262,21 +262,28 @@ final class Empresas
             'datos' => $empresa + ['municipio_texto' => $empresa['base']['nombre'] ?? '', 'provincia' => $empresa['base']['provincia'] ?? ''],
             'errores' => [],
             'sugerencias' => [],
-            'hecho' => false,
+            'hecho' => '',
             'servicios_lista' => $this->app->servicios(),
             'radios' => Directorio::RADIOS,
             'provincias' => $this->app->provincias()->todas(),
         ];
-        if (Http::esPost()) {
+        // Confirmar o guardar con el enlace recibido demuestra que el email es suyo (abrirlo no basta: los antivirus abren enlaces solos).
+        if (Http::esPost() && self::texto($_POST, 'accion') === 'confirmar') {
+            if (!$empresa['verificada']) {
+                $this->directorio->marcarVerificada((int) $empresa['id']);
+                $vars['empresa'] = $this->directorio->porId((int) $empresa['id']);
+                $this->app->notificaciones()->avisarTitularEmpresa($vars['empresa'], 'confirmada', time());
+            }
+            $vars['hecho'] = 'confirmado';
+        } elseif (Http::esPost()) {
             [$datos, $errores, $sugerencias] = $this->directorio->validarFicha($_POST + ['email' => $empresa['email']], false);
             if (!$errores) {
                 $this->directorio->actualizarFicha((int) $empresa['id'], $datos);
-                // Guardar con el enlace recibido demuestra que el email es suyo (abrirlo no basta: los antivirus abren enlaces solos).
                 if (!$empresa['verificada']) {
                     $this->directorio->marcarVerificada((int) $empresa['id']);
                 }
                 $this->app->notificaciones()->avisarTitularEmpresa($this->directorio->porId((int) $empresa['id']), 'cambios', time());
-                $vars['hecho'] = true;
+                $vars['hecho'] = 'guardado';
                 $vars['empresa'] = $this->directorio->porId((int) $empresa['id']);
             }
             $vars['datos'] = $datos + ['id' => $empresa['id']];

@@ -80,6 +80,7 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
     con provincias sale en todos sus municipios, pero solo donde no hay otra destacada; no cuenta para indexar la
     página del municipio. El email de cada lead indica la destacada de la zona del cliente.
   - **Transparencia discreta:** «Quiénes somos» y las condiciones del directorio dicen, en una frase, que algunas
+  - **Pasos del alta (23-dic):** 1 datos, 2 confirmar email, 3 revisión y publicación, visibles en el alta y al abrir el enlace. El email se confirma con el botón «Confirmar mi email» o guardando la ficha; abrir el enlace no basta (los antivirus abren enlaces solos).
     destacadas son servicios del propio equipo atendidos por instaladores de cada zona. Etiqueta «Destacada», nunca
     «Recomendada».
 - **Correo:** un solo buzón, info@aguasincal.es, para todo (envío de la web y contacto). Sin envíos masivos: escribir a

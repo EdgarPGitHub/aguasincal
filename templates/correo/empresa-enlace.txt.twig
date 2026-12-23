@@ -3,10 +3,10 @@ Hola:
 {% if alta -%}
 Hemos recibido el alta de {{ empresa.nombre_comercial }} en el directorio de AguaSinCal.
 
-Abre este enlace, revisa la ficha y pulsa «Guardar» para confirmar tu email (caduca en 3 días):
+Falta un paso: abre este enlace y pulsa «Confirmar mi email» (caduca en 3 días):
 {{ enlace }}
 
-Revisamos cada alta a mano antes de publicarla, normalmente en 1 o 2 días laborables. Te avisaremos cuando esté publicada.
+Desde ahí también puedes corregir los datos. Después revisamos la ficha a mano, normalmente en 1 o 2 días laborables. Te avisaremos cuando esté publicada.
 {%- else -%}
 Este es el enlace para editar la ficha de {{ empresa.nombre_comercial }} en AguaSinCal (caduca en 3 días):
 {{ enlace }}

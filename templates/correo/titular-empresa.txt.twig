@@ -3,7 +3,7 @@ Nueva empresa pendiente de revisión.
 {%- elseif tipo == 'reclamacion' -%}
 Alguien quiere gestionar una ficha del directorio con un email que no es el de la ficha.
 {%- else -%}
-La empresa ha revisado su ficha y ha pulsado «Guardar»{{ empresa.ficha == 'publicada' ? ' (los cambios ya están visibles)' : (empresa.ficha == 'pendiente' ? '. Sigue pendiente: no se ve en la web hasta que la publiques' : '. Está oculta: no se ve en la web') }}.
+{{ tipo == 'confirmada' ? 'La empresa ha confirmado su email' : 'La empresa ha revisado su ficha y ha pulsado «Guardar»' }}{{ empresa.ficha == 'publicada' ? (tipo == 'confirmada' ? '. Su ficha está publicada' : ' (los cambios ya están visibles)') : (empresa.ficha == 'pendiente' ? '. Sigue pendiente: no se ve en la web hasta que la publiques' : '. Está oculta: no se ve en la web') }}.
 {%- endif %}
 
 

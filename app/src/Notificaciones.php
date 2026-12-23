@@ -107,7 +107,7 @@ final class Notificaciones
         return $this->correo->enviar((string) $empresa['email'], 'Tu ficha ya está publicada en AguaSinCal', $texto, (string) ($this->app->config('site')['email_publico'] ?: null));
     }
 
-    /** Aviso al titular sobre una ficha: alta nueva, reclamación de una ficha o cambios hechos por la empresa. */
+    /** Aviso al titular sobre una ficha: alta nueva, reclamación de una ficha, email confirmado o cambios hechos por la empresa. */
     public function avisarTitularEmpresa(array $empresa, string $tipo, int $ahora, array $extra = []): bool
     {
         $para = (string) $this->app->local('leads_email', '');
@@ -117,13 +117,13 @@ final class Notificaciones
         $caduca = $ahora + self::CADUCIDAD_ENLACES;
         $firmar = fn (array $datos) => $this->app->url('/accion/?t=' . $this->app->firma()->firmar($datos + ['e' => (int) $empresa['id']], $caduca));
         $enlaces = ['panel' => $this->app->url($this->app->rutaPanel() . '?r=profesional&id=' . (int) $empresa['id'])];
-        if ($tipo === 'alta' || ($tipo === 'cambios' && $empresa['ficha'] === 'pendiente')) {
+        if ($tipo === 'alta' || (in_array($tipo, ['cambios', 'confirmada'], true) && $empresa['ficha'] === 'pendiente')) {
             $enlaces['publicar'] = $firmar(['a' => 'publicar_empresa']);
             $enlaces['descartar'] = $firmar(['a' => 'descartar_empresa']);
         } elseif ($tipo === 'reclamacion') {
             $enlaces['asignar'] = $firmar(['a' => 'asignar_email', 'm' => (string) $extra['email']]);
         }
-        $asuntos = ['alta' => 'Nueva empresa para revisar', 'reclamacion' => 'Reclamación de ficha', 'cambios' => 'Ficha actualizada por la empresa'];
+        $asuntos = ['alta' => 'Nueva empresa para revisar', 'reclamacion' => 'Reclamación de ficha', 'cambios' => 'Ficha actualizada por la empresa', 'confirmada' => 'Email confirmado'];
         $texto = $this->app->twig()->render('correo/titular-empresa.txt.twig', [
             'empresa' => $empresa, 'tipo' => $tipo, 'extra' => $extra, 'enlaces' => $enlaces,
             'ficha' => $this->app->url('/empresa/' . $empresa['slug'] . '/'),

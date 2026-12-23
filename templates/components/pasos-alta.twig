@@ -1,0 +1,6 @@
+{#- En qué paso va el alta de una empresa. Variable: paso (1 alta, 2 confirmar email, 3 revisión, 4 publicada). -#}
+<ol class="progreso" aria-label="Pasos del alta">
+{% for nombre in ['Datos de la empresa', 'Confirmar email', 'Revisión y publicación'] %}
+  <li class="{{ loop.index < paso ? 'hecho' : (loop.index == paso ? 'actual') }}"{% if loop.index == paso %} aria-current="step"{% endif %}><span class="progreso__marca" aria-hidden="true">{{ loop.index < paso ? '✓' : loop.index }}</span><span>{{ nombre }}{% if loop.index < paso %}<span class="solo-lector"> (hecho)</span>{% endif %}</span></li>
+{% endfor %}
+</ol>
