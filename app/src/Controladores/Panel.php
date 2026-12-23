@@ -59,7 +59,7 @@ final class Panel
                 break;
             case 'profesionales':
                 $filtro = is_string($_GET['ficha'] ?? null) && isset(Directorio::FICHAS[$_GET['ficha']]) ? $_GET['ficha'] : null;
-                $todas = array_map(fn ($p) => $this->app->directorio()->completar($p), $this->app->profesionales()->todos());
+                $todas = Directorio::ordenarParaPanel(array_map(fn ($p) => $this->app->directorio()->completar($p), $this->app->profesionales()->todos()));
                 echo $this->render('panel/profesionales.twig', [
                     'profesionales' => $filtro ? array_values(array_filter($todas, fn ($p) => $p['ficha'] === $filtro)) : $todas,
                     'filtro' => $filtro,
@@ -480,6 +480,7 @@ final class Panel
             'base' => $this->base,
             'csrf' => $_SESSION['csrf'] ?? '',
             'usuario' => $this->usuario,
+            'altas_pendientes' => $this->usuario ? $this->app->directorio()->numPendientes() : 0,
             'estados' => Leads::ESTADOS,
             'ruta' => (string) ($_GET['r'] ?? 'leads'),
         ]);

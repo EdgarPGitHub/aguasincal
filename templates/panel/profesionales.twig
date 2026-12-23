@@ -10,22 +10,23 @@
 </p>
 <div class="tabla-scroll">
 <table class="tabla-panel" data-ordenable>
-  <thead><tr><th>Nombre comercial</th><th>Municipio</th><th>Ficha</th><th>Origen</th><th>Destacada hasta</th><th>Email</th><th>€/lead</th><th>Leads</th><th></th></tr></thead>
+  <thead><tr><th>Nombre comercial</th><th>Municipio</th><th>Ficha</th><th>Alta</th><th>Origen</th><th>Destacada hasta</th><th>Email</th><th>€/lead</th><th>Leads</th><th></th></tr></thead>
   <tbody>
   {% for p in profesionales %}
     <tr>
       <td>{{ p.nombre_comercial }}{% if p.verificada %} <span class="etiqueta">verificada</span>{% endif %}</td>
       <td>{{ p.base.nombre ?? '–' }}</td>
-      <td>{% if p.ficha == 'publicada' and p.slug %}<a href="/empresa/{{ p.slug }}/" target="_blank" rel="noopener">publicada</a>{% else %}{{ p.ficha }}{% endif %}</td>
+      <td>{% if p.ficha == 'publicada' and p.slug %}<a href="/empresa/{{ p.slug }}/" target="_blank" rel="noopener">publicada</a>{% elseif p.ficha == 'pendiente' %}<span class="estado estado--espera">pendiente</span>{% else %}{{ p.ficha }}{% endif %}</td>
+      <td>{{ p.creado|date('d/m/Y') }}</td>
       <td>{{ p.origen }}</td>
       <td>{% if p.destacada_hasta %}<span class="{{ p.destacada_hasta >= hoy ? 'estado estado--enviado' : 'estado estado--invalido' }}">{{ p.destacada_hasta|date('d/m/Y') }}</span>{% else %}–{% endif %}</td>
       <td>{{ p.email ?: '–' }}</td>
       <td>{{ p.precio_lead|num(2) }}</td>
       <td>{{ p.activo ? 'Sí' : 'No' }}</td>
-      <td><a href="{{ base }}?r=profesional&amp;id={{ p.id }}">Editar</a></td>
+      <td><a href="{{ base }}?r=profesional&amp;id={{ p.id }}">{{ p.ficha == 'pendiente' ? 'Revisar' : 'Editar' }}</a></td>
     </tr>
   {% else %}
-    <tr><td colspan="9">Todavía no hay empresas.</td></tr>
+    <tr><td colspan="10">Todavía no hay empresas.</td></tr>
   {% endfor %}
   </tbody>
 </table>

@@ -249,6 +249,22 @@ final class Directorio
         return $res;
     }
 
+    /** Cuántas altas esperan revisión (aviso del panel). */
+    public function numPendientes(): int
+    {
+        return (int) $this->db->query("SELECT COUNT(*) FROM profesionales WHERE ficha = 'pendiente'")->fetchColumn();
+    }
+
+    /** Orden del panel: primero las pendientes; después las altas de empresas, de más nueva a más antigua; al final las añadidas por nosotros. */
+    public static function ordenarParaPanel(array $lista): array
+    {
+        $grupo = fn (array $e) => $e['ficha'] === 'pendiente' ? 0 : ($e['origen'] === 'auto' ? 2 : 1);
+        usort($lista, fn ($a, $b) => $grupo($a) <=> $grupo($b)
+            ?: ($grupo($a) < 2 ? strcmp((string) $b['creado'], (string) $a['creado']) : 0)
+            ?: strcasecmp($a['nombre_comercial'], $b['nombre_comercial']));
+        return $lista;
+    }
+
     /** Alta pública: queda pendiente de revisión. */
     public function alta(array $datos): int
     {

@@ -343,6 +343,7 @@ input[type="checkbox"] { width: 20px; height: 20px; flex: none; margin: 2px 0 0;
 .panel__nav { display: flex; gap: 6px 16px; flex-wrap: wrap; align-items: center; font-size: .92rem; }
 .panel__nav a { text-decoration: none; color: var(--tinta); font-weight: 500; }
 .panel__nav a[aria-current="page"] { color: var(--acento); text-decoration: underline; }
+.panel__aviso { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--error); color: #fff; font-size: .75rem; font-weight: 700; line-height: 20px; text-align: center; }
 .panel__nav form { display: inline; }
 .panel__main { padding-top: 24px; padding-bottom: 48px; }
 .panel__main > .tarjeta, .panel__main .rejilla { margin-bottom: 20px; }

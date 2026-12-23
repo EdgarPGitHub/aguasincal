@@ -372,4 +372,20 @@ final class DirectorioTest extends TestCase
         $this->assertStringNotContainsString('Tu ficha', $abrir('asignar_email', ['decision' => 'publicar_empresa']));
         $this->assertSame('pendiente', $app->directorio()->porId($id)['ficha'], 'El enlace de reclamación no sirve para publicar');
     }
+
+    public function testElPanelPoneDelanteLasAltasPendientes(): void
+    {
+        $f = fn (string $n, string $ficha, string $origen, string $creado) => ['nombre_comercial' => $n, 'ficha' => $ficha, 'origen' => $origen, 'creado' => $creado];
+        $orden = Directorio::ordenarParaPanel([
+            $f('Auto B', 'publicada', 'auto', '2026-12-01'), $f('Alta vieja', 'publicada', 'empresa', '2026-12-10'), $f('Auto A', 'publicada', 'auto', '2026-11-01'),
+            $f('Alta nueva', 'publicada', 'empresa', '2026-12-23'), $f('Pendiente', 'pendiente', 'empresa', '2026-12-05'),
+        ]);
+        $this->assertSame(['Pendiente', 'Alta nueva', 'Alta vieja', 'Auto A', 'Auto B'], array_column($orden, 'nombre_comercial'));
+
+        $app = $this->app();
+        $id = $this->publicar($app);
+        $this->assertSame(0, $app->directorio()->numPendientes());
+        $app->directorio()->cambiarFicha($id, 'pendiente');
+        $this->assertSame(1, $app->directorio()->numPendientes());
+    }
 }
