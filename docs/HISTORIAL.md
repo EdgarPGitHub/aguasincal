@@ -52,8 +52,7 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
 
 ## Pendiente, en este orden
 
-1. Dar de alta juntos, una a una, las 4 destacadas propias (para comprobar que el alta es sencilla), marcarlas
-   destacadas en el panel y poner a SAT el respaldo `08,17,25,43`. La de Viladecans ya existe como ficha automática.
+1. ~~Las 4 destacadas propias~~ Hecho el 24-dic: publicadas, destacadas y verificadas; SAT, de suplente en `08,17,25,43`.
 2. En el panel: activar la cobertura del profesional (provincias 08, 17, 25, 43, 29) y marcar como inválidas las 3
    solicitudes de prueba («PRUEBA … Claude (borrar)»).
 3. Vídeos: rehacer el del descalcificador con la voz nueva (sigue con Piper) y, más adelante, buscar un método de
