@@ -47,6 +47,7 @@ TRABAJO=$(mktemp -d)
 # Sube una carpeta comparando por contenido: en aguasincal-data/subida-<nombre>.sha1 queda la huella de cada archivo
 # subido, y la siguiente vez solo se suben los nuevos o cambiados y se borran los que ya no existen (lo demás del
 # servidor no se toca). Sin esa lista, con SUBIDA_COMPLETA=si o si cambian muchos archivos, se sube todo con mirror.
+# --overwrite: escribe encima sin borrar antes el archivo (si no, cada página daba 404 un instante al subirse).
 subir() {
   local origen=$1 destino=$2 nombre=$3; shift 3
   local nuevo="$TRABAJO/nuevo-$nombre" viejo="$TRABAJO/viejo-$nombre" lista="aguasincal-data/subida-$nombre.sha1"
@@ -80,7 +81,7 @@ subir() {
   if [ "$completa" = "si" ]; then
     echo "  $nombre: subida completa"
     timeout 1200 lftp -c "$AJUSTES; $CONECTAR; mkdir -p -f \"$destino\";
-      mirror -R --delete --parallel=6 --no-perms --verbose=1 $* \"$origen/\" \"$destino/\"" < /dev/null
+      mirror -R --delete --overwrite --parallel=6 --no-perms --verbose=1 $* \"$origen/\" \"$destino/\"" < /dev/null
   fi
   # Archivos nuevos o cambiados (todos, si no había lista anterior), para avisar a los buscadores (IndexNow)
   if [ -n "${CAMBIOS_DIR:-}" ]; then
