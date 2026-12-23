@@ -70,4 +70,19 @@ final class AppTest extends TestCase
         (new App(dirname(__DIR__), $datos, ['entorno' => 'desarrollo']))->clave();
         $this->assertFileDoesNotExist($datos . '/app.key');
     }
+
+    public function testUnaPlantillaCambiadaNoSeSirveDeLaCopiaAntigua(): void
+    {
+        $dir = sys_get_temp_dir() . '/aguasincal-twig-' . bin2hex(random_bytes(4));
+        mkdir($dir . '/t', 0777, true);
+        $ver = fn (): string => (new \Twig\Environment(\AguaSinCal\Vista::cargador($dir . '/t'), ['cache' => $dir . '/c']))->render('a.twig');
+        file_put_contents($dir . '/t/b.twig', 'uno');
+        file_put_contents($dir . '/t/a.twig', "{% include 'b.twig' %}");
+        $fecha = time() - 3600;
+        touch($dir . '/t/b.twig', $fecha);
+        $this->assertSame('uno', $ver());
+        file_put_contents($dir . '/t/b.twig', 'dos');
+        touch($dir . '/t/b.twig', $fecha); // el FTP puede conservar una fecha anterior a la copia compilada
+        $this->assertSame('dos', $ver());
+    }
 }

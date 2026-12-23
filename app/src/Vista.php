@@ -14,9 +14,23 @@ use Twig\TwigFunction;
  */
 final class Vista
 {
+    /**
+     * Plantillas cuya copia compilada depende de su contenido. Twig solo la guarda por nombre, así que al desplegar una
+     * plantilla cambiada el servidor seguía usando la antigua; por fecha tampoco es fiable, porque el FTP puede cambiarla.
+     */
+    public static function cargador(string $carpeta): FilesystemLoader
+    {
+        return new class($carpeta) extends FilesystemLoader {
+            public function getCacheKey(string $name): string
+            {
+                return parent::getCacheKey($name) . '@' . sha1_file((string) $this->findTemplate($name));
+            }
+        };
+    }
+
     public static function crear(App $app, ?string $cache = null, array $globales = []): Environment
     {
-        $twig = new Environment(new FilesystemLoader($app->raiz . '/templates'), [
+        $twig = new Environment(self::cargador($app->raiz . '/templates'), [
             'autoescape' => 'name', // HTML escapado; las plantillas .txt (emails) en texto plano
             'cache' => $cache ?? false,
             'strict_variables' => !$app->esProduccion(),

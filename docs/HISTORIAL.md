@@ -89,6 +89,8 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
     controlan el dominio, no que sean una empresa del sector. La página del enlace enseña todos los datos y señales
     automáticas (`app/src/Revision.php`): dominio, spam, enlaces, duplicados. También salen en el email y en el panel. En el panel,
     «Revisar y publicar» lo hace en una pantalla, con destacar, radio y web propia.
+- **Plantillas en el servidor (23-dic):** la copia compilada de Twig depende del contenido (`Vista::cargador`). Antes solo del
+  nombre: las plantillas PHP cambiadas no se veían hasta que cambiaba la versión de Twig.
 - **Correo:** un solo buzón, info@aguasincal.es, para todo (envío de la web y contacto). Sin envíos masivos: escribir a
   empresas en tandas pequeñas y personalizadas (10–20 al día). Si algún día se escribe a cientos, usar otra dirección.
 - **Menú móvil:** pantalla completa sin scroll de página, opciones arriba, botón de presupuesto abajo, icono X y texto
