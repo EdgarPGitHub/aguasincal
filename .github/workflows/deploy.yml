@@ -167,7 +167,12 @@ jobs:
       - name: Comprobaciones tras el despliegue
         run: |
           comprobar() {
-            codigo=$(curl -s -o /dev/null -w '%{http_code}' "https://$DOMINIO$1")
+            # Justo al acabar la subida, PHP puede servir un instante los archivos a medio cambiar: se reintenta.
+            for intento in 1 2 3; do
+              codigo=$(curl -s -o /dev/null -w '%{http_code}' "https://$DOMINIO$1")
+              [[ "$codigo" =~ ^($2)$ ]] && break
+              [ "$intento" = 3 ] || sleep 10
+            done
             echo "$1 → $codigo (esperado $2)"
             [[ "$codigo" =~ ^($2)$ ]] || { echo "::error::$1 devolvió $codigo. $3"; exit 1; }
           }
