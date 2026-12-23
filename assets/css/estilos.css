@@ -399,7 +399,15 @@ input[type="checkbox"] { width: 20px; height: 20px; flex: none; margin: 2px 0 0;
 .empresa__nombre a:hover { text-decoration: underline; }
 .empresa__lugar { margin: 2px 0 6px; color: var(--tinta-2); font-size: .95rem; }
 .empresa__texto { margin: 8px 0 0; font-size: .97rem; }
-.empresa__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 0; }
+.empresa__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0 0; }
+.empresa__acciones--columna { flex-direction: column; align-items: stretch; }
+.boton--accion { padding: 10px 16px; font-size: .95rem; line-height: 1.3; }
+.icono { flex: none; }
+.boton--llamar { background: var(--ok-suave); border-color: #8fcaa8; color: var(--ok); }
+.boton--llamar:hover { background: var(--ok); border-color: var(--ok); color: #fff; }
+.boton--web { background: #fff; border-color: #a9cfe6; color: var(--acento-oscuro); }
+.boton--web:hover { background: var(--marca); border-color: var(--marca); color: #fff; }
+@media (max-width: 560px) { .empresa__acciones .boton { flex: 1 1 40%; } .empresa__acciones .boton:first-child { flex-basis: 100%; } }
 .etiqueta--destacada { background: #fdf0d2; color: #7a5200; }
 .etiqueta--verificada { background: var(--ok-suave); color: var(--ok); }
 .chips--peque .chip { font-size: .8rem; padding: 2px 9px; font-weight: 500; }
