@@ -1,12 +1,19 @@
 Hola:
 
-{% if alta -%}
+{% if tipo == 'alta' -%}
 Hemos recibido el alta de {{ empresa.nombre_comercial }} en el directorio de AguaSinCal.
 
 Falta un paso: abre este enlace y pulsa «Confirmar mi email» (caduca en 3 días):
 {{ enlace }}
 
 Desde ahí también puedes corregir los datos. Después revisamos la ficha a mano, normalmente en 1 o 2 días laborables. Te avisaremos cuando esté publicada.
+{%- elseif tipo == 'reclamacion' -%}
+Has pedido gestionar la ficha de {{ empresa.nombre_comercial }} en AguaSinCal. Como tu correo es del dominio de su web, solo falta confirmarlo.
+
+Abre este enlace y pulsa «Confirmar mi email» (caduca en 3 días):
+{{ enlace }}
+
+Desde ahí también puedes completar los datos de la ficha.
 {%- else -%}
 Este es el enlace para editar la ficha de {{ empresa.nombre_comercial }} en AguaSinCal (caduca en 3 días):
 {{ enlace }}

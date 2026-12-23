@@ -36,6 +36,9 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
   que todos los subdominios del hosting van por HTTPS), registro CAA en el DNS y token del formulario de un solo uso.
 - 1.429 municipios con datos del SINAC (1.299 páginas de municipio indexables), 62 empresas en el directorio
   (`data/empresas.csv`), 10 guías, 6 servicios, 2 vídeos. Los datos del SINAC se actualizan y publican solos cada lunes.
+- **Reclamar una ficha:** con un correo del dominio exacto de la web de la ficha se hace sola (llega el enlace y la ficha
+  cambia al confirmarlo desde ese buzón, no antes). Con otro correo, si la ficha ya está confirmada o si su «web» es un
+  perfil en Facebook o similar, la revisa Edgar por email.
 - **Despliegue incremental:** solo se suben los archivos que cambian (huellas en `aguasincal-data/subida-*.sha1`): ~1–2 min
   en vez de ~12. Con más de 400 cambios, o con «Subir toda la web» al lanzarlo a mano, se sube todo.
 - Hosting Raiola: `FTP_HOST = com1014.raiolanetworks.es` (el nombre del certificado; `ftp.aguasincal.es` no vale).

@@ -192,16 +192,18 @@ final class Empresas
         return $this->renderAlta($vars, $ahora);
     }
 
-    /** Pedir el enlace de edición. Si la ficha no tiene ese email, lo decide el titular (reclamación). */
+    /** Pedir el enlace de edición. Con un correo del dominio de su web, la ficha se reclama sola; con otro, lo decide el titular. */
     private function acceso(): string
     {
         $slug = self::texto($_REQUEST, 'empresa');
         $empresa = $slug !== '' ? $this->directorio->publicada($slug) : null;
-        $vars = ['empresa' => $empresa, 'email' => '', 'errores' => [], 'hecho' => false];
+        $vars = ['empresa' => $empresa, 'email' => '', 'errores' => [], 'hecho' => false, 'directa' => false,
+            'dominio' => $empresa !== null ? Directorio::dominioReclamable($empresa) : ''];
         $ahora = time();
         if (Http::esPost()) {
             $email = self::texto($_POST, 'email');
             $vars['email'] = $email;
+            $vars['directa'] = $empresa !== null && Directorio::reclamable($empresa, $email);
             $errores = [];
             if (self::texto($_POST, self::CAMPO_TRAMPA) !== '') {
                 return $this->renderAcceso(['hecho' => true] + $vars, $ahora);
@@ -220,7 +222,10 @@ final class Empresas
                 $this->app->limitador()->registrar($claveEmail, $ahora);
                 $avisos = $this->app->notificaciones();
                 $suyas = $this->directorio->porEmail($email);
-                if ($empresa !== null && !in_array($empresa['id'], array_column($suyas, 'id'), true)) {
+                if ($empresa !== null && Directorio::reclamable($empresa, $email)) {
+                    // Correo del dominio de su web: recibe el enlace directamente, sin revisión.
+                    $avisos->enlaceReclamacionEmpresa($empresa, $email, $ahora);
+                } elseif ($empresa !== null && !in_array($empresa['id'], array_column($suyas, 'id'), true)) {
                     // Reclamación de una ficha que no tiene ese email: la revisa el titular.
                     $avisos->avisarTitularEmpresa($empresa, 'reclamacion', $ahora, ['email' => $email, 'mensaje' => mb_substr(self::texto($_POST, 'mensaje'), 0, 500)]);
                 } else {
@@ -242,7 +247,18 @@ final class Empresas
         header('Referrer-Policy: no-referrer'); // el enlace lleva el token: que no salga en el Referer
         $token = self::texto($_POST, 't') ?: self::texto($_GET, 't');
         $datosToken = $this->app->firma()->verificar($token, time());
-        $empresa = ($datosToken['a'] ?? '') === 'editar_empresa' ? $this->directorio->porId((int) ($datosToken['e'] ?? 0)) : null;
+        $accion = $datosToken['a'] ?? '';
+        $empresa = in_array($accion, ['editar_empresa', 'reclamar_empresa'], true) ? $this->directorio->porId((int) ($datosToken['e'] ?? 0)) : null;
+        $reclama = false;
+        if ($empresa !== null && $accion === 'reclamar_empresa') {
+            $email = (string) ($datosToken['m'] ?? '');
+            $datosToken['h'] = Directorio::huellaEmail($email);
+            // Reclamación con un correo del dominio de su web: el email pasa a la ficha al confirmar, no al abrir el enlace.
+            if (Directorio::huellaEmail((string) $empresa['email']) !== $datosToken['h'] && Directorio::reclamable($empresa, $email)) {
+                $reclama = true;
+                $empresa['email'] = $email;
+            }
+        }
         // El enlace solo vale para el email al que se envió: si la ficha cambia de email, deja de valer.
         if ($empresa !== null && ($datosToken['h'] ?? '') !== Directorio::huellaEmail((string) $empresa['email'])) {
             $empresa = null;
@@ -270,19 +286,25 @@ final class Empresas
         // Confirmar o guardar con el enlace recibido demuestra que el email es suyo (abrirlo no basta: los antivirus abren enlaces solos).
         if (Http::esPost() && self::texto($_POST, 'accion') === 'confirmar') {
             if (!$empresa['verificada']) {
+                if ($reclama) {
+                    $this->directorio->asignarEmail((int) $empresa['id'], (string) $empresa['email']);
+                }
                 $this->directorio->marcarVerificada((int) $empresa['id']);
                 $vars['empresa'] = $this->directorio->porId((int) $empresa['id']);
-                $this->app->notificaciones()->avisarTitularEmpresa($vars['empresa'], 'confirmada', time());
+                $this->app->notificaciones()->avisarTitularEmpresa($vars['empresa'], 'confirmada', time(), ['reclamada' => $reclama]);
             }
             $vars['hecho'] = 'confirmado';
         } elseif (Http::esPost()) {
             [$datos, $errores, $sugerencias] = $this->directorio->validarFicha($_POST + ['email' => $empresa['email']], false);
             if (!$errores) {
+                if ($reclama) {
+                    $this->directorio->asignarEmail((int) $empresa['id'], (string) $empresa['email']);
+                }
                 $this->directorio->actualizarFicha((int) $empresa['id'], $datos);
                 if (!$empresa['verificada']) {
                     $this->directorio->marcarVerificada((int) $empresa['id']);
                 }
-                $this->app->notificaciones()->avisarTitularEmpresa($this->directorio->porId((int) $empresa['id']), 'cambios', time());
+                $this->app->notificaciones()->avisarTitularEmpresa($this->directorio->porId((int) $empresa['id']), 'cambios', time(), ['reclamada' => $reclama]);
                 $vars['hecho'] = 'guardado';
                 $vars['empresa'] = $this->directorio->porId((int) $empresa['id']);
             }

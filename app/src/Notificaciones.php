@@ -85,12 +85,30 @@ final class Notificaciones
             ['a' => 'editar_empresa', 'e' => (int) $empresa['id'], 'h' => Directorio::huellaEmail((string) $empresa['email'])],
             $ahora + \AguaSinCal\Controladores\Empresas::CADUCIDAD_ENLACE_EDICION,
         );
+        return $this->enviarEnlaceEmpresa($empresa, $token, $alta ? 'alta' : 'edicion');
+    }
+
+    /**
+     * Enlace para quien reclama la ficha con un correo del dominio de su web. La ficha no cambia todavía:
+     * el email se asigna cuando lo confirma desde ese buzón.
+     */
+    public function enlaceReclamacionEmpresa(array $empresa, string $email, int $ahora): bool
+    {
+        $token = $this->app->firma()->firmar(
+            ['a' => 'reclamar_empresa', 'e' => (int) $empresa['id'], 'm' => $email],
+            $ahora + \AguaSinCal\Controladores\Empresas::CADUCIDAD_ENLACE_EDICION,
+        );
+        return $this->enviarEnlaceEmpresa(['email' => $email] + $empresa, $token, 'reclamacion');
+    }
+
+    private function enviarEnlaceEmpresa(array $empresa, string $token, string $tipo): bool
+    {
         $texto = $this->app->twig()->render('correo/empresa-enlace.txt.twig', [
             'empresa' => $empresa,
-            'alta' => $alta,
+            'tipo' => $tipo,
             'enlace' => $this->app->url('/empresas/editar/?t=' . $token),
         ] + $this->comun());
-        $asunto = $alta ? 'Confirma tu email y revisa tu ficha en AguaSinCal' : 'Enlace para editar tu ficha en AguaSinCal';
+        $asunto = $tipo === 'alta' ? 'Confirma tu email y revisa tu ficha en AguaSinCal' : ($tipo === 'reclamacion' ? 'Confirma que la ficha es tuya en AguaSinCal' : 'Enlace para editar tu ficha en AguaSinCal');
         return $this->correo->enviar((string) $empresa['email'], $asunto, $texto);
     }
 

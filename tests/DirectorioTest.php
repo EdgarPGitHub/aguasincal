@@ -453,4 +453,57 @@ final class DirectorioTest extends TestCase
             $this->assertSame('', $panel::urlDestino($malo), $malo);
         }
     }
+
+    public function testReclamarConUnCorreoDelDominioDeSuWeb(): void
+    {
+        $r = fn (string $web, string $email, array $cambios = []) => Directorio::reclamable($cambios + ['web' => $web, 'verificada' => 0, 'ficha' => 'publicada'], $email);
+        $this->assertTrue($r('http://www.Aguas.example/es/', 'Info@aguas.example'));
+        foreach ([['https://aguas.example', 'x@guas.example'], ['https://aguas.example', 'x@aguas.example.malo.test'], ['https://tienda.aguas.example', 'x@aguas.example'],
+            ['https://aguas.example', 'x@gmail.com'], ['', 'x@aguas.example'], ['https://gmail.com', 'x@gmail.com'], ['https://www.facebook.com/aguas', 'x@facebook.com'],
+            ['https://sites.google.com/aguas', 'x@sites.google.com']] as [$web, $email]) {
+            $this->assertFalse($r($web, $email), "$web $email");
+        }
+        $this->assertFalse($r('https://aguas.example', 'x@aguas.example', ['verificada' => 1]), 'Una ficha confirmada ya tiene dueño');
+        $this->assertFalse($r('https://aguas.example', 'x@aguas.example', ['ficha' => 'oculta']));
+    }
+
+    public function testLaReclamacionSoloCambiaLaFichaAlConfirmar(): void
+    {
+        $app = $this->app();
+        $d = $app->directorio();
+        $id = $this->publicar($app, ['web' => 'https://aguas.example', 'email' => 'viejo@ejemplo.test'], ['origen' => 'auto', 'ficha' => 'publicada', 'destacada_hasta' => null, 'prioridad' => 0, 'verificada' => 0]);
+        $pedir = function (string $ruta, array $get, array $post = []) use ($app): string {
+            [$g, $p, $r, $s] = [$_GET, $_POST, $_REQUEST, $_SERVER];
+            [$_GET, $_POST, $_REQUEST] = [$get, $post, $get + $post];
+            $_SERVER['REQUEST_METHOD'] = $post ? 'POST' : 'GET';
+            $_SERVER['REQUEST_URI'] = $ruta;
+            $_SERVER['REMOTE_ADDR'] = '192.0.2.7';
+            try {
+                return @(new \AguaSinCal\Controladores\Empresas($app))->manejar();
+            } finally {
+                [$_GET, $_POST, $_REQUEST, $_SERVER] = [$g, $p, $r, $s];
+            }
+        };
+        $slug = $d->porId($id)['slug'];
+        $this->assertStringContainsString('@aguas.example', $pedir('/empresas/acceso/', ['empresa' => $slug]), 'Se explica antes de pedirlo');
+        $pide = fn (string $email) => $pedir('/empresas/acceso/', [], ['empresa' => $slug, 'email' => $email, 'token' => $app->tokenFormulario()->emitir(time() - 60)]);
+
+        $html = $pide('info@aguas.example');
+        $this->assertStringContainsString('info@<wbr>aguas.example', $html);
+        $this->assertStringContainsString('al momento', $html);
+        $this->assertCount(1, $this->correos(), 'Solo el enlace a la empresa, sin aviso de revisión');
+        $this->assertSame('viejo@ejemplo.test', $d->porId($id)['email'], 'Pedirlo no cambia la ficha');
+
+        $t = $app->firma()->firmar(['a' => 'reclamar_empresa', 'e' => $id, 'm' => 'info@aguas.example'], time() + 3600);
+        $this->assertStringContainsString('Confirmar mi email', $pedir('/empresas/editar/', ['t' => $t]));
+        $this->assertSame(['viejo@ejemplo.test', 0], [$d->porId($id)['email'], (int) $d->porId($id)['verificada']], 'Abrir el enlace no cambia la ficha');
+        $this->assertStringContainsString('Email confirmado', $pedir('/empresas/editar/', [], ['t' => $t, 'accion' => 'confirmar']));
+        $this->assertSame(['info@aguas.example', 1], [$d->porId($id)['email'], (int) $d->porId($id)['verificada']]);
+        $this->assertStringContainsString('Guardar cambios', $pedir('/empresas/editar/', ['t' => $t]), 'El mismo enlace sirve para completar la ficha');
+
+        $otro = $app->firma()->firmar(['a' => 'reclamar_empresa', 'e' => $id, 'm' => 'otro@aguas.example'], time() + 3600);
+        $this->assertStringContainsString('no es válido', $pedir('/empresas/editar/', [], ['t' => $otro, 'accion' => 'confirmar']));
+        $this->assertSame('info@aguas.example', $d->porId($id)['email'], 'Confirmada, ya no se puede quitar con otro correo');
+        $this->assertStringContainsString('revisaremos tu petición', $pide('otro@aguas.example'));
+    }
 }

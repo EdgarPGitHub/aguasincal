@@ -345,6 +345,23 @@ final class Directorio
         $this->db->prepare('UPDATE profesionales SET email = ?, verificada = 0, actualizado = ? WHERE id = ?')->execute([$email, Db::ahora(), $id]);
     }
 
+    /**
+     * Dominio con el que la empresa puede reclamar su ficha sin esperar: el de su web ('' si no se puede).
+     * Una ficha ya confirmada tiene dueño: cambiarla de email lo decide el titular.
+     */
+    public static function dominioReclamable(array $empresa): string
+    {
+        return $empresa['ficha'] === 'publicada' && !$empresa['verificada'] ? Revision::dominioPropio((string) $empresa['web']) : '';
+    }
+
+    /** ¿Demuestra este email que la ficha es suya? (es del dominio exacto de la web de la ficha) */
+    public static function reclamable(array $empresa, string $email): bool
+    {
+        $dominio = self::dominioReclamable($empresa);
+        return $dominio !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) !== false
+            && mb_strtolower(substr((string) strrchr($email, '@'), 1)) === $dominio;
+    }
+
     /** Huella del email para los enlaces de edición: si el email cambia, los enlaces anteriores dejan de valer. */
     public static function huellaEmail(string $email): string
     {

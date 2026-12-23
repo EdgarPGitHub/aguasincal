@@ -10,6 +10,8 @@ namespace AguaSinCal;
 final class Revision
 {
     private const CORREO_GRATUITO = '/^(gmail|googlemail|hotmail|outlook|live|msn|yahoo|ymail|icloud|me|aol|gmx|proton|protonmail|telefonica|movistar|terra)\./';
+    /** Webs que son un perfil en un sitio de otros: tener un correo de ese dominio no demuestra nada. */
+    private const SITIO_COMPARTIDO = '/(^|\.)(facebook|instagram|linkedin|twitter|x|tiktok|youtube|google|goo|wixsite|wordpress|blogspot|business|jimdofree|webnode|paginasamarillas|milanuncios|habitissimo)\.[a-z.]+$/';
     private const SPAM = 'casinos?|apuestas|viagra|cialis|bitcoin|cripto\w*|crypto\w*|forex|trading|pr[eé]stamos?|porno?|escorts?|sexo|tarot|backlinks?|posicionamiento web';
     private const DEL_SECTOR = '/agua|aigua|water|descalcif|[oó]smosis|filtr|dispensador|fontaner|antical/iu';
 
@@ -74,6 +76,13 @@ final class Revision
     public static function dominioWeb(string $web): string
     {
         return (string) preg_replace('/^www\./', '', mb_strtolower((string) parse_url($web, PHP_URL_HOST)));
+    }
+
+    /** Dominio cuyos correos demuestran que la ficha es suya ('' si su web no sirve para eso). */
+    public static function dominioPropio(string $web): string
+    {
+        $sitio = self::dominioWeb($web);
+        return !str_contains($sitio, '.') || preg_match(self::CORREO_GRATUITO, $sitio) || preg_match(self::SITIO_COMPARTIDO, $sitio) ? '' : $sitio;
     }
 
     /** @return array{0: bool, 1: string} */

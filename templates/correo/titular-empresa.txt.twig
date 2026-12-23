@@ -20,6 +20,10 @@ Comprobaciones automáticas:
 {% for s in senales %}
 {{ s.ok ? '  OK    ' : '  MIRAR ' }} {{ s.texto }}
 {% endfor %}
+{% if extra.reclamada ?? false %}
+
+La han reclamado con un correo del dominio de su web y lo han confirmado desde ese buzón: no tienes que hacer nada.
+{% endif %}
 {% if tipo == 'reclamacion' %}
 
 Email que la reclama: {{ extra.email }}
