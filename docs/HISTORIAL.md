@@ -59,7 +59,8 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
 2. ~~Cobertura y solicitudes de prueba~~ Hecho el 24-dic: Aqura (Mollet del Vallès, publicada sin destacar) atiende 08, 17, 25, 43 y 29 en todos los servicios menos comunidades. Envío automático a sus buzones (campos en la ficha del panel), con copia oculta y respuestas en leads@aguasincal.es. Panel → Facturación: leads enviados por mes y empresa, confirmar o anular, total sin IVA y descarga para Excel.
 3. Vídeos: rehacer el del descalcificador con la voz nueva (sigue con Piper) y, más adelante, buscar un método de
    animación de más calidad.
-4. Revisar el resto de la lista de empresas candidatas y escribirles en tandas pequeñas.
+4. Llamar a las empresas del directorio en tandas pequeñas y mandar el correo solo a quien lo pida (LSSI, art. 21; ver
+   `plantilla-email-empresas.md`). Primera tanda, solo en local: `var/llamadas-tanda-1.html` (Valencia y Alicante).
 5. Guías nuevas según [ideas-webs-referencia.md](ideas-webs-referencia.md) y el estudio de keywords. Hecha el 24-dic: «descalcificador sin sal o magnético» (sin nombrar marcas; OCU, WateReuse y Waterloo) y «jarra con filtro, filtro de grifo u ósmosis» (OCU, CDC y EPA). También «sal para descalcificador» (880 búsquedas/mes; precios de 4 tiendas vistos en dic-2026: revisarlos cada año).
 6. ~~Mapas de dureza~~ Hecho el 24-dic: `/mapa-dureza-agua/` (SVG descargable, reparto de población y provincias más duras y más blandas) y un mapa en cada provincia con 5 municipios o más. Se rehacen solos en cada publicación (`build/src/Mapa.php`). 13 municipios muy pequeños no salen: el IGN simplificado no trae sus límites y no tienen coordenadas en `data/municipios.csv`. Quedan los esquemas para las guías.
 7. Precio y alcance de la ficha destacada (sin decidir; propuesta abajo).
@@ -74,7 +75,7 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
     patrocinada (destacada) y las propias de Edgar (también se da de alta como profesional).
   - Coordenadas por municipio; al buscar una población salen las de ese municipio y luego las cercanas por distancia.
   - Fichas automáticas: **algunas empresas intermedias** (no las mejores) en las poblaciones importantes; el resto de
-    poblaciones, vacías salvo los profesionales propios. Se les puede escribir para avisar de que están.
+    poblaciones, vacías salvo los profesionales propios. Para avisarles de que están, primero se llama (ver punto 4 de lo pendiente).
   - **Destacadas (propuesta, sin cerrar):** aparecen arriba dentro de su radio de servicio; precio mensual fijo, cobro
     manual y caducidad por fecha (`destacada_hasta`), que ya funciona.
   - **Primeras destacadas (17-dic):** las webs de captación de Edgar, cuyos trabajos atienden empresas con las que
@@ -120,7 +121,7 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
   exigiría pedirlas a su API en cada visita (clave, tarjeta; 1.000 consultas gratis al mes y luego unos 20 $ por 1.000).
 - **Plantillas en el servidor (23-dic):** la copia compilada de Twig depende del contenido (`Vista::cargador`). Antes solo del
   nombre: las plantillas PHP cambiadas no se veían hasta que cambiaba la versión de Twig.
-- **Correo:** un solo buzón, info@aguasincal.es, para todo (envío de la web y contacto). Sin envíos masivos: escribir a
+- **Correo:** un solo buzón, info@aguasincal.es, para todo (envío de la web y contacto). Sin envíos masivos: escribir (solo si lo han pedido) a
   empresas en tandas pequeñas y personalizadas (10–20 al día). Si algún día se escribe a cientos, usar otra dirección.
 - **Menú móvil:** pantalla completa sin scroll de página, opciones arriba, botón de presupuesto abajo, icono X y texto
   «Cerrar» (como webcamscostarica.com). Hecho.

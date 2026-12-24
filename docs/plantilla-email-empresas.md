@@ -1,21 +1,25 @@
 # Email para las empresas que añadimos al directorio
 
-Para las fichas con origen «auto» (las añadimos nosotros con datos públicos). Envíalo desde info@aguasincal.es, una a una (nada de envíos masivos: es más eficaz y evita problemas de spam y de privacidad). Sustituye lo que va entre corchetes.
+Para las fichas con origen «auto» (las añadimos nosotros con datos públicos).
+
+**Primero se llama; el correo solo se manda a quien lo pida.** El artículo 21 de la LSSI prohíbe los correos promocionales que no se hayan solicitado o autorizado antes, y no distingue entre particulares y empresas (BOE-A-2002-13758). Que el correo de la empresa sea público no es una autorización. Apunta quién lo pidió y qué día. Envíalo desde info@aguasincal.es, una a una, y sustituye lo que va entre corchetes.
+
+**En la llamada:** quiénes somos, que tienen una ficha gratuita con datos públicos, que las solicitudes de la ficha no les llegan hasta que pongan su correo, y si quieren que se les mande el enlace. Si no quieren aparecer, se retira.
 
 ---
 
-**Asunto:** [Nombre de la empresa] ya aparece en AguaSinCal (gratis)
+**Asunto:** El enlace para gestionar tu ficha en AguaSinCal
 
-Hola:
+Hola, [nombre]:
 
-Te escribo de AguaSinCal, una web que publica la dureza y la calidad del agua del grifo de cada municipio con los datos oficiales del Ministerio de Sanidad, y un directorio de empresas de tratamiento de agua.
+Como hemos hablado por teléfono, te paso los enlaces de vuestra ficha en AguaSinCal.
 
-Hemos incluido a [Nombre de la empresa] en el directorio, con una ficha gratuita, en los municipios a [25] km de [Municipio]:
-[enlace a la ficha]
+La ficha: [enlace a la ficha]
+Para gestionarla: https://aguasincal.es/empresas/acceso/?empresa=[slug]
 
-Cuando alguien te pida presupuesto desde la ficha, te llegará la solicitud. Para recibirla directamente en tu email y poder completar la ficha (descripción, servicios, zona), pide el enlace de edición aquí: https://aguasincal.es/empresas/acceso/?empresa=[slug]
+Usa un correo de vuestra web y será vuestra en cuanto lo confirmes. Ahí puedes poner la descripción, los servicios y la zona donde trabajáis. Desde ese momento, las solicitudes que os hagan desde la ficha os llegarán a ese correo.
 
-Si prefieres no aparecer, respóndenos a este email y la retiramos.
+Si en algún momento prefieres no aparecer, responde a este mensaje y la retiramos.
 
 Un saludo,
 [Tu nombre]
