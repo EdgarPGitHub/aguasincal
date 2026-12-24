@@ -425,7 +425,8 @@ final class Directorio
     }
 
     /**
-     * Importa data/empresas.csv (fichas añadidas por nosotros). Solo crea las que no existen (por slug):
+     * Importa data/empresas.csv (fichas añadidas por nosotros). Crea las que no existen (por slug) y corrige nombre,
+     * servicios, web y teléfono de las que nadie ha tocado (ni la empresa ni el panel: «actualizado» sigue igual que «creado»):
      * nunca pisa lo que la empresa o el panel hayan cambiado. Se ejecuta solo cuando el archivo cambia.
      * Columnas: slug;nombre;razon_social;municipio_ine;servicios;descripcion;web;telefono;email;radio_km
      */
@@ -453,6 +454,8 @@ final class Directorio
                 slug, municipio_ine, servicios, descripcion, web, telefono, radio_km, origen, ficha, verificada, actualizado)
             VALUES (:nombre, :razon_social, :email, '', 0, '', 1, :ahora, :slug, :municipio_ine, :servicios, :descripcion, :web, :telefono,
                 :radio_km, 'auto', 'publicada', 0, :ahora)");
+        $corregir = $this->db->prepare("UPDATE profesionales SET nombre_comercial = :nombre, servicios = :servicios, web = :web, telefono = :telefono
+            WHERE slug = :slug AND origen = 'auto' AND verificada = 0 AND ficha = 'publicada' AND actualizado = creado");
         // Si algo falla, se deshace todo: nunca debe quedar una transacción abierta que se lleve por delante
         // lo que guarde después la misma petición (un lead, un alta).
         $this->db->exec('BEGIN IMMEDIATE');
@@ -465,18 +468,24 @@ final class Directorio
                 if (!preg_match('/^[a-z0-9-]{1,90}$/', $e['slug']) || $this->municipios->obtener($e['municipio_ine']) === null) {
                     continue;
                 }
-                $existe->execute(['slug' => $e['slug']]);
-                if ($existe->fetchColumn()) {
-                    continue;
-                }
-                $insertar->execute([
-                    'nombre' => self::linea($e['nombre']), 'razon_social' => self::linea($e['razon_social'] ?? ''),
-                    'email' => filter_var($e['email'] ?? '', FILTER_VALIDATE_EMAIL) ?: '', 'ahora' => Db::ahora(),
-                    'slug' => $e['slug'], 'municipio_ine' => $e['municipio_ine'],
+                $datos = [
+                    'nombre' => self::linea($e['nombre']), 'slug' => $e['slug'],
                     'servicios' => json_encode(array_values(array_intersect(array_keys($this->servicios), explode(',', $e['servicios'])))),
-                    'descripcion' => strip_tags($e['descripcion'] ?? ''),
                     'web' => preg_match('#^https?://[^\s"<>]+$#i', $e['web'] ?? '') ? $e['web'] : '',
                     'telefono' => (string) preg_replace('/[^\d+]/', '', $e['telefono'] ?? ''),
+                ];
+                $existe->execute(['slug' => $e['slug']]);
+                $hay = (bool) $existe->fetchColumn();
+                $existe->closeCursor();
+                if ($hay) {
+                    $corregir->execute($datos);
+                    continue;
+                }
+                $insertar->execute($datos + [
+                    'razon_social' => self::linea($e['razon_social'] ?? ''),
+                    'email' => filter_var($e['email'] ?? '', FILTER_VALIDATE_EMAIL) ?: '', 'ahora' => Db::ahora(),
+                    'municipio_ine' => $e['municipio_ine'],
+                    'descripcion' => strip_tags($e['descripcion'] ?? ''),
                     'radio_km' => in_array((int) ($e['radio_km'] ?? 25), self::RADIOS, true) ? (int) $e['radio_km'] : 25,
                 ]);
                 $nuevas++;

@@ -1,29 +1,32 @@
 # Email para las empresas que añadimos al directorio
 
-Para las fichas con origen «auto» (las añadimos nosotros con datos públicos).
+Para las fichas con origen «auto» (las añadimos nosotros con datos públicos). **Borrador: no se envía nada hasta que Edgar lo apruebe.**
 
-**Primero se llama; el correo solo se manda a quien lo pida.** El artículo 21 de la LSSI prohíbe los correos promocionales que no se hayan solicitado o autorizado antes, y no distingue entre particulares y empresas (BOE-A-2002-13758). Que el correo de la empresa sea público no es una autorización. Apunta quién lo pidió y qué día. Envíalo desde info@aguasincal.es, una a una, y sustituye lo que va entre corchetes.
-
-**En la llamada:** quiénes somos, que tienen una ficha gratuita con datos públicos, que las solicitudes de la ficha no les llegan hasta que pongan su correo, y si quieren que se les mande el enlace. Si no quieren aparecer, se retira.
+Es un aviso, no publicidad: la LSSI (art. 21) prohíbe los correos promocionales no solicitados, también entre empresas y aunque la dirección sea pública. Por eso no lleva precios ni habla de destacarse. Un solo correo por empresa, desde info@aguasincal.es, a buzones de empresa (info@, contacto@), uno a uno y sin recordatorios. Quien pida la baja sale el mismo día.
 
 ---
 
-**Asunto:** El enlace para gestionar tu ficha en AguaSinCal
+**Asunto:** La ficha de [Empresa] en AguaSinCal
 
-Hola, [nombre]:
+Hola:
 
-Como hemos hablado por teléfono, te paso los enlaces de vuestra ficha en AguaSinCal.
+Te escribo de AguaSinCal, una web con información sobre el agua del grifo: la dureza de cada municipio, guías y un directorio de empresas de tratamiento de agua.
 
-La ficha: [enlace a la ficha]
-Para gestionarla: https://aguasincal.es/empresas/acceso/?empresa=[slug]
+En el directorio hemos incluido a [Empresa], con su nombre, su municipio y los servicios que anuncia. Es gratuito. Podéis verla aquí:
+[enlace a la ficha]
 
-Usa un correo de vuestra web y será vuestra en cuanto lo confirmes. Ahí puedes poner la descripción, los servicios y la zona donde trabajáis. Desde ese momento, las solicitudes que os hagan desde la ficha os llegarán a ese correo.
+Desde el directorio, los visitantes pueden pedir presupuesto. Para poder pasaros esas solicitudes necesitamos que confirméis a qué correo queréis recibirlas. Es sencillo, y ahí mismo podéis corregir la ficha o añadir una descripción:
+[enlace para confirmar]
 
-Si en algún momento prefieres no aparecer, responde a este mensaje y la retiramos.
+Si preferís no aparecer, respondednos «retirar» y quitamos la ficha.
+
+No os volveremos a escribir para recordároslo.
 
 Un saludo,
-[Tu nombre]
-AguaSinCal · https://aguasincal.es
+[tu nombre]
+AguaSinCal · aguasincal.es
+
+Los datos salen de vuestra web y de vuestro perfil público de Google, y solo los usamos para el directorio. Podéis pedir que los corrijamos o los borremos respondiendo a este correo. Más información: aguasincal.es/privacidad
 
 ---
 

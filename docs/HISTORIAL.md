@@ -59,8 +59,9 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
 2. ~~Cobertura y solicitudes de prueba~~ Hecho el 24-dic: Aqura (Mollet del Vallès, publicada sin destacar) atiende 08, 17, 25, 43 y 29 en todos los servicios menos comunidades. Envío automático a sus buzones (campos en la ficha del panel), con copia oculta y respuestas en leads@aguasincal.es. Panel → Facturación: leads enviados por mes y empresa, confirmar o anular, total sin IVA y descarga para Excel.
 3. Vídeos: rehacer el del descalcificador con la voz nueva (sigue con Piper) y, más adelante, buscar un método de
    animación de más calidad.
-4. Llamar a las empresas del directorio en tandas pequeñas y mandar el correo solo a quien lo pida (LSSI, art. 21; ver
-   `plantilla-email-empresas.md`). Primera tanda, solo en local: `var/llamadas-tanda-1.html` (Valencia y Alicante).
+4. Avisar por correo (sin llamadas) a las empresas del directorio y pedirles que confirmen el suyo para recibir solicitudes:
+   borrador en `plantilla-email-empresas.md`. Antes: qué ve el visitante si la empresa no ha confirmado, y apartado del
+   directorio en la página de privacidad. Plan completo, solo en local: `var/plan-empresas.html`.
 5. Guías nuevas según [ideas-webs-referencia.md](ideas-webs-referencia.md) y el estudio de keywords. Hecha el 24-dic: «descalcificador sin sal o magnético» (sin nombrar marcas; OCU, WateReuse y Waterloo) y «jarra con filtro, filtro de grifo u ósmosis» (OCU, CDC y EPA). También «sal para descalcificador» (880 búsquedas/mes; precios de 4 tiendas vistos en dic-2026: revisarlos cada año).
 6. ~~Mapas de dureza~~ Hecho el 24-dic: `/mapa-dureza-agua/` (SVG descargable, reparto de población y provincias más duras y más blandas) y un mapa en cada provincia con 5 municipios o más. Se rehacen solos en cada publicación (`build/src/Mapa.php`). 13 municipios muy pequeños no salen: el IGN simplificado no trae sus límites y no tienen coordenadas en `data/municipios.csv`. Quedan los esquemas para las guías.
 7. Precio y alcance de la ficha destacada (sin decidir; propuesta abajo).
@@ -79,7 +80,7 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
     patrocinada (destacada) y las propias de Edgar (también se da de alta como profesional).
   - Coordenadas por municipio; al buscar una población salen las de ese municipio y luego las cercanas por distancia.
   - Fichas automáticas: **algunas empresas intermedias** (no las mejores) en las poblaciones importantes; el resto de
-    poblaciones, vacías salvo los profesionales propios. Para avisarles de que están, primero se llama (ver punto 4 de lo pendiente).
+    poblaciones, vacías salvo los profesionales propios. Se les avisará por correo (ver punto 4 de lo pendiente).
   - **Destacadas (propuesta, sin cerrar):** aparecen arriba dentro de su radio de servicio; precio mensual fijo, cobro
     manual y caducidad por fecha (`destacada_hasta`), que ya funciona.
   - **Primeras destacadas (17-dic):** las webs de captación de Edgar, cuyos trabajos atienden empresas con las que
@@ -186,6 +187,8 @@ DataForSEO: saldo ~47 $ el 13-nov. En la nube la credencial la ponía el entorno
   plagas, fontanerías, duplicadas): quedan 80.
 - Archivos **solo en local**, en `var/` (no se suben porque el repositorio es público): `empresas-candidatas.csv`
   (todas), `empresas-filtradas.csv` (las 80) y `empresas-propuesta.csv` (las 80 en el formato de `data/empresas.csv`).
+- **Servicios revisados el 24-dic** en la web de cada una: 36 fichas ampliadas. Cambiar `data/empresas.csv` corrige las fichas que
+  nadie ha tocado; las editadas por la empresa o en el panel no se pisan.
 - Para cargarlas: revisar la propuesta, copiar las elegidas a `data/empresas.csv` y publicar (se importan solas, sin
   pisar los cambios que haga luego cada empresa). Sin descripción la ficha sale en los listados pero no se indexa.
 - Ojo: satdescalcificadores.es, aqura.es, descalcificadoresterrassa.es y descalcificadoresprom.es son **la misma

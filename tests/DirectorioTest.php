@@ -226,12 +226,20 @@ final class DirectorioTest extends TestCase
         $this->assertSame('auto', $e['origen']);
         $this->assertSame(['descalcificadores'], $e['servicios']);
 
+        // Corregir el archivo corrige la ficha mientras nadie la haya tocado.
+        file_put_contents($csv, str_replace('descalcificadores,inventado;;', 'descalcificadores,osmosis-inversa;;https://aguas.example/', file_get_contents($csv)));
+        $this->assertSame(0, $d->importar($csv));
+        $this->assertSame(['descalcificadores', 'osmosis-inversa'], $d->publicada('aguas-ejemplo-girona')['servicios']);
+        $this->assertSame('https://aguas.example/', $d->publicada('aguas-ejemplo-girona')['web']);
+        $app->db()->exec("UPDATE profesionales SET creado = '2026-01-01 00:00:00', actualizado = '2026-01-01 00:00:00'");
+
         // La empresa la edita; reimportar (aunque cambie el archivo) no la pisa ni la duplica.
         [$datos] = $d->validarFicha(['nombre_comercial' => 'Aguas Ejemplo Girona SL', 'municipio_ine' => '17079', 'servicios' => ['osmosis-inversa']], false);
         $d->actualizarFicha((int) $e['id'], $datos);
         file_put_contents($csv, "\n", FILE_APPEND);
         $this->assertSame(0, $d->importar($csv));
         $this->assertSame('Aguas Ejemplo Girona SL', $d->publicada('aguas-ejemplo-girona')['nombre_comercial']);
+        $this->assertSame(['osmosis-inversa'], $d->publicada('aguas-ejemplo-girona')['servicios']);
         unlink($csv);
     }
 
