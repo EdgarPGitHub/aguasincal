@@ -103,11 +103,8 @@ final class Presupuesto
 
         $lead = $leads->obtener($id);
         $notificaciones = $this->app->notificaciones();
-        // Empresa del directorio que ha confirmado su email: le llega la solicitud directamente.
-        $empresa = $cobertura['empresa'] ? $cobertura['profesional'] : null;
-        if ($empresa !== null && $empresa['verificada'] && filter_var($empresa['email'], FILTER_VALIDATE_EMAIL)
-            && $notificaciones->enviarAProfesional($lead, $empresa)) {
-            $leads->marcarEnviado($id, (int) $empresa['id']);
+        if ($notificaciones->enviarAlLlegar($lead, $cobertura['profesional'], $cobertura['empresa'])) {
+            $leads->marcarEnviado($id, (int) $cobertura['profesional']['id']);
             $lead = $leads->obtener($id);
         }
         $notificaciones->avisarTitular($lead, $ahora);

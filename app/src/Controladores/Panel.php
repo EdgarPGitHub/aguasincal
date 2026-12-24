@@ -525,7 +525,7 @@ final class Panel
         $errores = [];
         $sugerencias = [];
         $datos = $profesional ?? ['nombre_comercial' => '', 'razon_social' => '', 'email' => '', 'whatsapp' => '', 'precio_lead' => 0, 'notas' => '',
-            'activo' => 1, 'servicios' => [], 'radio_km' => 25, 'origen' => 'propia', 'ficha' => 'oculta', 'destacada_hasta' => '', 'prioridad' => 0,
+            'emails_extra' => '', 'envio_automatico' => 0, 'activo' => 1, 'servicios' => [], 'radio_km' => 25, 'origen' => 'propia', 'ficha' => 'oculta', 'destacada_hasta' => '', 'prioridad' => 0,
             'provincias' => [], 'verificada' => 0, 'descripcion' => '', 'web' => '', 'telefono' => '', 'google_url' => '', 'base' => null];
         $datos['municipio_texto'] ??= $profesional['base']['nombre'] ?? '';
         $datos['provincia'] ??= $profesional['base']['provincia'] ?? '';

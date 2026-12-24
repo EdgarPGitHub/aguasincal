@@ -16,16 +16,30 @@ final class Correo
     {
     }
 
-    public function enviar(string $para, string $asunto, string $texto, ?string $responderA = null): bool
+    /**
+     * @param string|list<string> $para uno o varios destinatarios, a la vista de todos
+     * @param ?string $copiaOculta recibe el mismo correo sin que los demás lo vean
+     * @return bool si lo ha aceptado el servidor para al menos un destinatario (la copia no cuenta)
+     */
+    public function enviar(string|array $para, string $asunto, string $texto, ?string $responderA = null, ?string $copiaOculta = null): bool
     {
-        if (!filter_var($para, FILTER_VALIDATE_EMAIL)) {
+        $para = array_values(array_filter((array) $para, fn ($e) => (bool) filter_var($e, FILTER_VALIDATE_EMAIL)));
+        if (!$para) {
             return false;
         }
+        $copiaOculta = filter_var((string) $copiaOculta, FILTER_VALIDATE_EMAIL) && !in_array($copiaOculta, $para, true) ? $copiaOculta : null;
         if (($this->conf['transporte'] ?? 'archivo') !== 'smtp') {
-            return $this->guardarEnArchivo($para, $asunto, $texto, $responderA);
+            return $this->guardarEnArchivo(implode(', ', $para), $asunto, $texto, $responderA, $copiaOculta);
         }
 
         $mail = new PHPMailer(true);
+        // PHPMailer da error si falla un solo destinatario, aunque a los demás ya les haya llegado: se apunta quién lo recibe.
+        $aceptados = [];
+        $mail->action_function = function ($ok, $a) use (&$aceptados): void {
+            if ($ok) {
+                $aceptados[] = is_array($a[0] ?? null) ? $a[0][0] : ($a[0] ?? '');
+            }
+        };
         try {
             $mail->isSMTP();
             $mail->Host = (string) $this->conf['host'];
@@ -36,7 +50,12 @@ final class Correo
             $mail->SMTPSecure = ($this->conf['seguridad'] ?? 'ssl') === 'tls' ? PHPMailer::ENCRYPTION_STARTTLS : PHPMailer::ENCRYPTION_SMTPS;
             $mail->CharSet = PHPMailer::CHARSET_UTF8;
             $mail->setFrom((string) ($this->conf['remitente'] ?? $this->conf['usuario']), (string) ($this->conf['remitente_nombre'] ?? 'AguaSinCal'));
-            $mail->addAddress($para);
+            foreach ($para as $destino) {
+                $mail->addAddress($destino);
+            }
+            if ($copiaOculta !== null) {
+                $mail->addBCC($copiaOculta);
+            }
             if ($responderA !== null && filter_var($responderA, FILTER_VALIDATE_EMAIL)) {
                 $mail->addReplyTo($responderA);
             }
@@ -45,17 +64,17 @@ final class Correo
             $mail->isHTML(false);
             return $mail->send();
         } catch (\Throwable $e) {
-            error_log('[correo] Error enviando a ' . $para . ': ' . $e->getMessage());
-            return false;
+            error_log('[correo] Error enviando a ' . implode(', ', $para) . ': ' . $e->getMessage());
+            return array_intersect($para, $aceptados) !== [];
         }
     }
 
-    private function guardarEnArchivo(string $para, string $asunto, string $texto, ?string $responderA): bool
+    private function guardarEnArchivo(string $para, string $asunto, string $texto, ?string $responderA, ?string $copiaOculta): bool
     {
         if (!is_dir($this->dirArchivo)) {
             mkdir($this->dirArchivo, 0750, true);
         }
-        $cabeceras = "To: $para\r\nSubject: $asunto\r\n" . ($responderA ? "Reply-To: $responderA\r\n" : '') . "Content-Type: text/plain; charset=UTF-8\r\n\r\n";
+        $cabeceras = "To: $para\r\nSubject: $asunto\r\n" . ($copiaOculta ? "Bcc: $copiaOculta\r\n" : '') . ($responderA ? "Reply-To: $responderA\r\n" : '') . "Content-Type: text/plain; charset=UTF-8\r\n\r\n";
         $nombre = sprintf('%s/%s-%s.eml', $this->dirArchivo, gmdate('Ymd-His'), bin2hex(random_bytes(4)));
         return file_put_contents($nombre, $cabeceras . $texto) !== false;
     }

@@ -130,6 +130,8 @@ jobs:
               "entorno" => "produccion",
               "url" => "https://" . $d,
               "leads_email" => getenv("LEADS_EMAIL") ?: "info@" . $d,
+              // Copia de cada lead enviado a una empresa; ahí llegan también sus respuestas.
+              "leads_copia" => "leads@" . $d,
               "panel_ruta" => getenv("PANEL_RUTA"),
               "contacto" => ["telefono" => (string) getenv("TELEFONO"), "whatsapp" => (string) getenv("WHATSAPP")],
               // Solo se usa si aún no hay ningún usuario del panel. La contraseña en claro no sale de GitHub.

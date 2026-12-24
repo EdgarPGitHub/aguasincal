@@ -22,7 +22,7 @@ final class Notificaciones
         }
         $enlaces = [];
         $caduca = $ahora + self::CADUCIDAD_ENLACES;
-        if ($lead['modo'] === 'activo' && !empty($lead['profesional_id'])) {
+        if ($lead['modo'] === 'activo' && !empty($lead['profesional_id']) && !$lead['enviado']) {
             $enlaces['enviar_email'] = $this->enlaceAccion('enviar_email', (int) $lead['id'], $caduca);
             $enlaces['enviar_whatsapp'] = $this->enlaceAccion('enviar_whatsapp', (int) $lead['id'], $caduca);
         }
@@ -35,7 +35,7 @@ final class Notificaciones
             $this->app->servicios()[$lead['servicio']]['formulario'] ?? $lead['servicio'],
             $lead['municipio'] !== '' ? $lead['municipio'] : $lead['cp'],
             $this->app->provincias()->nombre($lead['provincia']),
-            $lead['modo'] === 'activo' ? 'ACTIVO' : 'LISTA DE ESPERA',
+            $lead['modo'] !== 'activo' ? 'LISTA DE ESPERA' : ($lead['enviado'] ? 'ENVIADO' : 'ACTIVO'),
         );
         // Destacada de la zona del cliente (a qué web o empresa propia le toca), si el municipio se reconoce.
         $zona = $lead['municipio'] !== ''
@@ -46,17 +46,32 @@ final class Notificaciones
         return $this->correo->enviar($para, $asunto, $texto);
     }
 
-    /** Envío del lead al profesional (Reply-To al titular). */
+    /**
+     * Al llegar una solicitud, se envía sola si la empresa tiene activado el envío automático o si el cliente la ha
+     * elegido en el directorio y ella confirmó su email. En los demás casos, el titular la envía desde su aviso.
+     */
+    public function enviarAlLlegar(array $lead, ?array $profesional, bool $elegida): bool
+    {
+        if ($lead['modo'] !== 'activo' || $profesional === null || !$profesional['activo']
+            || !($profesional['envio_automatico'] || ($elegida && $profesional['verificada']))) {
+            return false;
+        }
+        return $this->enviarAProfesional($lead, $profesional);
+    }
+
+    /** Envío del lead al profesional, a todos sus emails. Copia oculta y respuestas, al buzón de leads del titular. */
     public function enviarAProfesional(array $lead, array $profesional): bool
     {
         $asunto = sprintf(
-            'Nuevo cliente AguaSinCal: %s en %s (%s)',
-            $this->app->servicios()[$lead['servicio']]['formulario'] ?? $lead['servicio'],
+            'Cliente de AguaSinCal.es nº %d: %s en %s (%s)',
+            $lead['id'],
+            mb_strtolower($this->app->servicios()[$lead['servicio']]['formulario'] ?? $lead['servicio']),
             $lead['municipio'] !== '' ? $lead['municipio'] : $this->app->provincias()->nombre($lead['provincia']),
             $lead['cp'],
         );
         $texto = $this->app->twig()->render('correo/profesional.txt.twig', ['lead' => $lead, 'profesional' => $profesional] + $this->comun());
-        return $this->correo->enviar((string) $profesional['email'], $asunto, $texto, (string) $this->app->local('leads_email', ''));
+        $buzon = (string) ($this->app->local('leads_copia', '') ?: $this->app->local('leads_email', ''));
+        return $this->correo->enviar(Profesionales::emails($profesional), $asunto, $texto, $buzon, $buzon);
     }
 
     /** Confirmación al cliente, solo si dejó email. */

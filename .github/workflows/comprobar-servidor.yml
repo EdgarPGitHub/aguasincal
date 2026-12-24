@@ -149,8 +149,8 @@ jobs:
           printf 'From: AguaSinCal <%s>\r\nTo: %s\r\nSubject: Prueba de envio de AguaSinCal (GitHub)\r\nDate: %s\r\nMessage-ID: <%s@%s>\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\nEmail de prueba enviado por la comprobacion del servidor con los mismos datos que usa la web.\r\nSi lo recibes, el envio funciona.\r\n' \
             "$usuario" "$para" "$(date -R)" "$(date +%s).$RANDOM" "$DOMINIO" > /tmp/prueba.eml
           if salida=$(curl -sS --max-time 60 --ssl-reqd "smtps://$host:465" --user "$usuario:$SMTP_PASS" \
-                --mail-from "$usuario" --mail-rcpt "$para" -T /tmp/prueba.eml 2>&1); then
-            nota "- ✅ $host aceptó el email de prueba de $usuario para $para. Si no llega en unos minutos, mira la carpeta de spam y los filtros de spam de cPanel."
+                --mail-from "$usuario" --mail-rcpt "$para" --mail-rcpt "leads@$DOMINIO" -T /tmp/prueba.eml 2>&1); then
+            nota "- ✅ $host aceptó el email de prueba de $usuario para $para y leads@$DOMINIO. Si no llega en unos minutos, mira la carpeta de spam y los filtros de spam de cPanel."
           else
             nota "- ❌ No se pudo enviar por $host con $usuario: ${salida//$SMTP_PASS/***}"
             case "$salida" in

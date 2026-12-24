@@ -19,9 +19,9 @@ Antes de pedirte ningún dato personal te mostramos si en tu provincia tenemos u
 - **Si lo hay**, completas tu nombre y teléfono y aceptas que le pasemos tu solicitud. Te llamará para preparar el presupuesto, normalmente en menos de 24 horas laborables.
 - **Si no lo hay**, puedes dejarnos tus datos para que te avisemos cuando lo tengamos. **No se los pasaremos a nadie** sin volver a preguntarte.
 
-## 3. Revisamos cada solicitud
+## 3. Tu solicitud llega a un solo profesional
 
-Todas las solicitudes pasan por nosotros antes de llegar al profesional. Así evitamos duplicados y nos aseguramos de que cada persona recibe una sola llamada, de un único profesional.
+Se la pasamos únicamente al profesional cuyo nombre has visto en el formulario, a nadie más. Nosotros guardamos una copia para hacer el seguimiento. Así no te llaman varias empresas por la misma solicitud.
 
 ## ¿Cuánto cuesta?
 

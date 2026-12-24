@@ -372,10 +372,10 @@ final class Directorio
         $this->db->prepare('UPDATE profesionales SET verificada = 1, actualizado = ? WHERE id = ?')->execute([Db::ahora(), $id]);
     }
 
-    /** Nuevo email: hasta que lo confirme (guardando con su enlace), la ficha deja de estar verificada. */
+    /** Nuevo email: hasta que lo confirme (guardando con su enlace), la ficha deja de estar verificada y no se le envía nada solo. */
     public function asignarEmail(int $id, string $email): void
     {
-        $this->db->prepare('UPDATE profesionales SET email = ?, verificada = 0, actualizado = ? WHERE id = ?')->execute([$email, Db::ahora(), $id]);
+        $this->db->prepare("UPDATE profesionales SET email = ?, verificada = 0, emails_extra = '', envio_automatico = 0, actualizado = ? WHERE id = ?")->execute([$email, Db::ahora(), $id]);
     }
 
     /**

@@ -1,5 +1,5 @@
 {% autoescape false %}
-NUEVO LEAD #{{ lead.id }} · {{ lead.modo == 'activo' ? 'ZONA ACTIVA' : 'LISTA DE ESPERA' }}
+NUEVO LEAD #{{ lead.id }} · {{ lead.modo != 'activo' ? 'LISTA DE ESPERA' : (lead.enviado ? 'ENVIADO' : 'ZONA ACTIVA') }}
 
 Servicio:   {{ servicios[lead.servicio].formulario ?? lead.servicio }}{% if lead.modalidad %} ({{ modalidades[lead.modalidad] ?? lead.modalidad }}){% endif %}
 
@@ -16,7 +16,11 @@ Mensaje:    {{ lead.mensaje ?: '-' }}
 Página:     {{ lead.pagina_origen ?: '-' }}
 {% if lead.notas %}Nota:       {{ lead.notas }}
 {% endif %}
-{% if lead.modo == 'activo' %}
+{% if lead.modo == 'activo' and lead.enviado %}
+YA ENVIADO a {{ lead.profesional_nombre ?? '-' }} el {{ lead.enviado|date('d/m/Y H:i', 'Europe/Madrid') }}. No tienes que hacer nada.
+
+ACCIONES (cada enlace pide confirmación):
+{% elseif lead.modo == 'activo' %}
 Profesional asignado: {{ lead.profesional_nombre ?? '-' }}
 
 ACCIONES (cada enlace pide confirmación):

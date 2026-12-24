@@ -1,7 +1,10 @@
 {% autoescape false %}
 Hola, {{ profesional.nombre_comercial }}:
 
-Te pasamos un nuevo cliente de {{ site.nombre }}. Por favor, contacta con él en las próximas 24 horas.
+Esta persona ha pedido presupuesto en nuestra web, AguaSinCal.es, y te pasamos sus datos. Por favor, contacta con ella en las próximas 24 horas.
+
+Cliente nº: {{ lead.id }} de AguaSinCal.es
+Recibido:   {{ lead.creado|date('d/m/Y H:i', 'Europe/Madrid') }}
 
 Servicio:   {{ servicios[lead.servicio].formulario ?? lead.servicio }}{% if lead.modalidad %} ({{ modalidades[lead.modalidad] ?? lead.modalidad }}){% endif %}
 
@@ -14,11 +17,9 @@ Zona:       {{ lead.municipio ?: '-' }} · CP {{ lead.cp }} · {{ provincias[lea
 {% endif %}
 Mensaje:    {{ lead.mensaje ?: '-' }}
 
-Referencia: lead #{{ lead.id }}
-
-Si el contacto no es válido (teléfono erróneo, duplicado, fuera de zona…), responde a este email indicando la referencia y el motivo.
+Si el contacto no es válido (teléfono erróneo, duplicado, fuera de zona…), responde a este email con el motivo.
 
 Recuerda: estos datos se te ceden solo para preparar el presupuesto de esta solicitud.
 
-{{ site.nombre }}
+AguaSinCal.es
 {% endautoescape %}

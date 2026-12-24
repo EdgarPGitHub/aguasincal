@@ -2,7 +2,7 @@
 {% block titulo %}Cobertura{% endblock %}
 {% block contenido %}
 <h1>Cobertura por provincia</h1>
-<p class="nota">«Activo»: los leads de esa provincia y servicio se asignan al profesional y te llegan con botones para enviárselos. «Espera»: se recogen en lista de espera, sin pasarlos a nadie. Si un profesional se satura, pon su provincia en espera.</p>
+<p class="nota">«Activo»: los leads de esa provincia y servicio se asignan al profesional y te llegan con botones para enviárselos, o se le envían solos si lo tiene activado en su ficha. «Espera»: se recogen en lista de espera, sin pasarlos a nadie. Si un profesional se satura, pon su provincia en espera.</p>
 {% if aviso %}<p class="aviso aviso--ok" role="status">{{ aviso }}</p>{% endif %}
 {% if error %}<p class="aviso aviso--error" role="alert">{{ error }}</p>{% endif %}
 {% if not profesionales %}<p class="aviso aviso--espera">Primero da de alta un profesional en <a href="{{ base }}?r=profesionales">Profesionales</a>.</p>{% endif %}
