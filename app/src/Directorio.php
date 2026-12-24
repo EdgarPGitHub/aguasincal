@@ -22,6 +22,8 @@ final class Directorio
     public const MAX_DESTACADAS = 2;
     /** Empresas mínimas para que la página de un municipio sea indexable. */
     public const MIN_INDEXABLE = 3;
+    /** Empresas mínimas para que un municipio tenga página propia de un servicio (config/listados.php). */
+    public const MIN_SERVICIO = 5;
     /** Descripción mínima (caracteres) para indexar la ficha de una empresa. */
     public const MIN_DESCRIPCION_INDEXABLE = 120;
     public const ORIGENES = ['auto' => 'Añadida por AguaSinCal', 'empresa' => 'Alta de la empresa', 'propia' => 'Propia'];
@@ -108,6 +110,27 @@ final class Directorio
     public static function locales(array $lista): int
     {
         return count(array_filter($lista, fn ($e) => empty($e['respaldo'])));
+    }
+
+    /**
+     * Reparte las empresas de un municipio para mostrarlas, cada una en un solo grupo y sin cambiar su orden:
+     * las de descalcificadores, el resto de las de ósmosis y las demás.
+     * @return array{descalcificadores: list<array>, 'osmosis-inversa': list<array>, otras: list<array>}
+     */
+    public static function agrupar(array $lista): array
+    {
+        $grupos = ['descalcificadores' => [], 'osmosis-inversa' => [], 'otras' => []];
+        foreach ($lista as $e) {
+            $grupo = array_values(array_intersect(['descalcificadores', 'osmosis-inversa'], $e['servicios']))[0] ?? 'otras';
+            $grupos[$grupo][] = $e;
+        }
+        return $grupos;
+    }
+
+    /** Empresas de la lista que ofrecen ese servicio. @return list<array> */
+    public static function conServicio(array $lista, string $servicio): array
+    {
+        return array_values(array_filter($lista, fn ($e) => in_array($servicio, $e['servicios'], true)));
     }
 
     /**

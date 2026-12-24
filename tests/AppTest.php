@@ -86,6 +86,20 @@ final class AppTest extends TestCase
         $this->assertSame('dos', $ver());
     }
 
+    public function testLaFechaNoCambiaDeDiaConLaZonaHoraria(): void
+    {
+        $antes = date_default_timezone_get();
+        try {
+            foreach (['UTC', 'Europe/Madrid', 'America/New_York'] as $zona) {
+                date_default_timezone_set($zona);
+                $this->assertSame('16 de noviembre de 2026', \AguaSinCal\Vista::fecha('2026-11-16'), $zona);
+                $this->assertSame('diciembre de 2026', \AguaSinCal\Vista::fecha('2026-12-01', true), $zona);
+            }
+        } finally {
+            date_default_timezone_set($antes);
+        }
+    }
+
     public function testCadaPaginaTieneSuIlustracion(): void
     {
         $de = fn (string $ruta, ?float $fh = null) => \AguaSinCal\Imagenes::dePagina($ruta, $fh)['nombre'];

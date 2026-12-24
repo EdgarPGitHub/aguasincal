@@ -1,5 +1,5 @@
-{#- Botones de una empresa: pedir presupuesto siempre; llamar, web y reseñas de Google solo en las destacadas, también donde salen sin destacar por haber otras más cercanas. Variable: e. -#}
-<a class="boton boton--accion" href="/presupuesto/?empresa={{ e.slug|url_encode }}&amp;servicio={{ (e.servicios|first ?: 'descalcificadores')|url_encode }}&amp;origen=/empresa/{{ e.slug|url_encode }}/" rel="nofollow">{% include 'components/icono.twig' with {icono: 'presupuesto'} only %}Pedir presupuesto</a>
+{#- Botones de una empresa: pedir presupuesto siempre; llamar, web y reseñas de Google solo en las destacadas, también donde salen sin destacar por haber otras más cercanas. Variables: e; servicio y origen, opcionales. -#}
+<a class="boton boton--accion" href="/presupuesto/?empresa={{ e.slug|url_encode }}&amp;servicio={{ (servicio ?? null ?: e.servicios|first ?: 'descalcificadores')|url_encode }}&amp;origen={{ origen ?? null ?: '/empresa/' ~ e.slug ~ '/' }}" rel="nofollow">{% include 'components/icono.twig' with {icono: 'presupuesto'} only %}Pedir presupuesto</a>
 {% set contacto = e.contacto ?? e.destacada ?? false %}
 {% if contacto and e.telefono %}<a class="boton boton--accion boton--llamar" href="tel:{{ e.telefono }}" title="{{ e.telefono }}">{% include 'components/icono.twig' with {icono: 'llamar'} only %}Llamar<span class="solo-lector"> a {{ e.nombre_comercial }}</span></a>{% endif %}
 

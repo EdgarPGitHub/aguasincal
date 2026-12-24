@@ -72,6 +72,8 @@ final class GeneradorTest extends TestCase
         $this->assertStringNotContainsString('X-Robots-Tag', $htaccess, 'Sin modo vista previa no se bloquea la indexación');
         $indice = json_decode((string) file_get_contents(self::$salida . '/datos/municipios.json'), true);
         $this->assertContains('Vilaprova de Mar', array_column($indice, 'n'));
+        $agua = json_decode((string) file_get_contents(self::$salida . '/datos/agua-beber.json'), true);
+        $this->assertSame(['cloruro', 'sodio', 'nitrato', 'cloro_libre'], array_keys($agua['habitual']));
         $robots = (string) file_get_contents(self::$salida . '/robots.txt');
         $this->assertStringContainsString('Disallow: /accion/', $robots);
         $this->assertStringNotContainsString('Disallow: /presupuesto/', $robots, 'Google tiene que poder leer el noindex del formulario');

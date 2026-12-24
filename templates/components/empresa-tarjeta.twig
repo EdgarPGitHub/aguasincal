@@ -1,4 +1,4 @@
-{#- Tarjeta de una empresa en un listado. Variables: e (con distancia y destacada), m (municipio del listado, opcional). -#}
+{#- Tarjeta de una empresa en un listado. Variables: e (con distancia y destacada), m (municipio del listado, opcional), servicio y origen (página del listado; opcionales, para el presupuesto). -#}
 <li class="empresa{{ e.destacada ? ' empresa--destacada' }}">
   <div class="empresa__cabecera">
     <h3 class="empresa__nombre"><a href="/empresa/{{ e.slug }}/">{{ e.nombre_comercial }}</a></h3>
@@ -9,6 +9,6 @@
   {% if e.servicios %}<ul class="chips chips--peque">{% for s in e.servicios %}<li class="chip">{{ servicios_lista[s].nombre ?? s }}</li>{% endfor %}</ul>{% endif %}
   {% if e.descripcion %}<p class="empresa__texto">{{ e.descripcion|length > 220 ? e.descripcion|slice(0, 220)|trim ~ '…' : e.descripcion }}</p>{% endif %}
   <div class="empresa__acciones">
-    {% include 'components/empresa-acciones.twig' with {e: e} only %}
+    {% include 'components/empresa-acciones.twig' with {e: e, servicio: servicio ?? null, origen: origen ?? null} only %}
   </div>
 </li>

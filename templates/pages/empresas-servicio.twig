@@ -1,0 +1,85 @@
+{#- Empresas de un servicio en un municipio (piloto de config/listados.php). El texto del agua es el de la ósmosis. -#}
+{% extends 'base.twig' %}
+{% block contenido %}
+<div class="contenedor columnas">
+  <article class="columnas__principal">
+    <header class="cabecera-pagina">
+      <h1>{{ pagina.titulo }}</h1>
+      <p class="entradilla">{{ pagina.entradilla }}</p>
+      <p class="nota">¿Es por la cal en toda la casa? Mira las <a href="{{ ruta_municipio }}">empresas de descalcificadores en {{ m.nombre }}</a>.{% if servicio == 'osmosis-inversa' and agua %} ¿Dudas si te compensa? <a href="#agua">Así es el agua de {{ m.nombre }} para beber</a>.{% endif %}</p>
+    </header>
+
+    {# El agua de la ciudad va tras las primeras: es lo propio de esta página. #}
+    {% set primeras = 6 %}
+    <h2>Empresas que trabajan en {{ m.nombre }}</h2>
+    <ol class="empresas">
+      {% for e in empresas|slice(0, primeras) %}{% include 'components/empresa-tarjeta.twig' with {e: e, m: m, servicios_lista: servicios_lista, servicio: servicio, origen: pagina.ruta} only %}{% endfor %}
+    </ol>
+    <p class="nota">Orden: primero las destacadas (dos como máximo); después, por cercanía.{% if empresas|length > primeras %} <a href="#mas-empresas">Ver las otras {{ empresas|length - primeras }}</a>.{% endif %}</p>
+
+    {% if servicio == 'osmosis-inversa' %}
+    {% if agua %}
+    {% set veces = agua.habitual.cloruro ? agua.valores.cloruro / agua.habitual.cloruro : 1 %}
+    <section class="bloque" id="agua">
+      <h2>¿Merece la pena una ósmosis en {{ m.nombre }}?</h2>
+      {% if veces >= 4 %}
+      <p>Es donde más se nota. El agua de {{ m.nombre }} lleva <b>{{ agua.valores.cloruro|num }} mg/L de cloruros</b>, unas {{ veces|num }} veces lo habitual, y {{ agua.valores.sodio|num }} mg/L de sodio. Son sales que suelen notarse en el sabor. Un filtro de carbón quita el cloro, pero no las sales; la ósmosis retiene la mayor parte.</p>
+      {% elseif veces >= 2 %}
+      <p>Depende de lo que te moleste. El agua de {{ m.nombre }} lleva <b>{{ agua.valores.cloruro|num }} mg/L de cloruros</b>, unas {{ veces|num }} veces lo habitual. Si solo notas sabor a cloro, puede bastar un filtro de carbón; si quieres quitar también las sales, necesitas una ósmosis.</p>
+      {% else %}
+      <p>Se nota menos que donde el agua lleva más sales. El agua de {{ m.nombre }} lleva <b>{{ agua.valores.cloruro|num }} mg/L de cloruros</b>, no muy lejos de lo habitual ({{ agua.habitual.cloruro|num }}). Si lo que notas es sabor a cloro, prueba antes un filtro de carbón, que es más sencillo. La ósmosis tiene sentido si quieres agua con muy pocas sales o dejar las garrafas.</p>
+      {% endif %}
+      <div class="tabla-scroll"><table>
+        <thead><tr><th scope="col">Qué lleva el agua</th><th scope="col">Aquí</th><th scope="col">Lo habitual</th><th scope="col">Límite legal</th></tr></thead>
+        <tbody>
+          {% for clave, fila in {cloruro: ['Cloruros', 'mg/L', '250 mg/L'], sodio: ['Sodio', 'mg/L', '200 mg/L'], nitrato: ['Nitratos', 'mg/L', '50 mg/L'], cloro_libre: ['Cloro libre', 'mg/L', '1 mg/L']} %}
+          <tr><th scope="row">{{ fila[0] }}</th><td>{{ agua.valores[clave]|num(clave == 'cloro_libre' ? 2 : (agua.valores[clave] < 10 ? 1 : 0)) }} {{ fila[1] }}</td><td>{{ agua.habitual[clave]|num(clave == 'cloro_libre' ? 2 : (agua.habitual[clave] < 10 ? 1 : 0)) }} {{ fila[1] }}</td><td>{{ fila[2] }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+      <p class="nota">Datos del SINAC (Ministerio de Sanidad){% if agua.consultado %}, consultados el {{ agua.consultado|fecha }}{% endif %}: último valor de cada red, media según la población. «Lo habitual» es la mediana de los {{ agua.con_datos|num }} municipios con datos. <a href="/metodologia-datos/">Cómo calculamos esto</a>.</p>
+      {% if agua.apta == 1 %}<p>El agua del grifo es apta para el consumo según el último control: la ósmosis es para mejorar el sabor, no por seguridad.</p>{% endif %}
+      {% if dureza %}<p>En cuanto a la cal, tiene {{ dureza.fh|num(1) }} °fH ({{ dureza(dureza.fh).nombre|lower }}){% if agua.max_fh - agua.min_fh >= 3 %}, pero cambia según el barrio: de {{ agua.min_fh|num }} a {{ agua.max_fh|num }} °fH{% endif %}. {% if dureza.fh >= 30 %}Con esta dureza, muchas casas combinan <a href="/guias/descalcificador-o-osmosis/">descalcificador y ósmosis</a>: la membrana dura más si le llega agua sin cal.{% else %}La ósmosis trata un solo grifo: no protege el termo ni la lavadora. <a href="/guias/descalcificador-o-osmosis/">¿Descalcificador u ósmosis?</a>{% endif %} <a href="{{ dureza.ruta }}">Todos los datos del agua de {{ m.nombre }}</a>.</p>{% endif %}
+    </section>
+    {% endif %}
+
+    <section class="bloque">
+      <h2>Qué comparar en los presupuestos</h2>
+      <ul>
+        <li><b>Todo incluido:</b> equipo, instalación y grifo en el mismo precio.</li>
+        <li><b>Coste cada año:</b> filtros y mano de obra, y la membrana cada 2–4 años. Aquí tienes <a href="/guias/cada-cuanto-cambiar-filtros-osmosis/">cada cuánto se cambian</a>.</li>
+        <li><b>Agua que descarta:</b> cuántos litros tira por cada litro que da. Varía mucho de un equipo a otro.</li>
+        <li><b>Si es alquiler:</b> permanencia y qué cubre la cuota. Te ayudamos a decidir <a href="/guias/alquiler-o-compra-osmosis/">entre alquilar y comprar</a>.</li>
+      </ul>
+    </section>
+    {% endif %}
+
+    {% if empresas|length > primeras %}
+    <section class="bloque" id="mas-empresas">
+      <h2>Más empresas de {{ servicios_lista[servicio].nombre|lower }} cerca de {{ m.nombre }}</h2>
+      <ol class="empresas" start="{{ primeras + 1 }}">
+        {% for e in empresas|slice(primeras) %}{% include 'components/empresa-tarjeta.twig' with {e: e, m: m, servicios_lista: servicios_lista, servicio: servicio, origen: pagina.ruta} only %}{% endfor %}
+      </ol>
+    </section>
+    {% endif %}
+
+    {% if otras %}
+    <section class="bloque">
+      <h2>{{ servicios_lista[servicio].nombre }} en otras ciudades</h2>
+      <ul class="lista-columnas">{% for o in otras %}<li><a href="{{ o.ruta }}">{{ o.nombre }}</a></li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+
+    <section class="bloque tarjeta cta-empresa">
+      <h2>¿Trabajas en {{ m.nombre }}?</h2>
+      <p>Da de alta tu empresa gratis y aparece en esta página.</p>
+      <p><a class="boton boton--sec" href="/empresas/alta/">Dar de alta mi empresa</a></p>
+    </section>
+  </article>
+  <aside class="columnas__lateral">
+    <div class="tarjeta pegajosa">
+      {% include 'components/formulario.twig' with {servicio: servicio, origen: pagina.ruta, titulo: 'Presupuesto en ' ~ m.nombre, texto: 'Te ponemos en contacto con un profesional de la zona.'} only %}
+    </div>
+  </aside>
+</div>
+{% endblock %}

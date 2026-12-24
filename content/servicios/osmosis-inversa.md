@@ -36,6 +36,10 @@ La ósmosis **no sustituye al descalcificador**: trata solo el agua de un grifo.
 - **Con bomba:** necesarios cuando la presión de red es baja (por debajo de unos 3 bar).
 - **Industriales y para hostelería:** mayor producción diaria, para restaurantes, hoteles, bares o pequeñas industrias.
 
+## Empresas de ósmosis en tu ciudad
+
+En estas ciudades puedes ver qué empresas la instalan y si el agua del grifo lo pide: [Barcelona](/empresas/barcelona/barcelona/osmosis-inversa/), [L'Hospitalet de Llobregat](/empresas/barcelona/l-hospitalet-de-llobregat/osmosis-inversa/), [Terrassa](/empresas/barcelona/terrassa/osmosis-inversa/), [Sabadell](/empresas/barcelona/sabadell/osmosis-inversa/) y [Badalona](/empresas/barcelona/badalona/osmosis-inversa/). Para el resto, busca tu municipio en el [directorio de empresas](/empresas/).
+
 ## Compra o alquiler
 
 En vivienda se suele **comprar**. En hostelería y oficinas es muy común el **alquiler con mantenimiento incluido**, porque asegura los cambios de filtros y la higienización periódica. Ver [alquiler o compra de ósmosis](/guias/alquiler-o-compra-osmosis/).

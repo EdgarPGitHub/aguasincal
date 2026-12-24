@@ -69,13 +69,13 @@ final class Vista
         if ($iso === null || $iso === '') {
             return '';
         }
-        $t = strtotime($iso);
+        $t = strtotime($iso); // leer y escribir en la misma zona horaria: con UTC, «2026-11-16» salía como día 15
         if ($t === false) {
             return $iso;
         }
         $meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-        $mes = $meses[(int) gmdate('n', $t) - 1];
-        return $sinDia ? $mes . ' de ' . gmdate('Y', $t) : gmdate('j', $t) . ' de ' . $mes . ' de ' . gmdate('Y', $t);
+        $mes = $meses[(int) date('n', $t) - 1];
+        return $sinDia ? $mes . ' de ' . date('Y', $t) : date('j', $t) . ' de ' . $mes . ' de ' . date('Y', $t);
     }
 
     /**

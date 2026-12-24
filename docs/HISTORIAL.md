@@ -91,6 +91,18 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
     controlan el dominio, no que sean una empresa del sector. La página del enlace enseña todos los datos y señales
     automáticas (`app/src/Revision.php`): dominio, spam, enlaces, duplicados. También salen en el email y en el panel. En el panel,
     «Revisar y publicar» lo hace en una pantalla, con destacar, radio y web propia.
+- **Listados por servicio y ciudad (24-dic):** Edgar quiere salir en «empresas de [servicio] en [población]». Decidido tras estudiarlo:
+  no crear una página por cada servicio y municipio (unas 1.500 casi iguales: Google lo penaliza), sino:
+  1. **Páginas de municipio:** título según lo que ofrecen sus empresas («Empresas de descalcificadores y ósmosis en X») y empresas
+     agrupadas por servicio, cada una en un solo grupo (`Directorio::agrupar`). El sitemap añade a las sedes los municipios de 50.000
+     habitantes o más y los que Google ya muestra (`config/listados.php`), siempre con 3 empresas o más.
+  2. **Piloto de ósmosis:** `/empresas/barcelona/{ciudad}/osmosis-inversa/` en Barcelona, L'Hospitalet, Terrassa, Sabadell y Badalona.
+     Mínimo 5 empresas; si no llega, redirige a la general. Lo propio de cada una es el agua para beber (`datos/agua-beber.json`, del SINAC),
+     y dice también cuándo basta un filtro. En esas ciudades la general da solo los nombres de las de ósmosis, para no repetir la lista.
+  - **Medir hacia el 18-feb-2027 antes de ampliar.** Punto de partida en Search Console (25-nov a 22-dic): `/empresas/` 1 clic, 2.620
+    apariciones, posición media 62,4. «osmosis inversa hospitalet» 33 apariciones, posición 22; «empresa osmosis inversa barcelona» 8, posición 22;
+    «osmosis sabadell» 7, posición 39. Los presupuestos pedidos desde esas páginas guardan su ruta como página de origen.
+  - **Mantenimiento, aún no:** faltan empresas que confirmen que lo ofrecen.
 - **Imágenes para compartir y para Google (23-dic):** todas las páginas llevan `og:image` (antes, 4 de 1.379). Son escenas 3D
   propias, con los equipos en uso (Edgar descartó los iconos planos, los cortes y la cal en costra): `ilustraciones/web.py` (Blender,
   `pip install bpy`) y `node scripts/ilustraciones.js`; reparto y textos alternativos en `app/src/Imagenes.php`. Los municipios usan

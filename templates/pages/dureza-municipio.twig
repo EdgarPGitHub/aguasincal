@@ -63,7 +63,7 @@
       {% include 'components/calculadora.twig' with {fh: m.dureza_fh, dimensionados: m.dimensionados} only %}
     </section>
 
-    <p class="aviso"><a href="{{ ruta_empresas }}">Empresas de tratamiento de agua que trabajan en {{ m.nombre }}</a>: descalcificadores, ósmosis y filtros, ordenadas por cercanía.</p>
+    <p class="aviso"><a href="{{ ruta_empresas }}">Empresas de tratamiento de agua que trabajan en {{ m.nombre }}</a>: descalcificadores, ósmosis y filtros, ordenadas por cercanía.{% if con_osmosis ?? false %} Si es para beber, mira las <a href="{{ ruta_empresas }}osmosis-inversa/">empresas de ósmosis inversa en {{ m.nombre }}</a>.{% endif %}</p>
 
     {% if m.servicio_ciudad %}
     <p class="aviso aviso--ok">Atendemos {{ m.nombre }}: <a href="{{ m.servicio_ciudad.ruta }}">{{ m.servicio_ciudad.titulo }}</a>.</p>

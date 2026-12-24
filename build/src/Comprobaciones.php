@@ -73,7 +73,7 @@ final class Comprobaciones
                 continue;
             }
             // Rutas que resuelve PHP (directorio de empresas).
-            if (!isset($validas[$limpia]) && preg_match('#^/empresas?/[a-z0-9-]+/([a-z0-9-]+/)?$#', $limpia)) {
+            if (!isset($validas[$limpia]) && preg_match('#^/empresas?/[a-z0-9-]+/([a-z0-9-]+/){0,2}$#', $limpia)) {
                 continue;
             }
             if (!isset($validas[$limpia])) {

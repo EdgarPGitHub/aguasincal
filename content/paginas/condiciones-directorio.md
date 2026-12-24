@@ -27,7 +27,7 @@ Cuando un cliente pide presupuesto desde una ficha, acepta que comuniquemos sus 
 
 ## Orden y contenido
 
-El orden de los listados es: primero las fichas destacadas vigentes y después el resto, por cercanía. En cada municipio se destacan dos como máximo, las más cercanas; si hay más, las otras salen en la lista normal, sin la etiqueta pero con su teléfono y su web. Las valoraciones o la calidad del servicio no influyen en el orden. AguaSinCal puede corregir errores evidentes (municipio, servicios) y revisar las descripciones.
+En la página de cada municipio, las empresas se agrupan por los servicios de su ficha: primero las de descalcificadores, después el resto de las de ósmosis inversa y al final las demás. En cada grupo, y en los listados de un solo servicio, el orden es: primero las fichas destacadas vigentes y después el resto, por cercanía. En cada municipio se destacan dos como máximo, las más cercanas; si hay más, las otras salen en la lista normal, sin la etiqueta pero con su teléfono y su web. Las valoraciones o la calidad del servicio no influyen en el orden. AguaSinCal puede corregir errores evidentes (municipio, servicios) y revisar las descripciones.
 
 ## Baja
 

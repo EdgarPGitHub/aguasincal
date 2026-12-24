@@ -12,6 +12,7 @@ use AguaSinCal\Http;
  *
  *  /empresas/                      índice + buscador por municipio
  *  /empresas/{provincia}/{municipio}/  empresas que trabajan en ese municipio, por cercanía
+ *  /empresas/{provincia}/{municipio}/{servicio}/  las de un servicio (piloto: solo las de config/listados.php)
  *  /empresa/{slug}/                ficha de una empresa
  *  /empresas/alta/                 alta gratuita (queda pendiente de revisión)
  *  /empresas/acceso/               pedir el enlace para editar la ficha (o reclamar una ficha)
@@ -57,6 +58,7 @@ final class Empresas
             $partes[1] === 'acceso' => $this->acceso(),
             $partes[1] === 'editar' => $this->editar(),
             count($partes) === 3 => $this->municipio($partes[1], $partes[2]),
+            count($partes) === 4 => $this->servicioEnMunicipio($partes[1], $partes[2], $partes[3]),
             default => $this->noEncontrada(),
         };
     }
@@ -93,28 +95,77 @@ final class Empresas
         }
         $servicio = self::texto($_GET, 'servicio');
         $servicio = isset($this->app->servicios()[$servicio]) ? $servicio : null;
-        $empresas = $this->directorio->para($m, $this->hoy(), $servicio);
         $ruta = $this->rutaMunicipio($m);
+        $todas = $this->directorio->para($m, $this->hoy());
+        $rutas = $this->rutasServicio($m, $todas);
+        if ($servicio !== null && isset($rutas[$servicio])) {
+            Http::redirigir($rutas[$servicio], 301);
+        }
+        $empresas = $servicio === null ? $todas : $this->directorio->para($m, $this->hoy(), $servicio);
         $prov = $this->app->provincias()->nombre($m['provincia']);
         $indexable = $servicio === null && Directorio::locales($empresas) >= Directorio::MIN_INDEXABLE;
         $migas = [['nombre' => 'Empresas', 'ruta' => '/empresas/'], ['nombre' => $m['nombre'], 'ruta' => $ruta]];
         $pagina = $this->pagina(
-            'Empresas de tratamiento de agua en ' . $m['nombre'],
+            sprintf('Empresas de %s en %s', $servicio !== null ? mb_strtolower($this->app->servicios()[$servicio]['nombre']) : self::queOfrecen($todas), $m['nombre']),
             $ruta,
-            sprintf('Empresas de descalcificadores, ósmosis y filtros de agua que trabajan en %s (%s), ordenadas por cercanía. Pide presupuesto gratis.', $m['nombre'], $prov),
+            sprintf('Empresas de descalcificadores, ósmosis y filtros de agua que trabajan en %s (%s), por servicio y cercanía. Pide presupuesto gratis.', $m['nombre'], $prov),
             $indexable,
             $migas,
         );
         $pagina['entradilla'] = $empresas
-            ? sprintf('%d %s en %s o alrededores, de más cerca a más lejos. Las destacadas aparecen primero.', count($empresas), count($empresas) === 1 ? 'empresa trabaja' : 'empresas trabajan', $m['nombre'])
+            ? sprintf('%d %s en %s o alrededores.%s Primero las destacadas y después las más cercanas.', count($empresas), count($empresas) === 1 ? 'empresa trabaja' : 'empresas trabajan', $m['nombre'], $servicio === null ? ' Están agrupadas por lo que hacen.' : '')
             : sprintf('Todavía no tenemos empresas en %s. Déjanos tu solicitud y buscaremos un profesional de la zona.', $m['nombre']);
         return $this->render('pages/empresas-municipio.twig', [
             'pagina' => $pagina,
             'm' => $m,
             'provincia_nombre' => $prov,
             'empresas' => $empresas,
+            'grupos' => $servicio === null ? Directorio::agrupar($empresas) : null,
+            'por_servicio' => array_filter(array_map(fn ($c) => Directorio::conServicio($todas, $c), array_combine($claves = array_keys($this->app->servicios()), $claves))),
+            'rutas_servicio' => $rutas,
             'servicio' => $servicio,
             'dureza' => $this->durezaPublicada($m),
+        ]);
+    }
+
+    /** Página propia de un servicio en un municipio: lista, y lo que dice el agua de allí sobre si hace falta. */
+    private function servicioEnMunicipio(string $provSlug, string $muniSlug, string $servicio): string
+    {
+        $codigo = $this->app->provincias()->porSlug($provSlug);
+        $m = $codigo !== null ? $this->app->municipios()->porSlug($codigo, $muniSlug) : null;
+        if ($m === null || !$this->enPiloto($m, $servicio)) {
+            return $this->noEncontrada();
+        }
+        $general = $this->rutaMunicipio($m);
+        $empresas = $this->directorio->para($m, $this->hoy(), $servicio);
+        if (Directorio::locales($empresas) < Directorio::MIN_SERVICIO) {
+            Http::redirigir($general, 302);
+        }
+        $ruta = $general . $servicio . '/';
+        $nombre = mb_strtolower($this->app->servicios()[$servicio]['nombre']);
+        $pagina = $this->pagina(
+            sprintf('Empresas de %s en %s', $nombre, $m['nombre']),
+            $ruta,
+            sprintf('%d empresas de %s que trabajan en %s. Mira cómo es el agua del grifo, si te compensa y pide presupuesto gratis.', count($empresas), $nombre, $m['nombre']),
+            true,
+            [['nombre' => 'Empresas', 'ruta' => '/empresas/'], ['nombre' => $m['nombre'], 'ruta' => $general], ['nombre' => $this->app->servicios()[$servicio]['nombre'], 'ruta' => $ruta]],
+        );
+        $aqui = count(array_filter($empresas, fn ($e) => $e['base']['ine'] === $m['ine']));
+        $pagina['entradilla'] = sprintf('%d empresas de %s trabajan en %s%s.', count($empresas), $nombre, $m['nombre'], match (true) {
+            $aqui === 0 => ' desde municipios cercanos',
+            $aqui === count($empresas) => '',
+            default => sprintf(': %d %s aquí su sede y las demás están cerca', $aqui, $aqui === 1 ? 'tiene' : 'tienen'),
+        });
+        $otras = array_filter(array_map(fn ($ine) => $this->app->municipios()->obtener($ine), $this->app->config('listados')['servicio_municipio'][$servicio]), fn ($o) => $o !== null && $o['ine'] !== $m['ine']);
+        return $this->render('pages/empresas-servicio.twig', [
+            'pagina' => $pagina,
+            'm' => $m,
+            'empresas' => $empresas,
+            'servicio' => $servicio,
+            'ruta_municipio' => $general,
+            'dureza' => $this->durezaPublicada($m),
+            'agua' => $this->aguaParaBeber($m),
+            'otras' => array_map(fn ($o) => ['nombre' => $o['nombre'], 'ruta' => $this->rutaMunicipio($o) . $servicio . '/'], array_values($otras)),
         ]);
     }
 
@@ -324,20 +375,32 @@ final class Empresas
         header('Cache-Control: public, max-age=3600');
         $urls = [];
         $hoy = $this->hoy();
-        $municipiosVistos = [];
         $publicadas = $this->directorio->publicadas();
         if ($publicadas) {
             $urls[] = ['/empresas/', null];
         }
+        $municipios = [];
         foreach ($publicadas as $e) {
             if (Directorio::indexable($e)) {
                 $urls[] = ['/empresa/' . $e['slug'] . '/', substr((string) ($e['actualizado'] ?? $e['creado']), 0, 10)];
             }
-            // Municipios dentro del radio de alguna empresa: solo los que llegan al mínimo de empresas.
-            if ($e['base'] !== null && !isset($municipiosVistos[$e['base']['ine']])) {
-                $municipiosVistos[$e['base']['ine']] = true;
-                if (Directorio::locales($this->directorio->para($e['base'], $hoy, null, $publicadas)) >= Directorio::MIN_INDEXABLE) {
-                    $urls[] = [$this->rutaMunicipio($e['base']), null];
+            if ($e['base'] !== null) {
+                $municipios[$e['base']['ine']] = $e['base'];
+            }
+        }
+        // Además de las sedes, los municipios con más demanda. Solo entran los que llegan al mínimo de empresas.
+        $listados = $this->app->config('listados');
+        foreach ($this->app->municipios()->todos() as $m) {
+            if ((int) $m['poblacion'] >= $listados['sitemap_habitantes'] || in_array($m['ine'], $listados['sitemap_municipios'], true)) {
+                $municipios[$m['ine']] ??= $m;
+            }
+        }
+        foreach ($municipios as $m) {
+            $lista = $this->directorio->para($m, $hoy, null, $publicadas);
+            if (Directorio::locales($lista) >= Directorio::MIN_INDEXABLE) {
+                $urls[] = [$this->rutaMunicipio($m), null];
+                foreach ($this->rutasServicio($m, $lista) as $ruta) {
+                    $urls[] = [$ruta, null];
                 }
             }
         }
@@ -407,6 +470,43 @@ final class Empresas
             }
         }
         return null;
+    }
+
+    /** Análisis del agua para beber que deja la web estática (solo los municipios con página de ósmosis). */
+    private function aguaParaBeber(array $m): ?array
+    {
+        $archivo = (defined('AGUASINCAL_PUBLICA') ? AGUASINCAL_PUBLICA : '') . '/datos/agua-beber.json';
+        $datos = is_file($archivo) ? json_decode((string) file_get_contents($archivo), true) : null;
+        return isset($datos['municipios'][$m['ine']]) ? $datos['municipios'][$m['ine']] + ['habitual' => $datos['habitual'], 'con_datos' => $datos['con_datos']] : null;
+    }
+
+    /** Lo que ofrecen las empresas de un municipio, para el título: solo se promete lo que hay. */
+    private static function queOfrecen(array $empresas): string
+    {
+        $hay = fn (string $servicio): bool => Directorio::conServicio($empresas, $servicio) !== [];
+        return match (true) {
+            $hay('descalcificadores') && $hay('osmosis-inversa') => 'descalcificadores y ósmosis',
+            $hay('descalcificadores') => 'descalcificadores',
+            $hay('osmosis-inversa') => 'ósmosis inversa',
+            default => 'tratamiento de agua',
+        };
+    }
+
+    private function enPiloto(array $m, string $servicio): bool
+    {
+        return in_array($m['ine'], $this->app->config('listados')['servicio_municipio'][$servicio] ?? [], true);
+    }
+
+    /** @return array<string, string> servicio => página propia en ese municipio, si la tiene y llega al mínimo de empresas */
+    private function rutasServicio(array $m, array $empresas): array
+    {
+        $rutas = [];
+        foreach (array_keys($this->app->config('listados')['servicio_municipio']) as $servicio) {
+            if ($this->enPiloto($m, $servicio) && Directorio::locales(Directorio::conServicio($empresas, $servicio)) >= Directorio::MIN_SERVICIO) {
+                $rutas[$servicio] = $this->rutaMunicipio($m) . $servicio . '/';
+            }
+        }
+        return $rutas;
     }
 
     private function rutaMunicipio(array $m): string

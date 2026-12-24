@@ -1,4 +1,14 @@
 {% extends 'base.twig' %}
+{#- Lista de tarjetas de un grupo. -#}
+{% macro tarjetas(lista, m, servicios_lista) %}
+<ol class="empresas">
+  {% for e in lista %}{% include 'components/empresa-tarjeta.twig' with {e: e, m: m, servicios_lista: servicios_lista} only %}{% endfor %}
+</ol>
+{% endmacro %}
+{#- Solo nombres, con enlace a la ficha. -#}
+{% macro nombres(lista) %}
+<ul class="lista-columnas">{% for e in lista %}<li><a href="/empresa/{{ e.slug }}/">{{ e.nombre_comercial }}</a> <small>{{ e.distancia > 0 ? 'a ' ~ e.distancia|num ~ ' km' : e.base.nombre }}</small></li>{% endfor %}</ul>
+{% endmacro %}
 {% block contenido %}
 <div class="contenedor columnas">
   <article class="columnas__principal">
@@ -8,15 +18,51 @@
       {% if dureza %}<p class="nota">El agua de {{ m.nombre }} tiene {{ dureza.fh|num(1) }} °fH ({{ dureza(dureza.fh).nombre|lower }}). <a href="{{ dureza.ruta }}">Ver los datos del agua de {{ m.nombre }}</a>.</p>{% endif %}
     </header>
 
+    {% if por_servicio %}
     <nav class="filtros" aria-label="Filtrar por servicio">
       <a href="{{ pagina.ruta }}"{{ servicio is null ? ' aria-current="page"' }}>Todas</a>
-      {% for clave, s in servicios_lista %}{% if clave != 'comunidades' %}<a href="{{ pagina.ruta }}?servicio={{ clave }}" rel="nofollow"{{ servicio == clave ? ' aria-current="page"' }}>{{ s.nombre }}</a>{% endif %}{% endfor %}
+      {% for clave, lista in por_servicio %}{% if clave != 'comunidades' %}{% if rutas_servicio[clave] is defined %}<a href="{{ rutas_servicio[clave] }}">{{ servicios_lista[clave].nombre }} ({{ lista|length }})</a>{% else %}<a href="{{ pagina.ruta }}?servicio={{ clave }}" rel="nofollow"{{ servicio == clave ? ' aria-current="page"' }}>{{ servicios_lista[clave].nombre }} ({{ lista|length }})</a>{% endif %}{% endif %}{% endfor %}
     </nav>
+    {% endif %}
 
-    {% if empresas %}
-      <ol class="empresas">
-        {% for e in empresas %}{% include 'components/empresa-tarjeta.twig' with {e: e, m: m, servicios_lista: servicios_lista} only %}{% endfor %}
-      </ol>
+    {% if empresas and grupos %}
+      {% if grupos.descalcificadores %}
+      <section class="bloque">
+        <h2>Empresas de descalcificadores en {{ m.nombre }}</h2>
+        {{ _self.tarjetas(grupos.descalcificadores, m, servicios_lista) }}
+      </section>
+      {% endif %}
+      {% if grupos['osmosis-inversa'] %}
+      <section class="bloque">
+        <h2>{{ grupos.descalcificadores ? 'Más empresas' : 'Empresas' }} de ósmosis inversa en {{ m.nombre }}</h2>
+        {% if grupos.descalcificadores and rutas_servicio['osmosis-inversa'] is defined %}
+          {{ _self.nombres(grupos['osmosis-inversa']) }}
+          <p><a class="boton boton--sec" href="{{ rutas_servicio['osmosis-inversa'] }}">Ver las {{ por_servicio['osmosis-inversa']|length }} empresas de ósmosis en {{ m.nombre }}</a></p>
+        {% else %}
+          {{ _self.tarjetas(grupos['osmosis-inversa'], m, servicios_lista) }}
+        {% endif %}
+      </section>
+      {% endif %}
+      {% if grupos.otras %}
+      <section class="bloque">
+        <h2>{{ grupos.descalcificadores or grupos['osmosis-inversa'] ? 'Otras empresas' : 'Empresas' }} de tratamiento de agua en {{ m.nombre }}</h2>
+        {{ _self.tarjetas(grupos.otras, m, servicios_lista) }}
+      </section>
+      {% endif %}
+      {% set otros = por_servicio|filter((lista, clave) => clave in ['mantenimiento-reparacion', 'filtros-agua', 'fuentes-agua-empresas']) %}
+      {% if otros %}
+      <section class="bloque">
+        <h2>Quién hace mantenimiento, filtros y fuentes en {{ m.nombre }}</h2>
+        <p class="nota">Según los servicios que indica la ficha de cada empresa.</p>
+        {% for clave in ['mantenimiento-reparacion', 'filtros-agua', 'fuentes-agua-empresas'] %}{% if otros[clave] is defined %}
+        <h3>{{ servicios_lista[clave].nombre }}</h3>
+        {{ _self.nombres(otros[clave]) }}
+        {% endif %}{% endfor %}
+      </section>
+      {% endif %}
+      <p class="nota">Orden en cada grupo: primero las destacadas (dos como máximo en la página); después, por cercanía. Cada empresa indica hasta dónde trabaja.</p>
+    {% elseif empresas %}
+      {{ _self.tarjetas(empresas, m, servicios_lista) }}
       <p class="nota">Orden: primero las destacadas (dos como máximo); después, por cercanía. Cada empresa indica hasta dónde trabaja.</p>
     {% else %}
       <p class="aviso">Todavía no hay empresas{{ servicio ? ' de ' ~ (servicios_lista[servicio].nombre|lower) }} que trabajen en {{ m.nombre }}. Pide presupuesto y te buscamos un profesional de la zona.</p>

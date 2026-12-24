@@ -332,6 +332,74 @@ final class DirectorioTest extends TestCase
         }
     }
 
+    /** Página del directorio tal como la ve un visitante, o la redirección que hace. */
+    private function ver(App $app, string $url): string
+    {
+        [$get, $servidor] = [$_GET, $_SERVER];
+        $_SERVER['REQUEST_URI'] = $url;
+        $_SERVER['REQUEST_METHOD'] = 'GET';
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $_GET);
+        try {
+            return @(new \AguaSinCal\Controladores\Empresas($app))->manejar();
+        } finally {
+            [$_GET, $_SERVER] = [$get, $servidor];
+        }
+    }
+
+    public function testCadaEmpresaSaleEnUnSoloGrupoYSinCambiarElOrden(): void
+    {
+        $e = fn (string $n, array $s) => ['nombre_comercial' => $n, 'servicios' => $s];
+        $grupos = Directorio::agrupar([
+            $e('Solo ósmosis', ['osmosis-inversa']), $e('Todo', ['osmosis-inversa', 'descalcificadores', 'filtros-agua']),
+            $e('Filtros', ['filtros-agua']), $e('Descal', ['descalcificadores']),
+        ]);
+        $this->assertSame(
+            ['descalcificadores' => ['Todo', 'Descal'], 'osmosis-inversa' => ['Solo ósmosis'], 'otras' => ['Filtros']],
+            array_map(fn ($g) => array_column($g, 'nombre_comercial'), $grupos),
+        );
+    }
+
+    public function testElTituloSoloPrometeLoQueHay(): void
+    {
+        $app = $this->app();
+        $this->assertStringContainsString('<h1>Empresas de tratamiento de agua en Girona</h1>', $this->ver($app, '/empresas/girona/girona/'));
+        $this->publicar($app, ['nombre_comercial' => 'Uno', 'municipio' => 'Girona', 'provincia' => '17', 'servicios' => ['osmosis-inversa']]);
+        $this->assertStringContainsString('<h1>Empresas de ósmosis inversa en Girona</h1>', $this->ver($app, '/empresas/girona/girona/'));
+        $this->publicar($app, ['nombre_comercial' => 'Dos', 'municipio' => 'Girona', 'provincia' => '17', 'servicios' => ['descalcificadores', 'mantenimiento-reparacion']]);
+        $html = $this->ver($app, '/empresas/girona/girona/');
+        $this->assertStringContainsString('<h1>Empresas de descalcificadores y ósmosis en Girona</h1>', $html);
+        $this->assertStringContainsString('Empresas de descalcificadores en Girona</h2>', $html);
+        $this->assertStringContainsString('Más empresas de ósmosis inversa en Girona</h2>', $html);
+        $this->assertStringContainsString('<h1>Empresas de mantenimiento y reparación en Girona</h1>', $this->ver($app, '/empresas/girona/girona/?servicio=mantenimiento-reparacion'));
+        $this->assertStringNotContainsString('?servicio=fuentes-agua-empresas', $html, 'Sin empresas de ese servicio, no se ofrece el filtro');
+    }
+
+    public function testLaPaginaDeUnServicioSoloExisteEnElPilotoYConEmpresasSuficientes(): void
+    {
+        $app = $this->app();
+        foreach (['Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco'] as $i => $nombre) {
+            $sitemap = $this->ver($app, '/sitemap-empresas.xml');
+            $this->assertStringNotContainsString('/osmosis-inversa/', $sitemap, "Con $i empresas no llega al mínimo");
+            $this->publicar($app, ['nombre_comercial' => $nombre, 'municipio' => 'Terrassa', 'servicios' => ['osmosis-inversa'], 'radio_km' => '10']);
+        }
+        $this->publicar($app, ['nombre_comercial' => 'Sin ósmosis', 'municipio' => 'Terrassa', 'servicios' => ['descalcificadores'], 'radio_km' => '10']);
+        $ruta = '/empresas/barcelona/terrassa/osmosis-inversa/';
+        $html = $this->ver($app, $ruta);
+        $this->assertStringContainsString('<h1>Empresas de ósmosis inversa en Terrassa</h1>', $html);
+        $this->assertStringContainsString('5 empresas de ósmosis inversa trabajan en Terrassa.', $html);
+        $this->assertStringNotContainsString('Sin ósmosis</a>', $html);
+        $this->assertStringNotContainsString('noindex', $html);
+        $this->assertStringContainsString('servicio=osmosis-inversa&amp;origen=' . $ruta, $html, 'El presupuesto dice de qué página viene');
+        $general = $this->ver($app, '/empresas/barcelona/terrassa/');
+        $this->assertStringContainsString('href="' . $ruta . '"', $general);
+        $this->assertStringContainsString($ruta . '</loc>', $this->ver($app, '/sitemap-empresas.xml'));
+        // Matadepera (en la lista del sitemap) está al lado y no tiene empresas propias; Rubí no está en el piloto.
+        $this->assertStringContainsString('/empresas/barcelona/matadepera/</loc>', $this->ver($app, '/sitemap-empresas.xml'));
+        foreach (['/empresas/barcelona/matadepera/osmosis-inversa/', '/empresas/barcelona/terrassa/filtros-agua/', '/empresas/barcelona/terrassa/nada/'] as $otra) {
+            $this->assertStringContainsString('Página no encontrada', $this->ver($app, $otra), $otra);
+        }
+    }
+
     /** Página de edición con el enlace del email, como la ve la empresa. */
     private function editar(App $app, int $id, array $post = []): string
     {

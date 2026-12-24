@@ -543,6 +543,7 @@ final class Generador
                     'provincia_nombre' => $prov['nombre'],
                     'faq' => $this->preguntasMunicipio($m),
                     'ruta_empresas' => '/empresas/' . $prov['slug'] . '/' . $m['slug'] . '/',
+                    'con_osmosis' => in_array((string) $m['ine'], $this->app->config('listados')['servicio_municipio']['osmosis-inversa'] ?? [], true),
                     'cubierta' => $cubierta,
                 ], true, 'dureza-municipio', $m['fecha']);
             }
@@ -829,6 +830,7 @@ final class Generador
         }
         file_put_contents($salida . '/datos/municipios.json', json_encode($this->indiceBusqueda, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         file_put_contents($salida . '/datos/dureza-agua-municipios.csv', $this->csvAbierto());
+        file_put_contents($salida . '/datos/agua-beber.json', json_encode($this->aguaParaBeber(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         file_put_contents($salida . '/llms.txt', $this->llmsTxt());
         $this->escribirSitemaps($salida);
         file_put_contents($salida . '/robots.txt', $this->robots());
@@ -839,6 +841,36 @@ final class Generador
             'paginas' => count($this->paginas),
             'indexables' => count(array_filter($this->paginas, fn ($p) => $p['indexable'])),
         ], JSON_PRETTY_PRINT));
+    }
+
+    /**
+     * Lo que se nota al beber el agua, para las páginas de empresas de ósmosis de config/listados.php.
+     * «habitual» es la mediana de todos los municipios con ese dato.
+     */
+    private function aguaParaBeber(): array
+    {
+        $claves = ['cloruro', 'sodio', 'nitrato', 'cloro_libre'];
+        $valores = array_fill_keys($claves, []);
+        $de = fn (array $m): array => array_intersect_key(array_column($m['parametros'], 'valor', 'clave'), $valores);
+        foreach ($this->agua->municipios() as $m) {
+            foreach ($de($m) as $clave => $v) {
+                $valores[$clave][] = $v;
+            }
+        }
+        $mediana = function (array $v): ?float {
+            sort($v);
+            $n = count($v);
+            return $n === 0 ? null : ($v[intdiv($n - 1, 2)] + $v[intdiv($n, 2)]) / 2;
+        };
+        $municipios = [];
+        foreach ($this->app->config('listados')['servicio_municipio']['osmosis-inversa'] ?? [] as $ine) {
+            $m = $this->agua->municipio($ine);
+            if ($m !== null && count($de($m)) === count($claves)) {
+                $municipios[$ine] = ['valores' => array_map(fn ($v) => round($v, 2), $de($m)), 'min_fh' => $m['min_fh'] ?? null, 'max_fh' => $m['max_fh'] ?? null,
+                    'apta' => $m['agua']['control']['apta'] ?? null, 'consultado' => $m['agua']['consultado'] ?? null];
+            }
+        }
+        return ['habitual' => array_map(fn ($v) => ($x = $mediana($v)) === null ? null : round($x, 2), $valores), 'con_datos' => count($valores['cloruro']), 'municipios' => $municipios];
     }
 
     private function escribirPhp(string $salida): void
