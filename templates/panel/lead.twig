@@ -26,6 +26,8 @@
       <dt>Recibido</dt><dd>{{ lead.creado|date('d/m/Y H:i', 'Europe/Madrid') }} · {{ lead.origen }}</dd>
       <dt>Modo</dt><dd>{{ lead.modo == 'activo' ? 'Zona activa' : 'Lista de espera' }}</dd>
       <dt>Profesional</dt><dd>{{ lead.profesional_nombre ?? '–' }}</dd>
+      {% if lead.espera_empresa == 'esperando' %}<dt>Situación</dt><dd>Esperando a que la empresa confirme su email{{ lead.empresa_avisada ? ' (avisada el ' ~ lead.empresa_avisada|date('d/m/Y', 'Europe/Madrid') ~ ')' : ' (sin avisar: usa el enlace del correo)' }}. {{ lead.respaldo_nombre ? 'Si no, pasará a ' ~ lead.respaldo_nombre ~ '.' : 'El cliente no ha aceptado otra empresa.' }}</dd>
+      {% elseif lead.espera_empresa == 'vencida' %}<dt>Situación</dt><dd>La empresa no confirmó a tiempo. No la pases a otra sin hablar antes con el cliente.</dd>{% endif %}
       <dt>Enviado</dt><dd>{{ lead.enviado ? lead.enviado|date('d/m/Y H:i', 'Europe/Madrid') : 'No' }}</dd>
       <dt>Página</dt><dd>{{ lead.pagina_origen ?: '–' }}</dd>
       <dt>Procedencia</dt><dd>{{ lead.referrer ?: 'Directo / desconocido' }}{% for k, v in utm %} · {{ k }}={{ v }}{% endfor %}</dd>

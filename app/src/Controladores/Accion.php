@@ -19,6 +19,7 @@ final class Accion
         'enviar_email' => 'Enviar el lead al profesional por email',
         'enviar_whatsapp' => 'Enviar el lead al profesional por WhatsApp',
         'invalido' => 'Marcar el lead como inválido',
+        'avisar_empresa' => 'Avisar a la empresa de que tiene un cliente',
     ];
     private const ACCIONES_EMPRESA = [
         'publicar_empresa' => 'Publicar la ficha de la empresa',
@@ -56,10 +57,41 @@ final class Accion
             'profesional' => $profesional,
             'motivos' => Leads::MOTIVOS_INVALIDO,
         ];
+        if ($datos['a'] === 'avisar_empresa') {
+            return $this->avisarEmpresa($vars, $lead);
+        }
         if (!Http::esPost()) {
             return $this->render($vars);
         }
         return $this->render($vars + $this->ejecutar($datos['a'], $lead, $profesional));
+    }
+
+    /** Aviso a una empresa que no ha confirmado su email. El titular escribe a qué correo se manda y ve el texto antes. */
+    private function avisarEmpresa(array $vars, array $lead): string
+    {
+        $empresa = $lead['profesional_id'] ? $this->app->directorio()->porId((int) $lead['profesional_id']) : null;
+        if ($empresa === null || $lead['espera_empresa'] !== 'esperando' || $lead['enviado'] || $empresa['verificada'] || $empresa['ficha'] !== 'publicada') {
+            return $this->render($vars + ['error' => 'Ya no hace falta avisar a la empresa: la solicitud está resuelta o la ficha ha cambiado. Míralo en el panel.']);
+        }
+        $avisos = $this->app->notificaciones();
+        $email = Http::esPost() ? trim(is_string($_POST['email'] ?? null) ? $_POST['email'] : '') : (string) $empresa['email'];
+        $vars += ['empresa_aviso' => $empresa, 'email_aviso' => $email, 'texto_aviso' => $avisos->textoAvisoEmpresa($lead, $empresa), 'error_email' => ''];
+        if (!Http::esPost()) {
+            return $this->render($vars);
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return $this->render(['error_email' => 'Escribe un correo válido.'] + $vars);
+        }
+        $directorio = $this->app->directorio();
+        if (mb_strtolower($email) !== mb_strtolower((string) $empresa['email'])) {
+            // Queda en la ficha sin confirmar: no recibe datos de clientes hasta que la empresa pulse el enlace.
+            $directorio->asignarEmail((int) $empresa['id'], $email);
+        }
+        if (!$avisos->avisarEmpresaSinConfirmar($lead, $directorio->porId((int) $empresa['id']), time())) {
+            return $this->render($vars + ['error' => 'No se ha podido enviar el correo. Vuelve a intentarlo más tarde.']);
+        }
+        $this->app->leads()->anotarAvisoEmpresa((int) $lead['id']);
+        return $this->render($vars + ['hecho' => 'Aviso enviado a ' . $empresa['nombre_comercial'] . ' (' . $email . '). Si confirma su correo, recibirá la solicitud sola.']);
     }
 
     /** @return array{hecho?: string, error?: string, whatsapp_url?: string} */

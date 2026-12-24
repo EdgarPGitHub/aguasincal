@@ -118,14 +118,14 @@ final class Leads
         $ahora = Db::ahora();
         $modo = $cobertura['modo'];
         $duplicado = $this->buscarDuplicado($datos['telefono'], $datos['servicio']);
-        $notas = $duplicado ? 'Posible duplicado del lead #' . $duplicado . '.' : '';
+        $notas = trim(($duplicado ? 'Posible duplicado del lead #' . $duplicado . '. ' : '') . ($meta['nota'] ?? ''));
 
         $st = $this->db->prepare('INSERT INTO leads (creado, actualizado, origen, servicio, modalidad, tipo_cliente, cp, provincia,
                 municipio, personas, mensaje, nombre, telefono, email, modo, profesional_id, estado, notas,
-                consentimiento_version, pagina_origen, referrer, utm, ip_hash)
+                consentimiento_version, pagina_origen, referrer, utm, ip_hash, espera_empresa, respaldo_id)
             VALUES (:creado, :actualizado, :origen, :servicio, :modalidad, :tipo_cliente, :cp, :provincia,
                 :municipio, :personas, :mensaje, :nombre, :telefono, :email, :modo, :profesional_id, :estado, :notas,
-                :consentimiento_version, :pagina_origen, :referrer, :utm, :ip_hash)');
+                :consentimiento_version, :pagina_origen, :referrer, :utm, :ip_hash, :espera_empresa, :respaldo_id)');
         $st->execute([
             'creado' => $ahora,
             'actualizado' => $ahora,
@@ -150,14 +150,16 @@ final class Leads
             'referrer' => mb_substr((string) ($meta['referrer'] ?? ''), 0, 300),
             'utm' => empty($meta['utm']) ? '' : json_encode($meta['utm'], JSON_UNESCAPED_UNICODE),
             'ip_hash' => $meta['ip_hash'] ?? '',
+            'espera_empresa' => empty($cobertura['sin_confirmar']) ? '' : 'esperando',
+            'respaldo_id' => $meta['respaldo_id'] ?? null,
         ]);
         return (int) $this->db->lastInsertId();
     }
 
     public function obtener(int $id): ?array
     {
-        $st = $this->db->prepare('SELECT l.*, p.nombre_comercial AS profesional_nombre FROM leads l
-            LEFT JOIN profesionales p ON p.id = l.profesional_id WHERE l.id = ?');
+        $st = $this->db->prepare('SELECT l.*, p.nombre_comercial AS profesional_nombre, r.nombre_comercial AS respaldo_nombre FROM leads l
+            LEFT JOIN profesionales p ON p.id = l.profesional_id LEFT JOIN profesionales r ON r.id = l.respaldo_id WHERE l.id = ?');
         $st->execute([$id]);
         return $st->fetch() ?: null;
     }
@@ -236,6 +238,37 @@ final class Leads
         $this->db->prepare("UPDATE leads SET estado = 'enviado', motivo_invalido = '', profesional_id = ?, enviado = ?, actualizado = ? WHERE id = ?")
             ->execute([$profesionalId, $ahora, $ahora, $id]);
         $this->db->prepare('UPDATE leads SET precio = ' . self::PRECIO_EMPRESA . ' WHERE id = ?')->execute([$id]);
+    }
+
+    /** Solicitudes que esperan a que su empresa confirme el email. @return list<array> */
+    public function esperandoEmpresa(?int $empresaId = null, string $desde = ''): array
+    {
+        $st = $this->db->prepare("SELECT * FROM leads WHERE espera_empresa <> '' AND enviado IS NULL AND anonimizado IS NULL AND estado <> 'invalido'
+            AND (:empresa IS NULL OR profesional_id = :empresa) AND creado >= :desde ORDER BY id");
+        $st->bindValue('empresa', $empresaId, $empresaId === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+        $st->bindValue('desde', $desde);
+        $st->execute();
+        return $st->fetchAll();
+    }
+
+    /** Deja de esperar a la empresa ('') o anota que no confirmó a tiempo ('vencida'). */
+    public function terminarEspera(int $id, string $valor = ''): void
+    {
+        $this->db->prepare('UPDATE leads SET espera_empresa = ?, actualizado = ? WHERE id = ?')->execute([$valor, Db::ahora(), $id]);
+    }
+
+    /** La empresa elegida no confirmó: la solicitud pasa a la otra que aceptó el cliente. */
+    public function pasarARespaldo(int $id): void
+    {
+        $lead = $this->obtener($id);
+        $nota = trim($lead['notas'] . ' La pidió a ' . $lead['profesional_nombre'] . ', que no confirmó su ficha a tiempo. El cliente aceptó que pasara a ' . $lead['respaldo_nombre'] . '.');
+        $this->db->prepare("UPDATE leads SET profesional_id = respaldo_id, respaldo_id = NULL, espera_empresa = '', notas = ?, actualizado = ? WHERE id = ? AND respaldo_id IS NOT NULL")
+            ->execute([$nota, Db::ahora(), $id]);
+    }
+
+    public function anotarAvisoEmpresa(int $id): void
+    {
+        $this->db->prepare('UPDATE leads SET empresa_avisada = ?, actualizado = ? WHERE id = ?')->execute([Db::ahora(), Db::ahora(), $id]);
     }
 
     public function guardarNotas(int $id, string $notas): void

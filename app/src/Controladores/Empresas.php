@@ -342,6 +342,7 @@ final class Empresas
             'hecho' => '',
             'servicios_lista' => $this->app->servicios(),
             'radios' => Directorio::RADIOS,
+            'min_descripcion' => Directorio::MIN_DESCRIPCION_INDEXABLE,
             'provincias' => $this->app->provincias()->todas(),
         ];
         // Confirmar o guardar con el enlace recibido demuestra que el email es suyo (abrirlo no basta: los antivirus abren enlaces solos).
@@ -353,6 +354,7 @@ final class Empresas
                 $this->directorio->marcarVerificada((int) $empresa['id']);
                 $vars['empresa'] = $this->directorio->porId((int) $empresa['id']);
                 $this->app->notificaciones()->avisarTitularEmpresa($vars['empresa'], 'confirmada', time(), ['reclamada' => $reclama]);
+                $this->app->esperas()->entregar((int) $empresa['id'], time());
             }
             $vars['hecho'] = 'confirmado';
         } elseif (Http::esPost()) {
@@ -366,6 +368,7 @@ final class Empresas
                     $this->directorio->marcarVerificada((int) $empresa['id']);
                 }
                 $this->app->notificaciones()->avisarTitularEmpresa($this->directorio->porId((int) $empresa['id']), 'cambios', time(), ['reclamada' => $reclama]);
+                $this->app->esperas()->entregar((int) $empresa['id'], time());
                 $vars['hecho'] = 'guardado';
                 $vars['empresa'] = $this->directorio->porId((int) $empresa['id']);
             }
@@ -529,7 +532,7 @@ final class Empresas
 
     private function hoy(): string
     {
-        return (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Madrid')))->format('Y-m-d');
+        return Directorio::hoy();
     }
 
     /** Título para Google: con la marca solo si cabe en 65 caracteres (lo que suele mostrar sin cortar). */

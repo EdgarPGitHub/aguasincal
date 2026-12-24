@@ -22,7 +22,10 @@ final class Notificaciones
         }
         $enlaces = [];
         $caduca = $ahora + self::CADUCIDAD_ENLACES;
-        if ($lead['modo'] === 'activo' && !empty($lead['profesional_id']) && !$lead['enviado']) {
+        $esperando = ($lead['espera_empresa'] ?? '') === 'esperando';
+        if ($esperando) {
+            $enlaces['avisar_empresa'] = $this->enlaceAccion('avisar_empresa', (int) $lead['id'], $caduca);
+        } elseif ($lead['modo'] === 'activo' && !empty($lead['profesional_id']) && !$lead['enviado']) {
             $enlaces['enviar_email'] = $this->enlaceAccion('enviar_email', (int) $lead['id'], $caduca);
             $enlaces['enviar_whatsapp'] = $this->enlaceAccion('enviar_whatsapp', (int) $lead['id'], $caduca);
         }
@@ -35,7 +38,7 @@ final class Notificaciones
             $this->app->servicios()[$lead['servicio']]['formulario'] ?? $lead['servicio'],
             $lead['municipio'] !== '' ? $lead['municipio'] : $lead['cp'],
             $this->app->provincias()->nombre($lead['provincia']),
-            $lead['modo'] !== 'activo' ? 'LISTA DE ESPERA' : ($lead['enviado'] ? 'ENVIADO' : 'ACTIVO'),
+            $esperando ? 'AVISAR A LA EMPRESA' : ($lead['modo'] !== 'activo' ? 'LISTA DE ESPERA' : ($lead['enviado'] ? 'ENVIADO' : 'ACTIVO')),
         );
         // Destacada de la zona del cliente (a qué web o empresa propia le toca), si el municipio se reconoce.
         $zona = $lead['municipio'] !== ''
@@ -82,6 +85,43 @@ final class Notificaciones
         }
         $texto = $this->app->twig()->render('correo/cliente.txt.twig', ['lead' => $lead, 'profesional' => $profesional] + $this->comun());
         return $this->correo->enviar($lead['email'], 'Hemos recibido tu solicitud – AguaSinCal', $texto, (string) ($this->app->config('site')['email_publico'] ?: null));
+    }
+
+    /** Al cliente: la empresa que eligió no ha confirmado su ficha y no aceptó otra. Solo si dejó email. */
+    public function empresaNoConfirmo(array $lead, ?array $empresa): bool
+    {
+        if ($lead['email'] === '' || $empresa === null) {
+            return false;
+        }
+        $otras = $empresa['base'] ? '/empresas/' . $this->app->provincias()->slug($empresa['base']['provincia']) . '/' . $empresa['base']['slug'] . '/' : '/empresas/';
+        $texto = $this->app->twig()->render('correo/cliente-sin-respuesta.txt.twig', ['lead' => $lead, 'empresa' => $empresa, 'otras' => $this->app->url($otras)] + $this->comun());
+        return $this->correo->enviar($lead['email'], 'Tu solicitud a ' . $empresa['nombre_comercial'] . ' – AguaSinCal', $texto, (string) ($this->app->config('site')['email_publico'] ?: null));
+    }
+
+    /**
+     * Aviso a una empresa sin confirmar: hay un cliente interesado. Lleva el servicio y la zona, nunca sus datos.
+     * Lo manda el titular, uno a uno, desde el enlace del lead.
+     */
+    public function avisarEmpresaSinConfirmar(array $lead, array $empresa, int $ahora): bool
+    {
+        $asunto = 'Un cliente quiere pedir presupuesto a ' . $empresa['nombre_comercial'];
+        return $this->correo->enviar((string) $empresa['email'], $asunto, $this->textoAvisoEmpresa($lead, $empresa, $ahora), (string) ($this->app->config('site')['email_publico'] ?: null));
+    }
+
+    /** Texto de ese aviso. Sin $ahora es la muestra que ve el titular: no lleva un enlace que funcione. */
+    public function textoAvisoEmpresa(array $lead, array $empresa, ?int $ahora = null): string
+    {
+        $token = $ahora === null ? null : $this->app->firma()->firmar(
+            ['a' => 'editar_empresa', 'e' => (int) $empresa['id'], 'h' => Directorio::huellaEmail((string) $empresa['email'])],
+            $ahora + \AguaSinCal\Controladores\Empresas::CADUCIDAD_ENLACE_EDICION,
+        );
+        return $this->app->twig()->render('correo/empresa-aviso.txt.twig', [
+            'lead' => $lead,
+            'empresa' => $empresa,
+            'enlace' => $token === null ? '[enlace para confirmar su correo]' : $this->app->url('/empresas/editar/?t=' . $token),
+            'acceso' => $this->app->url('/empresas/acceso/?empresa=' . $empresa['slug']),
+            'ficha' => $this->app->url('/empresa/' . $empresa['slug'] . '/'),
+        ] + $this->comun());
     }
 
     /** Texto para reenviar el lead por WhatsApp al profesional. */

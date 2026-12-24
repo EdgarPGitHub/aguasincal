@@ -5,7 +5,10 @@
 {% if paso == 'gracias' %}
   <div class="tarjeta resultado">
     <h1>¡Solicitud recibida!</h1>
-    {% if modo == 'empresa' %}
+    {% if modo == 'aviso' %}
+      <p class="entradilla">Vamos a avisar a la empresa que has elegido. Le diremos que tiene un cliente interesado, sin darle tus datos.</p>
+      <p>Los recibirá en cuanto confirme su correo. Si nos dejaste tu email, te hemos enviado una confirmación.</p>
+    {% elseif modo == 'empresa' %}
       <p class="entradilla">Hemos recibido tu solicitud y se la haremos llegar a la empresa que has elegido. Normalmente contestan en uno o dos días laborables.</p>
       <p>Si nos dejaste tu email, te hemos enviado una confirmación.</p>
     {% elseif modo == 'activo' %}
@@ -56,13 +59,41 @@
   </form>
   </div>
 
+{% elseif paso == 'elegir' %}
+  <header class="cabecera-pagina">
+    <h1>{{ elegida.nombre_comercial }} todavía no ha confirmado su ficha</h1>
+    <p class="entradilla">No podemos asegurarte que reciba tu solicitud.{% if alternativa %} ¿Qué prefieres?{% endif %}</p>
+  </header>
+  <form class="eleccion" action="/presupuesto/" method="get">
+    <input type="hidden" name="servicio" value="{{ datos.servicio }}">
+    <input type="hidden" name="tipo" value="{{ datos.tipo_cliente }}">
+    <input type="hidden" name="cp" value="{{ datos.cp }}">
+    <input type="hidden" name="empresa" value="{{ meta.empresa }}">
+    <input type="hidden" name="origen" value="{{ meta.pagina_origen }}">
+    <input type="hidden" name="ref" value="{{ meta.referrer }}">
+    {% for campo, valor in meta.utm %}<input type="hidden" name="{{ campo }}" value="{{ valor }}">{% endfor %}
+    {% if alternativa %}
+    <button class="eleccion__opcion" type="submit" name="via" value="otra">
+      <b>Que me responda otra empresa de mi zona</b>
+      <span>{{ alternativa.nombre_comercial }}{% if alternativa.base ?? null %}, de {{ alternativa.base.nombre }}{% endif %}. Sí recibe las solicitudes.{% if (alternativa.origen ?? '') == 'propia' %} Es un servicio del equipo de AguaSinCal.{% endif %}</span>
+    </button>
+    {% endif %}
+    <button class="eleccion__opcion" type="submit" name="via" value="avisar">
+      <b>Avisar a {{ elegida.nombre_comercial }}</b>
+      <span>Le decimos que tiene un cliente interesado. Solo recibirá tus datos si confirma su correo.</span>
+    </button>
+  </form>
+  <p><a href="{{ ruta_otras }}">Prefiero ver más empresas de la zona</a></p>
+
 {% else %}
   <header class="cabecera-pagina">
     <h1>{{ servicios[datos.servicio].formulario }} en {{ provincia_nombre }}</h1>
     {% if empresa_no_disponible ?? false %}
       <p class="aviso aviso--espera">La empresa que elegiste no ofrece este servicio o ya no está disponible, así que te buscamos otro profesional.</p>
     {% endif %}
-    {% if empresa_elegida %}
+    {% if sin_confirmar %}
+      <p class="aviso aviso--espera">Avisaremos a <b>{{ profesional.nombre_comercial }}</b> de que tiene un cliente interesado. Solo recibirá tus datos si confirma su correo.</p>
+    {% elseif empresa_elegida %}
       <p class="aviso aviso--ok">Vas a pedir presupuesto a <b>{{ profesional.nombre_comercial }}</b>. Déjanos tus datos y se los haremos llegar.</p>
     {% elseif modo == 'activo' %}
       <p class="aviso aviso--ok">Tenemos un profesional verificado en tu zona{% if profesional %}: <b>{{ profesional.nombre_comercial }}</b>{% endif %}. Déjanos tus datos y te llamará con el presupuesto.</p>
@@ -81,6 +112,7 @@
     <input type="hidden" name="origen" value="{{ meta.pagina_origen }}">
     <input type="hidden" name="ref" value="{{ meta.referrer }}">
     {% if meta.empresa %}<input type="hidden" name="empresa" value="{{ meta.empresa }}">{% endif %}
+    {% if meta.via %}<input type="hidden" name="via" value="{{ meta.via }}">{% endif %}
     {% for campo, valor in meta.utm %}<input type="hidden" name="{{ campo }}" value="{{ valor }}">{% endfor %}
     <div class="trampa" aria-hidden="true"><label>No rellenes este campo <input name="web" tabindex="-1" autocomplete="off"></label></div>
 
@@ -124,7 +156,13 @@
       <span>{{ consentimiento }} <a href="/privacidad/" target="_blank" rel="noopener">Política de privacidad</a>.</span>
     </label>
     {% if errores.acepto is defined %}<em class="error">{{ errores.acepto }}</em>{% endif %}
-    <button class="boton boton--ancho" type="submit">{{ modo == 'activo' ? 'Enviar y recibir presupuesto' : 'Avisadme cuando haya profesional' }}</button>
+    {% if texto_respaldo %}
+    <label class="consentimiento">
+      <input type="checkbox" name="respaldo" value="{{ alternativa.id }}"{{ respaldo_marcado ? ' checked' }}>
+      <span><b>Opcional.</b> {{ texto_respaldo }}</span>
+    </label>
+    {% endif %}
+    <button class="boton boton--ancho" type="submit">{{ sin_confirmar ? 'Avisar a la empresa' : modo == 'activo' ? 'Enviar y recibir presupuesto' : 'Avisadme cuando haya profesional' }}</button>
     <p class="form-paso1__nota">Te llamaremos solo para esta solicitud. Sin publicidad.</p>
   </form>
   </div>

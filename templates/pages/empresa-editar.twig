@@ -29,6 +29,24 @@
     <p class="entradilla">Estado de la ficha: <b>{{ empresa.ficha == 'publicada' ? 'publicada' : 'oculta' }}</b>{% if empresa.ficha == 'publicada' %} · <a href="/empresa/{{ empresa.slug }}/">ver ficha</a>{% endif %}.</p>
   </header>
   {% endif %}
+  {#- Ficha confirmada y casi vacía: lo único que falta, a mano. El resto de datos va oculto y se cambia abajo. -#}
+  {% if empresa.verificada and empresa.ficha == 'publicada' and not errores and hecho != 'guardado' and empresa.descripcion|trim|length < min_descripcion %}
+  <form class="tarjeta completar" action="/empresas/editar/" method="post">
+    <h2>Completa tu ficha en 2 minutos</h2>
+    <p>Así los clientes saben qué haces antes de escribirte. Y con tres o cuatro frases, tu ficha también puede aparecer en Google. Es gratis.</p>
+    <input type="hidden" name="t" value="{{ token }}">
+    {% for campo in ['nombre_comercial', 'razon_social', 'municipio_ine', 'provincia', 'radio_km', 'telefono', 'web', 'google_url'] %}<input type="hidden" name="{{ campo }}" value="{{ datos[campo] ?? '' }}">{% endfor %}
+    <label class="campo"><span>Preséntate a los clientes</span>
+      <textarea name="descripcion" rows="5" maxlength="1200" required placeholder="Por ejemplo: instalamos y reparamos descalcificadores{{ empresa.base ? ' en ' ~ empresa.base.nombre : '' }} desde 2008. Trabajamos con estas marcas… Respondemos en 24 horas.">{{ empresa.descripcion }}</textarea>
+    </label>
+    <fieldset class="campo"><legend>¿Falta o sobra algún servicio?</legend>
+      <div class="opciones">
+      {% for clave, s in servicios_lista %}<label class="opcion"><input type="checkbox" name="servicios[]" value="{{ clave }}"{{ clave in empresa.servicios ? ' checked' }}> {{ s.nombre }}</label>{% endfor %}
+      </div>
+    </fieldset>
+    <button class="boton boton--ancho" type="submit">Guardar mi ficha</button>
+  </form>
+  {% endif %}
   {% if errores %}<p class="aviso aviso--error" role="alert">No se han guardado los cambios. Revisa los campos marcados.</p>{% endif %}
   <details class="tarjeta editar-ficha"{{ errores or (empresa.verificada and not hecho and not pendiente) ? ' open' }}>
     <summary>Revisar o cambiar los datos de la ficha</summary>

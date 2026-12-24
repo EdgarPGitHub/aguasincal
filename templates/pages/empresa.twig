@@ -19,7 +19,7 @@
     </dl>
     {% endif %}
     <p class="nota">
-      {% if e.origen == 'auto' and not e.verificada %}Ficha creada por AguaSinCal con datos públicos de la empresa. <a href="/empresas/acceso/?empresa={{ e.slug|url_encode }}">¿Es tu empresa? Gestiona la ficha</a>.
+      {% if e.origen == 'auto' and not e.verificada %}Ficha creada por AguaSinCal con datos públicos de la empresa. <a href="/empresas/acceso/?empresa={{ e.slug|url_encode }}">¿Es tu empresa? Confírmala y complétala gratis</a>.
       {% else %}<a href="/empresas/acceso/?empresa={{ e.slug|url_encode }}">¿Es tu empresa? Edita la ficha</a>.{% endif %}
     </p>
     {% if ruta_municipio %}<p><a href="{{ ruta_municipio }}">Más empresas en {{ e.base.nombre }} y alrededores</a></p>{% endif %}
@@ -27,7 +27,11 @@
   <aside class="columnas__lateral">
     <div class="tarjeta pegajosa">
       <h2 class="lateral__titulo">Pide presupuesto a {{ e.nombre_comercial }}</h2>
+      {% if e.verificada or e.envio_automatico %}
       <p>Gratis y sin compromiso. Te contestará la empresa.</p>
+      {% else %}
+      <p>Gratis y sin compromiso. Esta empresa todavía no ha confirmado su ficha: antes de enviar nada podrás elegir si la avisamos o si te responde otra de la zona.</p>
+      {% endif %}
       <div class="empresa__acciones empresa__acciones--columna">
         {% include 'components/empresa-acciones.twig' with {e: e} only %}
       </div>

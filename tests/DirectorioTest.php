@@ -259,6 +259,127 @@ final class DirectorioTest extends TestCase
         unlink($csv);
     }
 
+    /** Una empresa sin confirmar en Terrassa, otra confirmada y una solicitud que espera a la primera. */
+    private function espera(bool $conRespaldo): array
+    {
+        $app = $this->app();
+        $d = $app->directorio();
+        $sin = $this->publicar($app, ['nombre_comercial' => 'Sin Confirmar', 'municipio' => 'Terrassa']);
+        $d->asignarEmail($sin, '');
+        $otra = $this->publicar($app, ['nombre_comercial' => 'La Otra', 'municipio' => 'Sabadell', 'email' => 'otra@ejemplo.test']);
+        $d->marcarVerificada($otra);
+        $leads = $app->leads();
+        [$datos] = $leads->validarPaso2(['servicio' => 'descalcificadores', 'tipo' => 'particular', 'cp' => '08221', 'nombre' => 'Ana Cliente', 'telefono' => '612345678', 'email' => 'ana@ejemplo.test', 'acepto' => '1']);
+        $id = $leads->crear($datos, ['modo' => 'activo', 'profesional' => $d->porId($sin), 'sin_confirmar' => true], ['respaldo_id' => $conRespaldo ? $otra : null]);
+        return [$app, $sin, $otra, $id];
+    }
+
+    private function correosPara(string $email): string
+    {
+        return implode("\n", array_filter(array_map('file_get_contents', $this->correos()), fn ($c) => str_contains($c, 'To: ' . $email)));
+    }
+
+    public function testSiLaEmpresaNoHaConfirmadoElClienteElige(): void
+    {
+        [$app, $sin] = $this->espera(false);
+        $slug = $app->directorio()->porId($sin)['slug'];
+        $pedir = function (array $get) use ($app, $slug): string {
+            $_GET = $get + ['servicio' => 'descalcificadores', 'cp' => '08221', 'tipo' => 'particular', 'empresa' => $slug];
+            $_SERVER['REQUEST_METHOD'] = 'GET';
+            $html = (new \AguaSinCal\Controladores\Presupuesto($app))->manejar();
+            $_GET = [];
+            return $html;
+        };
+        $html = $pedir([]);
+        $this->assertStringContainsString('Sin Confirmar todavía no ha confirmado su ficha', $html);
+        $this->assertStringContainsString('La Otra, de Sabadell', $html);
+        $this->assertStringNotContainsString('name="telefono"', $html, 'Aún no se piden datos');
+
+        $html = $pedir(['via' => 'avisar']);
+        $this->assertStringContainsString('los comunique a Sin Confirmar solo si confirma su correo', $html);
+        $this->assertStringContainsString('acepto que paséis mi solicitud a La Otra', $html);
+        $this->assertStringContainsString('name="via" value="avisar"', $html);
+
+        $html = $pedir(['via' => 'otra']);
+        $this->assertStringContainsString('Vas a pedir presupuesto a <b>La Otra</b>', $html);
+
+        $html = $pedir(['cp' => '46001']);
+        $this->assertStringNotContainsString('Que me responda otra empresa', $html, 'En otra provincia no hay a quién proponer');
+        $app->directorio()->marcarVerificada($sin);
+        $this->assertStringContainsString('Vas a pedir presupuesto a <b>Sin Confirmar</b>', $pedir([]));
+    }
+
+    public function testElAvisoALaEmpresaNoLlevaDatosDelClienteYAlConfirmarLosRecibe(): void
+    {
+        [$app, $sin,, $id] = $this->espera(true);
+        $app->notificaciones()->avisarTitular($app->leads()->obtener($id), time());
+        $aviso = $this->correosPara('titular@ejemplo.test');
+        $this->assertStringContainsString('AVISAR A LA EMPRESA', $aviso);
+        $this->assertStringNotContainsString('Enviar al profesional por email', $aviso);
+
+        $token = $app->firma()->firmar(['a' => 'avisar_empresa', 'l' => $id], time() + 3600);
+        $accion = function (string $metodo, array $post = []) use ($app, $token): string {
+            $_SERVER['REQUEST_METHOD'] = $metodo;
+            $_GET = ['t' => $token];
+            $_POST = $metodo === 'POST' ? ['t' => $token] + $post : [];
+            $html = (new \AguaSinCal\Controladores\Accion($app))->manejar();
+            $_GET = $_POST = [];
+            $_SERVER['REQUEST_METHOD'] = 'GET';
+            return $html;
+        };
+        $this->assertStringContainsString('Esto es lo que recibirá', $accion('GET'));
+        $this->assertStringContainsString('Escribe un correo válido', $accion('POST', ['email' => 'no']));
+        $this->assertStringContainsString('Aviso enviado a Sin Confirmar', $accion('POST', ['email' => 'info@sin.test']));
+        $correo = $this->correosPara('info@sin.test');
+        $this->assertStringNotContainsString('Ana', $correo);
+        $this->assertStringNotContainsString('612345678', $correo);
+        $this->assertNull($app->leads()->obtener($id)['enviado']);
+
+        $html = $this->editar($app, $sin, ['accion' => 'confirmar']);
+        $this->assertStringContainsString('Completa tu ficha en 2 minutos', $html);
+        preg_match_all('/<input type="hidden" name="(\w+)" value="([^"]*)">/', explode('</form>', explode('completar"', $html)[1])[0], $m);
+        $campos = array_diff_key(array_combine($m[1], $m[2]), ['t' => 1]);
+        $html = $this->editar($app, $sin, ['descripcion' => str_repeat('Instalamos equipos. ', 8), 'servicios' => ['descalcificadores']] + $campos);
+        $this->assertStringContainsString('✓ Cambios guardados', $html, 'El formulario corto basta para guardar');
+        $this->assertStringNotContainsString('Completa tu ficha en 2 minutos', $html);
+        $this->assertTrue(Directorio::indexable($app->directorio()->porId($sin)));
+        $this->assertStringContainsString('612345678', $this->correosPara('info@sin.test'));
+        $lead = $app->leads()->obtener($id);
+        $this->assertSame('enviado', $lead['estado']);
+        $this->assertSame('', $lead['espera_empresa']);
+        $this->assertSame(0, $app->esperas()->revisar(time() + 10 * 86400), 'Ya no pasa a la otra');
+        $this->assertStringContainsString('Ya no hace falta avisar', $accion('GET'));
+    }
+
+    public function testSiNoConfirmaPasaALaQueAceptoElCliente(): void
+    {
+        [$app,, $otra, $id] = $this->espera(true);
+        $this->assertSame(0, $app->esperas()->revisar(time() + 3600), 'Todavía no han pasado los días');
+        $this->assertSame(1, $app->esperas()->revisar(time() + 5 * 86400));
+        $lead = $app->leads()->obtener($id);
+        $this->assertSame($otra, (int) $lead['profesional_id']);
+        $this->assertSame('enviado', $lead['estado']);
+        $this->assertStringContainsString('612345678', $this->correosPara('otra@ejemplo.test'));
+        $this->assertStringContainsString('La Otra', $this->correosPara('ana@ejemplo.test'));
+        $this->assertSame(0, $app->esperas()->revisar(time() + 6 * 86400));
+    }
+
+    public function testSiNoConfirmaYNoAceptoOtraNadieRecibeSusDatos(): void
+    {
+        [$app,,, $id] = $this->espera(false);
+        $this->assertSame(1, $app->esperas()->revisar(time() + 5 * 86400));
+        $this->assertSame('', $this->correosPara('otra@ejemplo.test'));
+        $this->assertStringContainsString('no le hemos pasado tus datos', quoted_printable_decode($this->correosPara('ana@ejemplo.test')));
+        $this->assertSame('vencida', $app->leads()->obtener($id)['espera_empresa']);
+        $this->assertSame(0, $app->esperas()->revisar(time() + 6 * 86400), 'Solo se le avisa una vez');
+    }
+
+    public function testLosDosDiasSonLaborables(): void
+    {
+        $this->assertSame('2026-12-29T10:00:00+00:00', gmdate('c', \AguaSinCal\Esperas::vence('2026-12-25T10:00:00Z')), 'De viernes a martes');
+        $this->assertSame('2026-12-24T10:00:00+00:00', gmdate('c', \AguaSinCal\Esperas::vence('2026-12-22T10:00:00Z')));
+    }
+
     public function testUnCsvMalFormadoNoDejaTransaccionesAbiertas(): void
     {
         $app = $this->app();

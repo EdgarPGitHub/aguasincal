@@ -145,6 +145,23 @@ final class Directorio
     }
 
     /**
+     * Otra empresa para quien ha elegido una que no ha confirmado su email: la primera de su municipio (destacadas
+     * delante y luego por cercanía) que ofrece el servicio y sí recibe las solicitudes. Null si no hay ninguna.
+     */
+    public function alternativa(array $empresa, string $provincia, string $servicio, string $hoy): ?array
+    {
+        if ($empresa['base'] === null || $empresa['base']['provincia'] !== $provincia) {
+            return null;
+        }
+        foreach ($this->para($empresa['base'], $hoy, $servicio) as $e) {
+            if ((int) $e['id'] !== (int) $empresa['id'] && $e['verificada'] && $e['email'] !== '') {
+                return $e;
+            }
+        }
+        return null;
+    }
+
+    /**
      * Municipios donde tienen su base las empresas publicadas, por provincia (para el índice del directorio).
      * @return array<string, list<array{m: array, n: int}>>
      */
@@ -166,6 +183,12 @@ final class Directorio
         }
         ksort($porProvincia);
         return $porProvincia;
+    }
+
+    /** Fecha de hoy en España (AAAA-MM-DD), para saber qué destacadas siguen vigentes. */
+    public static function hoy(): string
+    {
+        return (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Madrid')))->format('Y-m-d');
     }
 
     public static function destacada(array $e, string $hoy): bool

@@ -5,6 +5,7 @@ namespace AguaSinCal\Controladores;
 
 use AguaSinCal\App;
 use AguaSinCal\Consentimiento;
+use AguaSinCal\Directorio;
 use AguaSinCal\Http;
 use AguaSinCal\Leads;
 
@@ -12,6 +13,7 @@ use AguaSinCal\Leads;
  * /presupuesto/ — formulario en 2 pasos.
  * Paso 1 (servicio, CP, tipo) puede venir de cualquier página estática por GET.
  * Paso 2 muestra el texto legal correcto según la cobertura de la provincia antes de enviar.
+ * Entre los dos, si se ha elegido una empresa que aún no ha confirmado su email, se pregunta qué prefiere (paso «elegir»).
  */
 final class Presupuesto
 {
@@ -31,7 +33,7 @@ final class Presupuesto
         }
         $q = $_GET;
         if (isset($q['ok'])) {
-            return $this->render('gracias', ['modo' => in_array($q['m'] ?? '', ['activo', 'empresa'], true) ? $q['m'] : 'espera']);
+            return $this->render('gracias', ['modo' => in_array($q['m'] ?? '', ['activo', 'empresa', 'aviso'], true) ? $q['m'] : 'espera']);
         }
         if (isset($q['cambiar'])) {
             $datos = ['servicio' => (string) ($q['servicio'] ?? ''), 'cp' => '', 'tipo_cliente' => (string) ($q['tipo'] ?? 'particular')];
@@ -86,7 +88,10 @@ final class Presupuesto
         }
 
         $cobertura = $this->resolver($datos, $meta);
-        $version = Consentimiento::version($cobertura['modo'], $cobertura['profesional']);
+        if ($cobertura['elegir']) {
+            return $this->paso2($datos, [], $meta, $ahora);
+        }
+        $version = Consentimiento::version($cobertura['consentimiento'], $cobertura['profesional']);
         if (!$errores && ($in['consentimiento_version'] ?? '') !== $version) {
             $errores['acepto'] = 'La disponibilidad en tu zona ha cambiado. Lee el nuevo texto y vuelve a marcar la casilla.';
         }
@@ -94,8 +99,13 @@ final class Presupuesto
             return $this->paso2($datos, $errores, $meta, $ahora);
         }
 
+        // Casilla opcional: solo cuenta si la otra empresa sigue siendo la que se le enseñó.
+        $respaldo = $cobertura['sin_confirmar'] && $cobertura['alternativa'] !== null
+            && (string) ($in['respaldo'] ?? '') === (string) $cobertura['alternativa']['id'] ? (int) $cobertura['alternativa']['id'] : null;
         $id = $leads->crear($datos, $cobertura, $meta + [
-            'consentimiento_version' => $version,
+            'respaldo_id' => $respaldo,
+            'nota' => $cobertura['cambio'] ? 'Venía de la ficha de ' . $cobertura['elegida']['nombre_comercial'] . ', que no ha confirmado su email, y prefirió esta empresa.' : '',
+            'consentimiento_version' => $version . ($respaldo !== null ? '-r' . $respaldo : ''),
             'ip_hash' => $ipHash,
             'origen' => 'web',
         ]);
@@ -110,29 +120,60 @@ final class Presupuesto
         $notificaciones->avisarTitular($lead, $ahora);
         $notificaciones->confirmarCliente($lead, $cobertura['profesional']);
 
-        Http::redirigir('/presupuesto/?ok=1&m=' . ($cobertura['empresa'] ? 'empresa' : $cobertura['modo']));
+        Http::redirigir('/presupuesto/?ok=1&m=' . ($cobertura['sin_confirmar'] ? 'aviso' : ($cobertura['empresa'] ? 'empresa' : $cobertura['modo'])));
     }
 
     /**
      * Quién atenderá la solicitud: la empresa elegida en el directorio (si está publicada) o, si no,
      * el profesional que cubre la provincia y el servicio.
-     * @return array{modo: string, profesional: ?array, empresa: bool}
+     * Si la empresa elegida no ha confirmado su email, decide el cliente (via): avisarla o que le responda otra.
+     * @return array{modo: string, profesional: ?array, empresa: bool, consentimiento: string, elegir: bool,
+     *   sin_confirmar: bool, cambio: bool, elegida: ?array, alternativa: ?array}
      */
     private function resolver(array $datos, array $meta): array
     {
         $servicioRuta = Leads::servicioEfectivo($datos['servicio'], $datos['tipo_cliente']);
         $empresa = $meta['empresa'] !== '' ? $this->app->directorio()->publicada($meta['empresa']) : null;
         // Solo si esa empresa ofrece el servicio pedido; si no, se busca profesional como siempre (y se avisa).
-        if ($empresa !== null && in_array($servicioRuta, $empresa['servicios'], true)) {
-            return ['modo' => 'activo', 'profesional' => $empresa, 'empresa' => true];
+        $base = ['elegir' => false, 'sin_confirmar' => false, 'cambio' => false, 'elegida' => $empresa, 'alternativa' => null];
+        if ($empresa === null || !in_array($servicioRuta, $empresa['servicios'], true)) {
+            $cobertura = $this->app->cobertura()->resolver($datos['provincia'], $servicioRuta);
+            return $cobertura + ['empresa' => false, 'consentimiento' => $cobertura['modo']] + $base;
         }
-        return $this->app->cobertura()->resolver($datos['provincia'], $servicioRuta) + ['empresa' => false];
+        $normal = ['modo' => 'activo', 'profesional' => $empresa, 'empresa' => true, 'consentimiento' => 'activo'] + $base;
+        if ($empresa['verificada'] || $empresa['envio_automatico']) {
+            return $normal;
+        }
+        $otra = $this->alternativa($empresa, $datos['provincia'], $servicioRuta);
+        if ($meta['via'] === 'otra' && $otra !== null) {
+            return ['profesional' => $otra, 'cambio' => true] + $normal;
+        }
+        return ['consentimiento' => 'aviso', 'elegir' => $meta['via'] !== 'avisar', 'sin_confirmar' => true, 'alternativa' => $otra] + $normal;
+    }
+
+    /** Otra empresa de la zona que sí recibe las solicitudes: del directorio o, si no hay, la que cubre la provincia. */
+    private function alternativa(array $empresa, string $provincia, string $servicio): ?array
+    {
+        $otra = $this->app->directorio()->alternativa($empresa, $provincia, $servicio, Directorio::hoy())
+            ?? $this->app->cobertura()->resolver($provincia, $servicio)['profesional'];
+        return $otra !== null && (int) $otra['id'] !== (int) $empresa['id'] ? $otra : null;
     }
 
     private function paso2(array $datos, array $errores, array $meta, int $ahora): string
     {
         $cobertura = $this->resolver($datos, $meta);
         $nombreSitio = $this->app->config('site')['nombre'];
+        if ($cobertura['elegir']) {
+            $base = $cobertura['elegida']['base'];
+            return $this->render('elegir', [
+                'datos' => $datos,
+                'errores' => [],
+                'meta' => $meta,
+                'elegida' => $cobertura['elegida'],
+                'alternativa' => $cobertura['alternativa'],
+                'ruta_otras' => $base ? '/empresas/' . $this->app->provincias()->slug($base['provincia']) . '/' . $base['slug'] . '/' : '/empresas/',
+            ]);
+        }
         return $this->render('paso2', [
             'datos' => $datos,
             'errores' => $errores,
@@ -140,9 +181,13 @@ final class Presupuesto
             'modo' => $cobertura['modo'],
             'profesional' => $cobertura['profesional'],
             'empresa_elegida' => $cobertura['empresa'],
+            'sin_confirmar' => $cobertura['sin_confirmar'],
+            'alternativa' => $cobertura['alternativa'],
+            'texto_respaldo' => $cobertura['sin_confirmar'] && $cobertura['alternativa'] !== null ? Consentimiento::textoRespaldo($cobertura['profesional'], $cobertura['alternativa']) : '',
+            'respaldo_marcado' => (string) ($_POST['respaldo'] ?? '') !== '',
             'provincia_nombre' => $this->app->provincias()->nombre($datos['provincia']),
-            'consentimiento' => Consentimiento::texto($cobertura['modo'], $cobertura['profesional'], $nombreSitio),
-            'consentimiento_version' => Consentimiento::version($cobertura['modo'], $cobertura['profesional']),
+            'consentimiento' => Consentimiento::texto($cobertura['consentimiento'], $cobertura['profesional'], $nombreSitio),
+            'consentimiento_version' => Consentimiento::version($cobertura['consentimiento'], $cobertura['profesional']),
             'empresa_no_disponible' => $meta['empresa'] !== '' && !$cobertura['empresa'],
             'token' => $this->app->tokenFormulario()->emitir($ahora),
         ]);
@@ -165,6 +210,7 @@ final class Presupuesto
             : '';
         return [
             'empresa' => is_string($in['empresa'] ?? null) && preg_match('/^[a-z0-9-]{1,90}$/', $in['empresa']) ? $in['empresa'] : '',
+            'via' => in_array($in['via'] ?? '', ['otra', 'avisar'], true) ? $in['via'] : '',
             'pagina_origen' => Http::rutaInterna((string) ($in['origen'] ?? '')),
             'referrer' => mb_substr($referrer, 0, 300),
             'utm' => $utm,

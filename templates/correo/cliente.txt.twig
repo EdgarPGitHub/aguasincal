@@ -3,7 +3,15 @@ Hola, {{ lead.nombre }}:
 
 Hemos recibido tu solicitud de {{ (servicios[lead.servicio].formulario ?? lead.servicio)|lower }} (CP {{ lead.cp }}).
 
-{% if lead.modo == 'activo' %}
+{% if lead.espera_empresa == 'esperando' %}
+{{ profesional.nombre_comercial }} todavía no ha confirmado su ficha en nuestro directorio. Vamos a avisarle de que tiene un cliente interesado, sin darle tus datos. Los recibirá en cuanto confirme su correo.
+
+{% if lead.respaldo_nombre %}
+Si no lo hace en 2 días laborables, pasaremos tu solicitud a {{ lead.respaldo_nombre }}, como nos has pedido, y te lo diremos.
+{% else %}
+Si no lo hace en 2 días laborables, te escribiremos para decírtelo. No daremos tus datos a ninguna otra empresa.
+{% endif %}
+{% elseif lead.modo == 'activo' %}
 Te llamará {{ profesional.nombre_comercial ?? 'un profesional verificado de tu zona' }} para preparar el presupuesto, normalmente en menos de 24 horas laborables. Es gratis y sin compromiso.
 {% else %}
 Ahora mismo no tenemos un profesional verificado en tu zona para este servicio. Te avisaremos en cuanto lo tengamos y, solo si nos lo confirmas, le pasaremos tu solicitud.

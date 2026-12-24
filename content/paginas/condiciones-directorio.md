@@ -23,7 +23,7 @@ Quien da de alta una ficha declara que representa a la empresa y que los datos s
 
 ## Solicitudes de clientes
 
-Cuando un cliente pide presupuesto desde una ficha, acepta que comuniquemos sus datos a esa empresa para que le conteste. La empresa se compromete a usarlos solo para atender esa solicitud y a cumplir la normativa de protección de datos. El presupuesto, la venta, la instalación y la garantía son responsabilidad de la empresa.
+Cuando un cliente pide presupuesto desde una ficha, acepta que comuniquemos sus datos a esa empresa para que le conteste. Si la empresa todavía no ha confirmado su correo, se lo decimos al cliente y puede elegir entre que la avisemos o que le responda otra empresa de la zona. En el aviso no van los datos del cliente: la empresa los recibe cuando confirma su correo. La empresa se compromete a usarlos solo para atender esa solicitud y a cumplir la normativa de protección de datos. El presupuesto, la venta, la instalación y la garantía son responsabilidad de la empresa.
 
 ## Orden y contenido
 

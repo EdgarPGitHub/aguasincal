@@ -28,6 +28,7 @@ Cuando pides presupuesto: servicio, código postal, municipio (opcional), tipo d
 ## A quién se comunican tus datos
 
 - **Al profesional colaborador** que atiende tu provincia y el servicio que pides. Su nombre aparece en el formulario **antes** de que envíes tus datos. Él será responsable del tratamiento que haga para preparar el presupuesto.
+- **A la empresa que elijas en el directorio.** Si todavía no ha confirmado su correo, primero la avisamos de que tiene un cliente interesado, sin darle tus datos, y solo los recibe si lo confirma. Si marcas la casilla opcional y no confirma en 2 días laborables, los pasamos a la otra empresa que aparece en ella.
 - **Si estás en lista de espera**, no comunicamos tus datos a nadie sin volver a pedirte permiso.
 - **Proveedor de alojamiento** de la web y de sus buzones de correo, con el que tenemos contrato de encargo de tratamiento y que aloja los datos en la Unión Europea.
 - **Google (Gmail).** Los avisos y las copias de las solicitudes que llegan a nuestros buzones se reenvían a una cuenta de Gmail, desde la que los atendemos.
@@ -43,6 +44,17 @@ Al usar Gmail, Google puede tratar esos correos en Estados Unidos. Google LLC es
 - Solicitudes enviadas a un profesional: **24 meses**, para atender reclamaciones y la facturación con el profesional. Después se anonimizan.
 - Lista de espera: **12 meses**. Después se anonimizan.
 - Si nos pides que los borremos antes, lo hacemos.
+
+## Empresas del directorio
+
+Esta parte es para las empresas y los autónomos que aparecen en nuestro [directorio](/empresas/).
+
+- **Qué datos tratamos:** nombre, municipio, servicios, web, teléfono y correo de contacto. El correo no se publica.
+- **De dónde salen:** de la web de cada empresa y de su perfil público de Google, o de la propia empresa si gestiona su ficha.
+- **Para qué:** para que los visitantes encuentren empresas de tratamiento de agua cerca de casa, y para avisar a la empresa de su ficha o de que un cliente le pide presupuesto.
+- **Base legal:** nuestro interés legítimo en informar sobre las empresas del sector (art. 6.1.f RGPD y art. 19 de la Ley Orgánica 3/2018).
+- **Cuánto tiempo:** mientras la ficha esté publicada. Si pides la baja, la retiramos y guardamos solo lo necesario para no volver a publicarla.
+- **Cómo corregirla o retirarla:** desde el enlace «¿Es tu empresa?» de la ficha o escribiendo a %titular.email%. No hace falta dar explicaciones.
 
 ## Tus derechos
 

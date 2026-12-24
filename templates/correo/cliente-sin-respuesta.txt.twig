@@ -1,0 +1,13 @@
+{% autoescape false %}
+Hola, {{ lead.nombre }}:
+
+Pediste presupuesto a {{ empresa.nombre_comercial }} y todavía no ha confirmado su ficha, así que no le hemos pasado tus datos. Tampoco se los hemos dado a nadie más.
+
+Si quieres, puedes pedírselo a otra empresa de tu zona:
+{{ otras }}
+
+Si {{ empresa.nombre_comercial }} confirma su ficha en las próximas semanas, le pasaremos tu solicitud. Si ya no la necesitas o quieres que borremos tus datos, responde a este email.
+
+Gracias,
+{{ site.nombre }} · {{ site.url }}
+{% endautoescape %}

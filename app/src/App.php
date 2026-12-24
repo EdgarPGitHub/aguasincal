@@ -211,6 +211,11 @@ final class App
         return new Cobertura($this->db(), $this->servicios());
     }
 
+    public function esperas(): Esperas
+    {
+        return new Esperas($this);
+    }
+
     public function leads(): Leads
     {
         return new Leads($this->db(), $this->provincias(), $this->servicios());

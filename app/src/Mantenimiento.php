@@ -10,6 +10,7 @@ use PDO;
  *  1. Copia de seguridad de la base de datos en datos/backups (se conservan 14 días).
  *  2. Anonimización de leads antiguos (24 meses; lista de espera 12 meses).
  *  3. Purga de los registros de límite de intentos.
+ *  4. Solicitudes a empresas que no han confirmado su email a tiempo (ver Esperas).
  *
  * siToca() se llama al final de cada petición PHP y solo trabaja una vez cada 24 h.
  * scripts/cron-diario.php sigue disponible por si se prefiere un cron del hosting.
@@ -61,7 +62,7 @@ final class Mantenimiento
         }
     }
 
-    /** @return array{copia: string, anonimizados: int, intentos_purgados: int} */
+    /** @return array{copia: string, anonimizados: int, intentos_purgados: int, esperas: int} */
     public function ejecutar(int $ahora): array
     {
         $db = $this->app->db();
@@ -88,6 +89,7 @@ final class Mantenimiento
             'copia' => basename($copia),
             'anonimizados' => $this->app->leads()->anonimizarAntiguos($ahora),
             'intentos_purgados' => $this->app->limitador()->purgar($ahora - 86400),
+            'esperas' => $this->app->esperas()->revisar($ahora),
         ];
     }
 }

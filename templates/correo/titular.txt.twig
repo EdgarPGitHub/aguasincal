@@ -1,5 +1,5 @@
 {% autoescape false %}
-NUEVO LEAD #{{ lead.id }} · {{ lead.modo != 'activo' ? 'LISTA DE ESPERA' : (lead.enviado ? 'ENVIADO' : 'ZONA ACTIVA') }}
+NUEVO LEAD #{{ lead.id }} · {{ lead.espera_empresa == 'esperando' ? 'AVISAR A LA EMPRESA' : lead.modo != 'activo' ? 'LISTA DE ESPERA' : (lead.enviado ? 'ENVIADO' : 'ZONA ACTIVA') }}
 
 Servicio:   {{ servicios[lead.servicio].formulario ?? lead.servicio }}{% if lead.modalidad %} ({{ modalidades[lead.modalidad] ?? lead.modalidad }}){% endif %}
 
@@ -16,7 +16,13 @@ Mensaje:    {{ lead.mensaje ?: '-' }}
 Página:     {{ lead.pagina_origen ?: '-' }}
 {% if lead.notas %}Nota:       {{ lead.notas }}
 {% endif %}
-{% if lead.modo == 'activo' and lead.enviado %}
+{% if lead.espera_empresa == 'esperando' %}
+Ha pedido presupuesto a {{ lead.profesional_nombre }}, que no ha confirmado su email. No tiene los datos del cliente.
+Si no confirma en 2 días laborables, {{ lead.respaldo_nombre ? 'la solicitud pasa sola a ' ~ lead.respaldo_nombre ~ ' (el cliente lo ha aceptado).' : 'se lo decimos al cliente si dejó email. No ha aceptado que pase a otra empresa.' }}
+
+ACCIONES (cada enlace pide confirmación):
+- Avisar a la empresa (verás el correo antes de enviarlo): {{ enlaces.avisar_empresa }}
+{% elseif lead.modo == 'activo' and lead.enviado %}
 YA ENVIADO a {{ lead.profesional_nombre ?? '-' }} el {{ lead.enviado|date('d/m/Y H:i', 'Europe/Madrid') }}. No tienes que hacer nada.
 
 ACCIONES (cada enlace pide confirmación):

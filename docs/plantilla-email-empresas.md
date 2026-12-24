@@ -15,8 +15,10 @@ Te escribo de AguaSinCal, una web con información sobre el agua del grifo: la d
 En el directorio hemos incluido a [Empresa], con su nombre, su municipio y los servicios que anuncia. Es gratuito. Podéis verla aquí:
 [enlace a la ficha]
 
-Desde el directorio, los visitantes pueden pedir presupuesto. Para poder pasaros esas solicitudes necesitamos que confirméis a qué correo queréis recibirlas. Es sencillo, y ahí mismo podéis corregir la ficha o añadir una descripción:
+Desde el directorio, los visitantes pueden pedir presupuesto. Para poder pasaros esas solicitudes necesitamos que confirméis a qué correo queréis recibirlas. Es sencillo:
 [enlace para confirmar]
+
+Ahí mismo podéis completar la ficha en un par de minutos: qué hacéis, en qué zona y con qué marcas. Así los clientes saben mejor qué ofrecéis.
 
 Si preferís no aparecer, respondednos «retirar» y quitamos la ficha.
 

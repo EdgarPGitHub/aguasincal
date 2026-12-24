@@ -1,0 +1,24 @@
+{% autoescape false %}
+Hola:
+
+Una persona ha pedido presupuesto a {{ empresa.nombre_comercial }} desde AguaSinCal, una web con información sobre el agua del grifo y un directorio de empresas de tratamiento de agua.
+
+Pide:  {{ servicios[lead.servicio].formulario ?? lead.servicio }}
+Zona:  {{ lead.municipio ? lead.municipio ~ ' (' ~ (provincias[lead.provincia].nombre ?? '') ~ ')' : (provincias[lead.provincia].nombre ?? lead.provincia) }}
+
+Para poder pasaros sus datos necesitamos que confirméis que este es el correo donde queréis recibir las solicitudes. Es gratis y basta con pulsar un botón:
+{{ enlace }}
+
+El enlace vale 3 días. Si ha caducado, podéis pedir otro aquí:
+{{ acceso }}
+
+Vuestra ficha es esta: {{ ficha }}
+Al confirmar el correo podéis completarla en un par de minutos: qué hacéis, en qué zona y con qué marcas. Así los clientes saben mejor qué ofrecéis.
+
+Si preferís no aparecer, respondednos «retirar» y la quitamos.
+
+Un saludo,
+{{ site.nombre }} · {{ site.url }}
+
+Los datos de la ficha salen de vuestra web y de vuestro perfil público de Google, y solo los usamos para el directorio. Podéis pedir que los corrijamos o los borremos respondiendo a este correo. Más información: {{ site.url }}/privacidad/
+{% endautoescape %}
