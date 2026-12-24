@@ -100,6 +100,21 @@ final class AppTest extends TestCase
         }
     }
 
+    public function testCadaImagenLlevaSuVersion(): void
+    {
+        $raiz = dirname(__DIR__);
+        $app = new App($raiz, sys_get_temp_dir(), []);
+        $una = \AguaSinCal\Vista::versionImagen($app, 'img/inicio.jpg');
+        $this->assertSame(substr((string) sha1_file("$raiz/assets/img/inicio.jpg"), 0, 10), $una);
+        $this->assertNotSame($una, \AguaSinCal\Vista::versionImagen($app, '/img/empresas.jpg'));
+        foreach (['css/estilos.css', 'img/no-existe.jpg', 'img/../css/estilos.css'] as $otra) {
+            $this->assertNull(\AguaSinCal\Vista::versionImagen($app, $otra), $otra);
+        }
+        // Los estilos siguen con la versión común.
+        $html = \AguaSinCal\Vista::crear($app, null, ['version_assets' => 'comun'])->createTemplate("{{ asset('css/estilos.css') }} {{ asset('img/inicio.jpg') }}")->render();
+        $this->assertSame("/assets/css/estilos.css?v=comun /assets/img/inicio.jpg?v=$una", $html);
+    }
+
     public function testCadaPaginaTieneSuIlustracion(): void
     {
         $de = fn (string $ruta, ?float $fh = null) => \AguaSinCal\Imagenes::dePagina($ruta, $fh)['nombre'];

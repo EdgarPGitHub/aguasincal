@@ -50,7 +50,7 @@ final class Vista
             $twig->addGlobal($nombre, $valor);
         }
 
-        $twig->addFunction(new TwigFunction('asset', fn (string $ruta): string => '/assets/' . ltrim($ruta, '/') . '?v=' . $version));
+        $twig->addFunction(new TwigFunction('asset', fn (string $ruta): string => '/assets/' . ltrim($ruta, '/') . '?v=' . (self::versionImagen($app, $ruta) ?? $version)));
         $twig->addFunction(new TwigFunction('url_abs', fn (string $ruta = '/'): string => rtrim($site['url'], '/') . $ruta));
         $twig->addFunction(new TwigFunction('imagen_pagina', [Imagenes::class, 'dePagina']));
         $twig->addFunction(new TwigFunction('dureza', [Agua::class, 'categoria']));
@@ -95,7 +95,27 @@ final class Vista
             . $usuario . ' [arroba] ' . $dominio . '</span>';
     }
 
-    /** Versión de los assets: la escribe el generador en _build.json junto a la web publicada. */
+    /**
+     * Cada imagen lleva su propia versión: con una común, añadir una cambiaba todas las páginas y había que volver a
+     * subir la web entera. Da null si no es una imagen de assets/img o no se encuentra.
+     */
+    public static function versionImagen(App $app, string $ruta): ?string
+    {
+        static $versiones = [];
+        $ruta = ltrim($ruta, '/');
+        if (!preg_match('#^img/[a-z0-9-]+\.(jpg|webp)$#D', $ruta)) {
+            return null;
+        }
+        foreach ([defined('AGUASINCAL_PUBLICA') ? (string) constant('AGUASINCAL_PUBLICA') : '', $app->raiz] as $dir) {
+            $archivo = $dir . '/assets/' . $ruta;
+            if ($dir !== '' && (isset($versiones[$archivo]) || is_file($archivo))) {
+                return $versiones[$archivo] ??= substr((string) sha1_file($archivo), 0, 10);
+            }
+        }
+        return null;
+    }
+
+    /** Versión de los estilos y el JavaScript: la escribe el generador en _build.json junto a la web publicada. */
     private static function versionAssets(App $app): string
     {
         $publica = defined('AGUASINCAL_PUBLICA') ? (string) constant('AGUASINCAL_PUBLICA') : '';

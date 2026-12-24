@@ -24,7 +24,8 @@ VERIFICAR=yes
 
 AJUSTES="set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate $VERIFICAR; \
 set ftp:passive-mode true; set net:timeout 30; set net:max-retries 2; set net:reconnect-interval-base 5; \
-set cmd:fail-exit true; set xfer:clobber true"
+set cmd:fail-exit true; set xfer:clobber true; \
+set xfer:use-temp-file true; set xfer:temp-file-name .subiendo.*"
 CONECTAR="open --env-password -u \"$FTP_USUARIO\" -p $PUERTO \"$FTP_HOST\""
 
 echo "→ Comprobando el acceso FTP"
@@ -47,6 +48,8 @@ TRABAJO=$(mktemp -d)
 # Sube una carpeta comparando por contenido: en aguasincal-data/subida-<nombre>.sha1 queda la huella de cada archivo
 # subido, y la siguiente vez solo se suben los nuevos o cambiados y se borran los que ya no existen (lo demás del
 # servidor no se toca). Sin esa lista, con SUBIDA_COMPLETA=si o si cambian muchos archivos, se sube todo con mirror.
+# use-temp-file: cada archivo se sube con otro nombre y se cambia de golpe. Escribiendo encima, PHP podía leer un archivo
+# a medias (una página vacía con código 200).
 # --overwrite: escribe encima sin borrar antes el archivo (si no, cada página daba 404 un instante al subirse).
 subir() {
   local origen=$1 destino=$2 nombre=$3; shift 3

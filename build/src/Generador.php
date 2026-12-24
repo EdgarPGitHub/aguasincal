@@ -821,7 +821,7 @@ final class Generador
             '@type' => 'Article',
             'headline' => $fm['titulo'],
             'description' => $descripcion,
-            'image' => $this->site['url'] . '/assets/' . \AguaSinCal\Imagenes::dePagina($fm['ruta'])['jpg'] . '?v=' . $this->version,
+            'image' => $this->site['url'] . '/assets/' . ($jpg = \AguaSinCal\Imagenes::dePagina($fm['ruta'])['jpg']) . '?v=' . (Vista::versionImagen($this->app, $jpg) ?? $this->version),
             'datePublished' => $fm['publicado'] ?? $fm['actualizado'] ?? '',
             'dateModified' => $fm['actualizado'] ?? '',
             'inLanguage' => 'es-ES',
@@ -1133,14 +1133,12 @@ final class Generador
         return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 2.5c-.4 0-.8.2-1 .5C11.3 8 6.5 14 6.5 19.5a9.5 9.5 0 0 0 19 0C25.5 14 20.7 8 17 3c-.2-.3-.6-.5-1-.5Z" fill="#0a84c6"/><path d="M11.2 20.4a4.9 4.9 0 0 0 4.9 4.9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
     }
 
+    /** Estilos y JavaScript; las imágenes llevan la suya (Vista::versionImagen). */
     private function calcularVersion(): string
     {
         $hash = hash_init('sha1');
         foreach (['css/estilos.css', 'js/app.js'] as $f) {
             hash_update($hash, (string) file_get_contents($this->app->raiz . '/assets/' . $f));
-        }
-        foreach (glob($this->app->raiz . '/assets/img/*') ?: [] as $f) {
-            hash_update($hash, (string) sha1_file($f));
         }
         return substr(hash_final($hash), 0, 10);
     }

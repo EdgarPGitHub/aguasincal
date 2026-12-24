@@ -40,7 +40,10 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
   cambia al confirmarlo desde ese buzón, no antes). Con otro correo, si la ficha ya está confirmada o si su «web» es un
   perfil en Facebook o similar, la revisa Edgar por email.
 - **Despliegue incremental:** solo se suben los archivos que cambian (huellas en `aguasincal-data/subida-*.sha1`): ~1–2 min
-  en vez de ~12. Con más de 400 cambios, o con «Subir toda la web» al lanzarlo a mano, se sube todo.
+  en vez de ~12. Con más de 400 cambios, o con «Subir toda la web» al lanzarlo a mano, se sube todo. Cambiar el CSS o el JS
+  toca todas las páginas; una imagen, no (cada una lleva su versión, desde el 24-dic). Cada archivo se sube con otro nombre y
+  se cambia de golpe: el 24-dic, tras una subida, el panel respondió 200 en vez de 303 hasta la siguiente (lo más probable,
+  un archivo PHP leído a medias; sin confirmar).
 - Hosting Raiola: `FTP_HOST = com1014.raiolanetworks.es` (el nombre del certificado; `ftp.aguasincal.es` no vale).
   DNS en Raiola. Correo del dominio bien configurado (MX, SPF, DKIM y DMARC con `p=quarantine`). «Comprobar servidor»
   envía además un email de prueba por SMTP y muestra los últimos errores de correo de la web.
