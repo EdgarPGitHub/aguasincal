@@ -20,6 +20,8 @@ final class Generador
     public const MESES_MAX_MUESTRA = 24;
     /** Mínimo de municipios con datos para indexar una página de provincia. */
     public const MIN_MUNICIPIOS_PROVINCIA = 5;
+    /** Municipios con datos para comparar una provincia con otras. */
+    public const MIN_MUNICIPIOS_RANKING = 10;
 
     public const TEXTOS_RECOMENDACION = [
         'no-necesario' => 'no necesario',
@@ -384,7 +386,7 @@ final class Generador
         foreach ($this->docs['paginas'] as $doc) {
             $fm = $doc['fm'];
             $clave = $fm['clave'] ?? '';
-            if (in_array($clave, ['dureza-hub'], true)) {
+            if (in_array($clave, ['dureza-hub', 'mapa-dureza'], true)) {
                 continue; // la usa registrarPaginasDureza()
             }
             if ($clave === 'home') {
@@ -455,8 +457,18 @@ final class Generador
             }
         }
 
-        $hub = null;
+        $hub = $docMapa = null;
+        $conDatos = $todosPorProvincia = [];
+        foreach ($this->agua->municipios() as $m) {
+            $todosPorProvincia[$m['provincia']][] = $m + ['ruta' => $this->paginasMunicipio[$m['ine']] ?? null];
+            if ($m['dureza_fh'] !== null) {
+                $conDatos[] = $m;
+            }
+        }
         foreach ($this->docs['paginas'] as $doc) {
+            if (($doc['fm']['clave'] ?? '') === 'mapa-dureza') {
+                $docMapa = $doc;
+            }
             if (($doc['fm']['clave'] ?? '') === 'dureza-hub') {
                 $hub = $doc;
             }
@@ -501,6 +513,8 @@ final class Generador
                 ],
                 'contenido_html' => '',
                 'municipios' => $filas,
+                'mapa_svg' => $indexableProv ? Mapa::provincia($todosPorProvincia[$codigo]) : '',
+                'mapa_tramos' => Mapa::tramos(),
                 'resumen' => ['media_fh' => $media, 'pct_duras' => $municipios ? round($duras / count($municipios) * 100) : 0],
                 'provincia_nombre' => $prov['nombre'],
                 'cubierta' => $cubierta,
@@ -552,6 +566,9 @@ final class Generador
         $paginaHub = $hub ? $this->paginaDesdeDoc($hub, $migasHub) : [
             'titulo' => 'Dureza del agua por municipio', 'descripcion' => '', 'entradilla' => '', 'breadcrumbs' => $migasHub, 'schema' => $this->schemaMigas($migasHub),
         ];
+        if ($docMapa && $conDatos) {
+            $this->registrarMapa($docMapa, $conDatos, $provinciasDatos);
+        }
         $this->registrar('/dureza-agua/', 'pages/dureza-hub.twig', [
             'pagina' => $paginaHub,
             'contenido_html' => $hub['html'] ?? '',
@@ -561,6 +578,43 @@ final class Generador
     }
 
     private array $indiceBusqueda = [];
+
+    /** Mapa de España con las cifras que salen de los mismos datos. Se rehace en cada publicación. */
+    private function registrarMapa(array $doc, array $conDatos, array $provincias): void
+    {
+        $fm = $doc['fm'];
+        $tramos = [];
+        foreach (Mapa::tramos() as [$clave, $nombre]) {
+            $suyos = array_filter($conDatos, fn ($m) => Agua::categoria($m['dureza_fh'])['clave'] === $clave);
+            $tramos[] = ['clave' => $clave, 'nombre' => $nombre, 'municipios' => count($suyos), 'habitantes' => array_sum(array_column($suyos, 'poblacion'))];
+        }
+        $habitantes = array_sum(array_column($conDatos, 'poblacion'));
+        $fiables = array_values(array_filter($provincias, fn ($p) => $p['municipios_con_datos'] >= self::MIN_MUNICIPIOS_RANKING));
+        usort($fiables, fn ($a, $b) => $b['media_fh'] <=> $a['media_fh']);
+        $n = min(8, intdiv(count($fiables), 2));
+        $ciudades = array_values(array_filter($conDatos, fn ($m) => isset($this->paginasMunicipio[$m['ine']])));
+        usort($ciudades, fn ($a, $b) => $b['poblacion'] <=> $a['poblacion']);
+        $consultado = max(array_map(fn ($m) => (string) ($m['agua']['consultado'] ?? ''), $conDatos)) ?: $this->opciones['hoy'];
+        $pagina = $this->paginaDesdeDoc($doc, [['nombre' => 'Dureza del agua', 'ruta' => '/dureza-agua/'], ['nombre' => 'Mapa', 'ruta' => $fm['ruta']]]);
+        $duras = array_sum(array_map(fn ($t) => in_array($t['clave'], ['dura', 'muy-dura'], true) ? $t['habitantes'] : 0, $tramos));
+        $pagina['entradilla'] = sprintf('Un punto por municipio, con datos oficiales. El %d %% de la población con datos tiene agua dura o muy dura.', round($duras / max(1, $habitantes) * 100));
+        $this->mapaEspana = Mapa::espana($this->agua->municipios(), 'Mapa de la dureza del agua del grifo en España, por municipio',
+            'Fuente: SINAC (Ministerio de Sanidad), ' . \AguaSinCal\Vista::fecha($consultado, true) . '. Elaborado por AguaSinCal (aguasincal.es)');
+        $this->registrar($fm['ruta'], 'pages/mapa-dureza.twig', [
+            'pagina' => $pagina,
+            'contenido_html' => $doc['html'],
+            'consultado' => $consultado,
+            'mapa_tramos' => Mapa::tramos(),
+            'resumen' => ['municipios' => count($conDatos), 'habitantes' => max(1, $habitantes), 'tramos' => $tramos],
+            'mas_duras' => array_slice($fiables, 0, $n),
+            'mas_blandas' => array_slice(array_reverse($fiables), 0, $n),
+            'minimo_provincia' => self::MIN_MUNICIPIOS_RANKING,
+            'ciudades' => array_map(fn ($m) => $m + ['ruta' => $this->paginasMunicipio[$m['ine']]], array_slice($ciudades, 0, 15)),
+            'provincias_mapa' => array_values(array_filter($provincias, fn ($p) => $p['municipios_con_datos'] >= self::MIN_MUNICIPIOS_PROVINCIA)),
+        ], $fm['indexable'], 'dureza-mapa', max(array_column($conDatos, 'fecha')));
+    }
+
+    private string $mapaEspana = '';
 
     private function entradillaMunicipio(array $m, ?float $mediaProvincia, int $posicion, int $total, string $provincia): string
     {
@@ -830,6 +884,9 @@ final class Generador
         }
         file_put_contents($salida . '/datos/municipios.json', json_encode($this->indiceBusqueda, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         file_put_contents($salida . '/datos/dureza-agua-municipios.csv', $this->csvAbierto());
+        if ($this->mapaEspana !== '') {
+            file_put_contents($salida . '/datos/mapa-dureza-agua.svg', $this->mapaEspana);
+        }
         file_put_contents($salida . '/datos/agua-beber.json', json_encode($this->aguaParaBeber(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         file_put_contents($salida . '/llms.txt', $this->llmsTxt());
         $this->escribirSitemaps($salida);
@@ -895,7 +952,7 @@ final class Generador
             'paginas' => ['home', 'pagina', 'indice', 'herramienta'],
             'servicios' => ['servicio', 'ciudad'],
             'guias' => ['guia', 'video'],
-            'dureza' => ['dureza-hub', 'dureza-provincia', 'dureza-municipio'],
+            'dureza' => ['dureza-hub', 'dureza-mapa', 'dureza-provincia', 'dureza-municipio'],
         ];
         $indice = [];
         foreach ($grupos as $nombre => $tipos) {
@@ -964,6 +1021,7 @@ final class Generador
 
             ## Datos
             - [Dureza del agua por municipio]($u/dureza-agua/): $n municipios con dureza (°fH), zonas de abastecimiento, composición y último análisis.
+            - [Mapa de la dureza del agua en España]($u/mapa-dureza-agua/): un punto por municipio y ranking de provincias.
             - [Datos abiertos (CSV)]($u/datos/dureza-agua-municipios.csv): dureza por municipio con fecha de la muestra.
             - [Metodología]($u/metodologia-datos/): fuentes, cálculo (media ponderada por población) y escala de dureza.
 

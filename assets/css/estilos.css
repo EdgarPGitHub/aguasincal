@@ -135,7 +135,7 @@ small { font-size: .85em; color: var(--tinta-2); }
 /* Columnas de contenido + lateral */
 .columnas { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; padding-top: 8px; padding-bottom: 56px; }
 .pegajosa { position: sticky; top: 84px; }
-@media (max-width: 980px) { .columnas { grid-template-columns: 1fr; } .pegajosa { position: static; } }
+@media (max-width: 980px) { .columnas { grid-template-columns: minmax(0, 1fr); } .pegajosa { position: static; } }
 .cabecera-pagina { padding: 18px 0 8px; }
 .entradilla { font-size: 1.15rem; color: var(--tinta-2); margin: .25rem 0 1rem; }
 .revision { font-size: .85rem; color: var(--tinta-2); margin: 0; }
@@ -153,6 +153,7 @@ small { font-size: .85em; color: var(--tinta-2); }
 .tabla-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table { width: 100%; border-collapse: collapse; font-size: .95rem; }
 th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+@media (max-width: 640px) { table { font-size: .88rem; } th, td { padding: 9px 7px; } }
 thead th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--tinta-2); background: var(--fondo-suave); }
 tbody th { font-weight: 600; }
 caption { text-align: left; font-weight: 600; padding: 0 0 8px; }
@@ -398,6 +399,19 @@ input[type="checkbox"] { width: 20px; height: 20px; flex: none; margin: 2px 0 0;
 
 @media print { .cabecera, .barra-movil, .pie, .columnas__lateral { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* Mapas de dureza (los colores están también en build/src/Mapa.php) */
+.mapa { margin: 16px 0; }
+.mapa svg, .mapa img { display: block; width: 100%; height: auto; }
+.mapa a circle { transition: stroke .1s; }
+.mapa a:hover circle { stroke: var(--tinta); stroke-width: 3; }
+.leyenda-mapa { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; margin: 10px 0 0; font-size: .9rem; }
+@media (min-width: 641px) { .leyenda-mapa--movil { display: none; } }
+.punto-mapa { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 7px; background: #d3dbe4; }
+.punto-mapa--blanda { background: #5db3e6; }
+.punto-mapa--media { background: #1f86c4; }
+.punto-mapa--dura { background: #0b5a94; }
+.punto-mapa--muy-dura { background: #0b2947; }
 
 /* Directorio de empresas */
 .empresas { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 12px; }

@@ -1,0 +1,59 @@
+{% extends 'base.twig' %}
+{% block contenido %}
+<div class="contenedor contenedor--estrecho">
+  <header class="cabecera-pagina">
+    <h1>{{ pagina.titulo }}</h1>
+    <p class="entradilla">{{ pagina.entradilla }}</p>
+  </header>
+
+  <figure class="mapa">
+    <img src="/datos/mapa-dureza-agua.svg" width="1040" height="1000" alt="Mapa de España con un punto por municipio: el agua es más blanda en el noroeste y el centro, y más dura en el este y el sur">
+    <ul class="leyenda-mapa leyenda-mapa--movil" aria-hidden="true">{% for t in mapa_tramos %}<li><span class="punto-mapa punto-mapa--{{ t[0] }}"></span>{{ t[1] }}</li>{% endfor %}<li><span class="punto-mapa"></span>Sin datos recientes</li></ul>
+    <figcaption class="nota">Datos del SINAC (Ministerio de Sanidad), actualizados el {{ consultado|fecha }}. <a href="/datos/mapa-dureza-agua.svg" download>Descargar el mapa</a> · <a href="/datos/dureza-agua-municipios.csv">Descargar los datos (CSV)</a></figcaption>
+  </figure>
+
+  <p><a class="boton" href="/dureza-agua/">Buscar mi municipio</a></p>
+
+  <section class="bloque">
+    <h2>Cuánta gente tiene agua dura</h2>
+    <p>Contamos los {{ resumen.municipios|num }} municipios con datos, donde viven {{ (resumen.habitantes / 1000000)|num(1) }} millones de personas.</p>
+    <div class="tabla-scroll"><table>
+      <thead><tr><th scope="col">Dureza</th><th scope="col">Municipios</th><th scope="col">Habitantes</th></tr></thead>
+      <tbody>{% for f in resumen.tramos %}<tr><th scope="row"><span class="punto-mapa punto-mapa--{{ f.clave }}"></span>{{ f.nombre }}</th><td>{{ f.municipios|num }}</td><td>{{ (f.habitantes / 1000000)|num(1) }} millones ({{ (f.habitantes / resumen.habitantes * 100)|num }} %)</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+
+  <section class="bloque">
+    <h2>Provincias con el agua más dura y más blanda</h2>
+    <div class="rejilla rejilla--2">
+      {% for lista in [{titulo: 'Más dura', filas: mas_duras}, {titulo: 'Más blanda', filas: mas_blandas}] %}
+      <div>
+        <h3>{{ lista.titulo }}</h3>
+        <ol>{% for p in lista.filas %}<li><a href="{{ p.ruta }}">{{ p.nombre }}</a>: {{ p.media_fh|num }} °fH</li>{% endfor %}</ol>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="nota">Media de los municipios con datos de cada provincia. Solo contamos provincias con {{ minimo_provincia }} municipios o más.</p>
+  </section>
+
+  <section class="bloque">
+    <h2>Dureza del agua en las ciudades más grandes</h2>
+    <div class="tabla-scroll"><table>
+      <thead><tr><th scope="col">Ciudad</th><th scope="col">Dureza (°fH)</th><th scope="col">Clasificación</th></tr></thead>
+      <tbody>{% for m in ciudades %}<tr><th scope="row"><a href="{{ m.ruta }}">{{ m.nombre }}</a></th><td>{{ m.dureza_fh|num(1) }}</td><td><span class="punto-mapa punto-mapa--{{ dureza(m.dureza_fh).clave }}"></span>{{ dureza(m.dureza_fh).nombre }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+
+  <div class="prosa">{{ contenido_html|raw }}</div>
+
+  <section class="bloque">
+    <h2>Usa este mapa en tu web</h2>
+    <p>Puedes publicarlo gratis si citas la fuente con un enlace: «SINAC (Ministerio de Sanidad), elaborado por <a href="/mapa-dureza-agua/">AguaSinCal</a>».</p>
+  </section>
+
+  <section class="bloque">
+    <h2>Mapa por provincia</h2>
+    <ul class="lista-columnas">{% for p in provincias_mapa %}<li><a href="{{ p.ruta }}">{{ p.nombre }}</a></li>{% endfor %}</ul>
+  </section>
+</div>
+{% endblock %}

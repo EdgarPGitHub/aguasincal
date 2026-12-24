@@ -14,6 +14,17 @@
       <div class="dato"><span class="dato__valor">{{ municipios|length }}</span><span class="dato__nombre">municipios con datos</span></div>
     </div>
 
+    {% if mapa_svg %}
+    <section class="bloque">
+      <h2>Mapa de la dureza del agua en {{ provincia_nombre }}</h2>
+      <figure class="mapa">
+        {{ mapa_svg|raw }}
+        <figcaption><ul class="leyenda-mapa">{% for t in mapa_tramos %}<li><span class="punto-mapa punto-mapa--{{ t[0] }}"></span>{{ t[1] }}</li>{% endfor %}<li><span class="punto-mapa"></span>Sin datos recientes</li></ul>
+        <p class="nota">Grados franceses (°fH). Pulsa un punto para ver el municipio, o mira el <a href="/mapa-dureza-agua/">mapa de toda España</a>.</p></figcaption>
+      </figure>
+    </section>
+    {% endif %}
+
     <section class="bloque">
       <h2>Dureza del agua por municipio</h2>
       <p class="nota">Pulsa en las cabeceras para ordenar. Datos oficiales del SINAC; la fecha indica la última muestra publicada.</p>
