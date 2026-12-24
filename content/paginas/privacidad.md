@@ -4,7 +4,7 @@ descripcion: "Cómo trata AguaSinCal los datos de quien pide presupuesto: finali
 ruta: /privacidad/
 estado: publicado
 indexable: false
-actualizado: 2026-10-05
+actualizado: 2026-12-24
 ---
 
 ## Responsable del tratamiento
@@ -29,9 +29,14 @@ Cuando pides presupuesto: servicio, código postal, municipio (opcional), tipo d
 
 - **Al profesional colaborador** que atiende tu provincia y el servicio que pides. Su nombre aparece en el formulario **antes** de que envíes tus datos. Él será responsable del tratamiento que haga para preparar el presupuesto.
 - **Si estás en lista de espera**, no comunicamos tus datos a nadie sin volver a pedirte permiso.
-- **Proveedores** que nos prestan servicios técnicos (alojamiento web y correo electrónico), con los que tenemos contratos de encargo de tratamiento y que alojan los datos en la Unión Europea.
+- **Proveedor de alojamiento** de la web y de sus buzones de correo, con el que tenemos contrato de encargo de tratamiento y que aloja los datos en la Unión Europea.
+- **Google (Gmail).** Los avisos y las copias de las solicitudes que llegan a nuestros buzones se reenvían a una cuenta de Gmail, desde la que los atendemos.
 
-No hacemos transferencias internacionales ni tomamos decisiones automatizadas sobre ti.
+No tomamos decisiones automatizadas sobre ti.
+
+## Transferencias fuera de la Unión Europea
+
+Al usar Gmail, Google puede tratar esos correos en Estados Unidos. Google LLC está adherida al Marco de Privacidad de Datos UE-EE. UU., que la Comisión Europea considera adecuado para proteger los datos (art. 45 RGPD). Puedes ver los detalles en la página de Google sobre [marcos legales para transferir datos](https://policies.google.com/privacy/frameworks?hl=es). No hacemos ninguna otra transferencia fuera de la Unión Europea.
 
 ## Cuánto tiempo los guardamos
 
