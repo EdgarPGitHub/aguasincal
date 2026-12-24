@@ -11,12 +11,15 @@ use PDO;
  *
  * Orden en un municipio: primero las destacadas vigentes y luego el resto; dentro de cada grupo, de más cerca
  * a más lejos (la prioridad interna del panel, 0 por defecto, puede subir o bajar una ficha en su grupo).
- * Cada empresa aparece en los municipios dentro de su radio. Una destacada puede ser «de respaldo» en provincias
- * enteras (columna provincias): sale en ellas y en su radio, pero solo donde no hay otra destacada.
+ * Cada empresa aparece en los municipios dentro de su radio. En cada municipio se destacan como mucho MAX_DESTACADAS,
+ * las más cercanas; las demás salen en la lista normal, por distancia. Una destacada puede ser «de respaldo» en
+ * provincias enteras (columna provincias): sale en ellas y en su radio, destacada solo donde no llega otra.
  */
 final class Directorio
 {
     public const RADIOS = [10, 25, 50];
+    /** Destacadas que se ven como tales en cada municipio. */
+    public const MAX_DESTACADAS = 2;
     /** Empresas mínimas para que la página de un municipio sea indexable. */
     public const MIN_INDEXABLE = 3;
     /** Descripción mínima (caracteres) para indexar la ficha de una empresa. */
@@ -82,15 +85,19 @@ final class Directorio
             $e['distancia'] = round($distancia);
             $lista[] = $e;
         }
-        // Las de respaldo solo cubren huecos: si ya hay una destacada de la zona, no salen.
-        foreach ($lista as $e) {
-            if ($e['destacada'] && !$e['respaldo']) {
-                $lista = array_values(array_filter($lista, fn ($x) => !$x['respaldo']));
-                break;
-            }
+        $ordenar = function (array &$lista): void {
+            usort($lista, fn ($a, $b) => [$a['destacada'] ? 0 : 1, -$a['prioridad'], $a['distancia'], $a['nombre_comercial']]
+                <=> [$b['destacada'] ? 0 : 1, -$b['prioridad'], $b['distancia'], $b['nombre_comercial']]);
+        };
+        $ordenar($lista);
+        // Se destacan las primeras de la zona; las de respaldo, solo si no hay ninguna. El resto, como una más de la lista.
+        $deZona = array_filter($lista, fn ($e) => $e['destacada'] && !$e['respaldo']) !== [];
+        $puestos = self::MAX_DESTACADAS;
+        foreach ($lista as &$e) {
+            $e['destacada'] = $e['destacada'] && !($deZona && $e['respaldo']) && $puestos-- > 0;
         }
-        usort($lista, fn ($a, $b) => [$a['destacada'] ? 0 : 1, -$a['prioridad'], $a['distancia'], $a['nombre_comercial']]
-            <=> [$b['destacada'] ? 0 : 1, -$b['prioridad'], $b['distancia'], $b['nombre_comercial']]);
+        unset($e);
+        $ordenar($lista);
         return $lista;
     }
 

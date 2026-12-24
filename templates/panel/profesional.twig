@@ -25,7 +25,7 @@
     </label>
     <label class="campo"><span>Provincias donde es suplente <small>(normalmente vacío)</small></span>
       <input name="provincias" placeholder="Vacío = empresa normal" value="{{ datos.provincias is iterable ? datos.provincias|join(',') : datos.provincias }}" pattern="[0-9, ]*">
-      <small class="nota">Solo para empresas suplentes, que también tienen que estar destacadas: sale en estas provincias donde no haya otra destacada, también en su propia ciudad. En el resto, déjalo vacío. Códigos: 08 Barcelona, 17 Girona, 25 Lleida, 43 Tarragona.</small>
+      <small class="nota">Solo para empresas suplentes, que también tienen que estar destacadas. Sale en todos los municipios de estas provincias: destacada donde no llegue otra destacada y, en los demás, como una más de la lista. En el resto de empresas, déjalo vacío. Códigos: 08 Barcelona, 17 Girona, 25 Lleida, 43 Tarragona.</small>
     </label>
     <label class="consentimiento"><input type="checkbox" name="verificada" value="1"{{ datos.verificada ? ' checked' }}> <span>Verificada (la empresa confirmó su email; sus leads del directorio le llegan solos)</span></label>
   </div>

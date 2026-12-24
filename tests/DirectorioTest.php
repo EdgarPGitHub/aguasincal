@@ -123,7 +123,24 @@ final class DirectorioTest extends TestCase
         $this->assertSame([], $soloOsmosis, 'Filtra por servicio');
     }
 
-    public function testLaDeRespaldoSoloCubreLosHuecosDeSusProvincias(): void
+    public function testComoMuchoDosDestacadasPorMunicipioLasMasCercanas(): void
+    {
+        $app = $this->app();
+        $d = $app->directorio();
+        $m = $app->municipios();
+        $vigente = ['destacada_hasta' => '2026-12-31'];
+        foreach (['Tercera' => 'Terrassa', 'Segunda' => 'Sabadell', 'Primera' => 'Badalona'] as $nombre => $municipio) {
+            $this->publicar($app, ['nombre_comercial' => $nombre, 'municipio' => $municipio], $vigente);
+        }
+        $this->publicar($app, ['nombre_comercial' => 'Gratuita', 'municipio' => 'Barcelona']);
+        $this->publicar($app, ['nombre_comercial' => 'Suplente', 'municipio' => 'Girona', 'provincia' => '17', 'radio_km' => '10'], $vigente + ['provincias' => '08']);
+        $ver = fn (string $ine, ?string $servicio = null) => array_map(fn ($e) => $e['nombre_comercial'] . ($e['destacada'] ? '*' : ''), $d->para($m->obtener($ine), '2026-11-12', $servicio));
+        $this->assertSame(['Primera*', 'Segunda*', 'Gratuita', 'Tercera', 'Suplente'], $ver('08019'), 'La tercera y la suplente, por distancia y sin destacar');
+        $this->assertSame('Tercera*', $ver('08279')[0], 'En su ciudad sí se destaca');
+        $this->assertSame(['Suplente*'], $ver('17079'));
+    }
+
+    public function testLaDeRespaldoSoloSeDestacaEnLosHuecosDeSusProvincias(): void
     {
         $app = $this->app();
         $d = $app->directorio();
@@ -141,11 +158,13 @@ final class DirectorioTest extends TestCase
         $this->assertSame(1, Directorio::locales($girona), 'La de respaldo no cuenta para indexar la página');
 
         $terrassa = array_column($d->para($m->obtener('08279'), $hoy), 'nombre_comercial');
-        $this->assertSame(['Zona Terrassa', 'Respaldo caducado'], $terrassa, 'Con destacada de la zona, la de respaldo no sale (la caducada es una más)');
+        $this->assertSame(['Zona Terrassa', 'Respaldo', 'Respaldo caducado'], $terrassa, 'Con destacada de la zona, la de respaldo es una más, como la caducada');
+        $this->assertSame([true, false, false], array_column($d->para($m->obtener('08279'), $hoy), 'destacada'));
+        $this->assertSame(2, Directorio::locales($d->para($m->obtener('08279'), $hoy)));
 
         $this->assertSame([], $d->para($m->obtener('25120'), $hoy), 'Lleida no está entre sus provincias');
         $sabadell = array_column($d->para($m->obtener('08187'), $hoy), 'nombre_comercial');
-        $this->assertSame(['Zona Terrassa', 'Respaldo caducado'], $sabadell, 'En su propio radio tampoco tapa a la de la zona; caducada sale como una más');
+        $this->assertSame(['Zona Terrassa', 'Respaldo', 'Respaldo caducado'], $sabadell, 'En su propia ciudad no desaparece, pero no tapa a la de la zona');
 
         $this->assertSame('Respaldo', $d->destacadaDeZona('girona', '17', $hoy)['nombre_comercial'] ?? null);
         $this->assertSame('Zona Terrassa', $d->destacadaDeZona('Terrassa', '08', $hoy)['nombre_comercial'] ?? null);

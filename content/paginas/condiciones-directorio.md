@@ -4,7 +4,7 @@ descripcion: "Condiciones para aparecer en el directorio de empresas de tratamie
 ruta: /condiciones-directorio/
 estado: publicado
 indexable: false
-actualizado: 2026-12-17
+actualizado: 2026-12-24
 ---
 
 ## Qué es el directorio
@@ -14,7 +14,7 @@ El directorio de AguaSinCal muestra empresas de tratamiento de agua (descalcific
 ## Tipos de ficha
 
 - **Ficha gratuita.** Nombre, municipio, servicios, radio de trabajo y descripción. Los clientes contactan con el formulario de AguaSinCal y la empresa recibe la solicitud por email.
-- **Ficha destacada.** Además, sale la primera en los municipios de su radio, con la etiqueta «Destacada», y muestra teléfono, web y, si la empresa lo indica, un enlace a sus reseñas de Google (las publica Google; AguaSinCal no las gestiona ni las comprueba). Tiene un precio y una duración que se acuerdan por escrito; al terminar vuelve a ser gratuita sin hacer nada. Algunas destacadas son servicios del propio equipo de AguaSinCal, que atienden instaladores colaboradores de cada zona.
+- **Ficha destacada.** Además, sale arriba en los municipios de su radio, con la etiqueta «Destacada», y muestra teléfono, web y, si la empresa lo indica, un enlace a sus reseñas de Google (las publica Google; AguaSinCal no las gestiona ni las comprueba). Tiene un precio y una duración que se acuerdan por escrito; al terminar vuelve a ser gratuita sin hacer nada. Algunas destacadas son servicios del propio equipo de AguaSinCal, que atienden instaladores colaboradores de cada zona.
 - **Fichas añadidas por AguaSinCal.** Para que el directorio sea útil desde el principio, podemos crear fichas con datos públicos de empresas (nombre, municipio y servicios). Cualquier empresa puede pedir que se modifique o se retire su ficha desde el enlace «¿Es tu empresa?» o escribiendo a %titular.email%.
 
 ## Alta y revisión
@@ -27,7 +27,7 @@ Cuando un cliente pide presupuesto desde una ficha, acepta que comuniquemos sus 
 
 ## Orden y contenido
 
-El orden de los listados es: primero las fichas destacadas vigentes y después el resto, por cercanía. Las valoraciones o la calidad del servicio no influyen en el orden. AguaSinCal puede corregir errores evidentes (municipio, servicios) y revisar las descripciones.
+El orden de los listados es: primero las fichas destacadas vigentes y después el resto, por cercanía. En cada municipio se destacan dos como máximo, las más cercanas; si hay más, las otras salen en la lista normal, sin destacar. Las valoraciones o la calidad del servicio no influyen en el orden. AguaSinCal puede corregir errores evidentes (municipio, servicios) y revisar las descripciones.
 
 ## Baja
 

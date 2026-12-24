@@ -17,7 +17,7 @@
       <ol class="empresas">
         {% for e in empresas %}{% include 'components/empresa-tarjeta.twig' with {e: e, m: m, servicios_lista: servicios_lista} only %}{% endfor %}
       </ol>
-      <p class="nota">Orden: primero las destacadas; después, por cercanía. Cada empresa indica hasta dónde trabaja.</p>
+      <p class="nota">Orden: primero las destacadas (dos como máximo); después, por cercanía. Cada empresa indica hasta dónde trabaja.</p>
     {% else %}
       <p class="aviso">Todavía no hay empresas{{ servicio ? ' de ' ~ (servicios_lista[servicio].nombre|lower) }} que trabajen en {{ m.nombre }}. Pide presupuesto y te buscamos un profesional de la zona.</p>
     {% endif %}
