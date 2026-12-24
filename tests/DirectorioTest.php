@@ -243,6 +243,22 @@ final class DirectorioTest extends TestCase
         unlink($csv);
     }
 
+    public function testRetirarUnaFichaDesdeElArchivoSoloSiNadieLaHaTocado(): void
+    {
+        $d = $this->app()->directorio();
+        $csv = sys_get_temp_dir() . '/empresas-' . bin2hex(random_bytes(3)) . '.csv';
+        $cab = "slug;nombre;razon_social;municipio_ine;servicios;descripcion;web;telefono;email;radio_km;retirada\n";
+        $filas = fn (string $r) => "uno-girona;Uno;;17079;filtros-agua;;;;;25;$r\ndos-girona;Dos;;17079;filtros-agua;;;;;25;$r\n";
+        file_put_contents($csv, $cab . $filas(''));
+        $this->assertSame(2, $d->importar($csv));
+        $d->marcarVerificada((int) $d->publicada('dos-girona')['id']);
+        file_put_contents($csv, $cab . $filas('1') . "tres-girona;Tres;;17079;filtros-agua;;;;;25;1\n");
+        $this->assertSame(0, $d->importar($csv), 'una retirada no se crea');
+        $this->assertNull($d->publicada('uno-girona'));
+        $this->assertNotNull($d->publicada('dos-girona'), 'la confirmada por la empresa no se toca');
+        unlink($csv);
+    }
+
     public function testUnCsvMalFormadoNoDejaTransaccionesAbiertas(): void
     {
         $app = $this->app();

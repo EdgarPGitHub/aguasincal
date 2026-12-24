@@ -428,7 +428,8 @@ final class Directorio
      * Importa data/empresas.csv (fichas añadidas por nosotros). Crea las que no existen (por slug) y corrige nombre,
      * servicios, web y teléfono de las que nadie ha tocado (ni la empresa ni el panel: «actualizado» sigue igual que «creado»):
      * nunca pisa lo que la empresa o el panel hayan cambiado. Se ejecuta solo cuando el archivo cambia.
-     * Columnas: slug;nombre;razon_social;municipio_ine;servicios;descripcion;web;telefono;email;radio_km
+     * Con «retirada» = 1, la ficha no se crea o, si nadie la ha tocado, se oculta (se puede recuperar desde el panel).
+     * Columnas: slug;nombre;razon_social;municipio_ine;servicios;descripcion;web;telefono;email;radio_km;retirada (opcional)
      */
     public function importar(string $archivo): int
     {
@@ -456,6 +457,8 @@ final class Directorio
                 :radio_km, 'auto', 'publicada', 0, :ahora)");
         $corregir = $this->db->prepare("UPDATE profesionales SET nombre_comercial = :nombre, servicios = :servicios, web = :web, telefono = :telefono
             WHERE slug = :slug AND origen = 'auto' AND verificada = 0 AND ficha = 'publicada' AND actualizado = creado");
+        $retirar = $this->db->prepare("UPDATE profesionales SET ficha = 'oculta'
+            WHERE slug = :slug AND origen = 'auto' AND verificada = 0 AND ficha = 'publicada' AND actualizado = creado");
         // Si algo falla, se deshace todo: nunca debe quedar una transacción abierta que se lleve por delante
         // lo que guarde después la misma petición (un lead, un alta).
         $this->db->exec('BEGIN IMMEDIATE');
@@ -466,6 +469,10 @@ final class Directorio
                 }
                 $e = array_combine($cab, array_map('trim', $fila));
                 if (!preg_match('/^[a-z0-9-]{1,90}$/', $e['slug']) || $this->municipios->obtener($e['municipio_ine']) === null) {
+                    continue;
+                }
+                if (($e['retirada'] ?? '') === '1') {
+                    $retirar->execute(['slug' => $e['slug']]);
                     continue;
                 }
                 $datos = [
