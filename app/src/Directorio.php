@@ -449,7 +449,7 @@ final class Directorio
 
     /**
      * Importa data/empresas.csv (fichas añadidas por nosotros). Crea las que no existen (por slug) y corrige nombre,
-     * servicios, web y teléfono de las que nadie ha tocado (ni la empresa ni el panel: «actualizado» sigue igual que «creado»):
+     * municipio, servicios, web y teléfono de las que nadie ha tocado (ni la empresa ni el panel: «actualizado» sigue igual que «creado»):
      * nunca pisa lo que la empresa o el panel hayan cambiado. Se ejecuta solo cuando el archivo cambia.
      * Con «retirada» = 1, la ficha no se crea o, si nadie la ha tocado, se oculta (se puede recuperar desde el panel).
      * Columnas: slug;nombre;razon_social;municipio_ine;servicios;descripcion;web;telefono;email;radio_km;retirada (opcional)
@@ -478,7 +478,7 @@ final class Directorio
                 slug, municipio_ine, servicios, descripcion, web, telefono, radio_km, origen, ficha, verificada, actualizado)
             VALUES (:nombre, :razon_social, :email, '', 0, '', 1, :ahora, :slug, :municipio_ine, :servicios, :descripcion, :web, :telefono,
                 :radio_km, 'auto', 'publicada', 0, :ahora)");
-        $corregir = $this->db->prepare("UPDATE profesionales SET nombre_comercial = :nombre, servicios = :servicios, web = :web, telefono = :telefono
+        $corregir = $this->db->prepare("UPDATE profesionales SET nombre_comercial = :nombre, municipio_ine = :municipio_ine, servicios = :servicios, web = :web, telefono = :telefono
             WHERE slug = :slug AND origen = 'auto' AND verificada = 0 AND ficha = 'publicada' AND actualizado = creado");
         $retirar = $this->db->prepare("UPDATE profesionales SET ficha = 'oculta'
             WHERE slug = :slug AND origen = 'auto' AND verificada = 0 AND ficha = 'publicada' AND actualizado = creado");
@@ -499,7 +499,7 @@ final class Directorio
                     continue;
                 }
                 $datos = [
-                    'nombre' => self::linea($e['nombre']), 'slug' => $e['slug'],
+                    'nombre' => self::linea($e['nombre']), 'slug' => $e['slug'], 'municipio_ine' => $e['municipio_ine'],
                     'servicios' => json_encode(array_values(array_intersect(array_keys($this->servicios), explode(',', $e['servicios'])))),
                     'web' => preg_match('#^https?://[^\s"<>]+$#i', $e['web'] ?? '') ? $e['web'] : '',
                     'telefono' => (string) preg_replace('/[^\d+]/', '', $e['telefono'] ?? ''),
@@ -514,7 +514,6 @@ final class Directorio
                 $insertar->execute($datos + [
                     'razon_social' => self::linea($e['razon_social'] ?? ''),
                     'email' => filter_var($e['email'] ?? '', FILTER_VALIDATE_EMAIL) ?: '', 'ahora' => Db::ahora(),
-                    'municipio_ine' => $e['municipio_ine'],
                     'descripcion' => strip_tags($e['descripcion'] ?? ''),
                     'radio_km' => in_array((int) ($e['radio_km'] ?? 25), self::RADIOS, true) ? (int) $e['radio_km'] : 25,
                 ]);

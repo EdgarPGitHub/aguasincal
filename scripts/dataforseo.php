@@ -192,7 +192,8 @@ function empresas(int $poblacionMinima): void
                 continue;
             }
             $vistas[$id] = true;
-            $muni = municipioMasCercano($municipios, (float) ($i['latitude'] ?? $c['lat']), (float) ($i['longitude'] ?? $c['lon']), $c['provincia']);
+            $muni = municipioDeDireccion($municipios, (string) ($i['address'] ?? ''), $c['provincia'])
+                ?? municipioMasCercano($municipios, (float) ($i['latitude'] ?? $c['lat']), (float) ($i['longitude'] ?? $c['lon']), $c['provincia']);
             $filas[] = [
                 $i['title'] ?? '', $muni['ine'], $muni['nombre'], $c['nombre'], $i['category'] ?? '', implode(',', $i['additional_categories'] ?? []),
                 $i['rating']['value'] ?? '', $i['rating']['votes_count'] ?? '', $i['phone'] ?? '', $i['url'] ?? '', $i['address'] ?? '',
@@ -203,6 +204,24 @@ function empresas(int $poblacionMinima): void
         }
     }
     csv(['nombre', 'municipio_ine', 'municipio', 'ciudad_buscada', 'categoria', 'otras_categorias', 'valoracion', 'opiniones', 'telefono', 'web', 'direccion'], $filas);
+}
+
+/**
+ * Municipio que dice la dirección («…, 46900 Torrent, Valencia»), o null si no se reconoce.
+ * Manda sobre el centro más cercano, que en los límites entre municipios suele dar el de al lado.
+ */
+function municipioDeDireccion(array $municipios, string $direccion, string $provincia): ?array
+{
+    if (!preg_match('/\b\d{5}\s+([^,]+)/u', $direccion, $r)) {
+        return null;
+    }
+    $lugar = mb_strtolower(trim($r[1]));
+    foreach ($municipios as $m) {
+        if ($m['provincia'] === $provincia && in_array($lugar, array_map('trim', explode('/', mb_strtolower($m['nombre']))), true)) {
+            return $m;
+        }
+    }
+    return null;
 }
 
 function municipioMasCercano(array $municipios, float $lat, float $lon, string $provincia): array
