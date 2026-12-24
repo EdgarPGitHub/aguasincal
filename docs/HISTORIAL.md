@@ -57,7 +57,7 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
 3. Vídeos: rehacer el del descalcificador con la voz nueva (sigue con Piper) y, más adelante, buscar un método de
    animación de más calidad.
 4. Revisar el resto de la lista de empresas candidatas y escribirles en tandas pequeñas.
-5. Guías nuevas según [ideas-webs-referencia.md](ideas-webs-referencia.md) y el estudio de keywords. Hecha el 24-dic: «descalcificador sin sal o magnético» (sin nombrar marcas; OCU, WateReuse y Waterloo) y «jarra con filtro, filtro de grifo u ósmosis» (OCU, CDC y EPA). Siguiente candidata: qué sal comprar para el descalcificador (880 búsquedas/mes).
+5. Guías nuevas según [ideas-webs-referencia.md](ideas-webs-referencia.md) y el estudio de keywords. Hecha el 24-dic: «descalcificador sin sal o magnético» (sin nombrar marcas; OCU, WateReuse y Waterloo) y «jarra con filtro, filtro de grifo u ósmosis» (OCU, CDC y EPA). También «sal para descalcificador» (880 búsquedas/mes; precios de 4 tiendas vistos en dic-2026: revisarlos cada año).
 6. ~~Mapas de dureza~~ Hecho el 24-dic: `/mapa-dureza-agua/` (SVG descargable, reparto de población y provincias más duras y más blandas) y un mapa en cada provincia con 5 municipios o más. Se rehacen solos en cada publicación (`build/src/Mapa.php`). 13 municipios muy pequeños no salen: el IGN simplificado no trae sus límites y no tienen coordenadas en `data/municipios.csv`. Quedan los esquemas para las guías.
 7. Precio y alcance de la ficha destacada (sin decidir; propuesta abajo).
 

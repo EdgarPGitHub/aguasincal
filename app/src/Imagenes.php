@@ -32,6 +32,7 @@ final class Imagenes
         'descalcificador-no-gasta-sal' => 'Descalcificador con la tapa abierta y el depósito lleno de sal',
         'descalcificador-o-osmosis' => 'Descalcificador a la izquierda y equipo de ósmosis inversa a la derecha',
         'descalcificador-pierde-agua' => 'Descalcificador con un charco de agua en el suelo',
+        'sal-para-descalcificador' => 'Descalcificador abierto con sal y, al lado, un cuenco con pastillas, dos bloques y un saco de sal',
         'jarra-filtro-grifo-u-osmosis' => 'Encimera con un filtro en la boca del grifo, un grifo de ósmosis llenando un vaso y una jarra con filtro',
         'descalcificador-sin-sal' => 'Descalcificador con su saco de sal y, en la tubería de al lado, imanes y un aparato antical electrónico',
         'fuente-agua-oficina-alquiler' => 'Fuente de agua con botella en una oficina, junto a un calendario',

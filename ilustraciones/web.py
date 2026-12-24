@@ -102,6 +102,19 @@ def luz_mesa(k=1.0): luz((-1.0, -.9, .9), (0, 0, .1), .45, 19 * k, (1, .96, .91)
 def inicio():
     def ex(c, Z): vaso(.13, -.50, Z, c['agua'], .098, .040, .140)
     cocina(False, ((.34, -2.35, 1.32), (.05, -.25, 1.03), 66), None)
+def sal_descalcificador():
+    """Descalcificador abierto y, en un mueble al lado, los formatos de sal: saco, pastillas y bloques."""
+    c = comunes(); random.seed(6); habitacion(c); descalc(c, -.30, abierta=True, sal_z=.075); T = .93
+    caja('mueble', (1.10, .50, T - .04), (.52, -.27, (T - .04) / 2), mat('mueble', (.055, .16, .20), .38, capa=.1), .004, 3); caja('tablero', (1.14, .54, .04), (.52, -.27, T - .02), madera('tablero', (.42, .25, .12), (.62, .42, .24), (1.2, 16, 16)), .004, 3)
+    grupo(lambda: saco(c, 0, 0), (.80, -.17, T), -.10, .80)
+    # cuenco de cristal con pastillas
+    vid = mat('cuenco', (.93, .97, 1), .01, trans=1, ior=1.12); x, y = .16, -.30; torno([(0, .004), (.058, .004), (.085, .030), (.104, .085), (.1065, .085), (.088, .028), (.060, 0), (0, 0)], vid, (x, y, T)); pm = pastilla(c['sal'])
+    for i in range(330):
+        z = random.random(); rr = (.055 + .040 * min(1, z / .6)) * (1 if z < .72 else max(.05, 1 - (z - .72) / .30)); a = random.uniform(0, 2 * PI); q = rr * math.sqrt(random.random()); objeto('p', pm, None, (x + q * math.cos(a), y + q * math.sin(a), T + .016 + z * .105), [random.uniform(0, 3) for _ in range(3)], False)
+    # bloques
+    for px, py, pz, g in ((.475, -.31, 0, .12), (.485, -.30, .084, -.06)): caja('bloque', (.215, .125, .082), (px, py, T + pz + .042), c['sal'], .012, 5, (0, 0, g))
+    for px, py in ((.285, -.40), (.315, -.43), (.265, -.445), (.345, -.395)): objeto('p', pm, None, (px, py, T + .0078), (0, 0, random.uniform(0, 3)), False)
+    luz_habitacion(1.05); luz((.2, -1.3, 2.1), (.1, -.3, 1.0), .5, 10); camara((.38, -2.50, 1.96), (.245, -.24, 1.065), 50)
 def jarra_grifo_osmosis():
     """Las tres opciones en la misma encimera: filtro en la boca del grifo, grifo de osmosis y jarra."""
     def ex(c, Z):
@@ -257,7 +270,7 @@ WEB = {'inicio': inicio, 'descalcificadores': lavadero, 'osmosis-inversa': cocin
        'osmosis-hosteleria': hosteleria, 'calculadora-descalcificador': tamanos, 'dureza-agua': medir_dureza, 'dureza-blanda': lambda: grifo(0), 'dureza-media': lambda: grifo(1), 'dureza-dura': lambda: grifo(2), 'dureza-muy-dura': lambda: grifo(3),
        'empresas': exposicion, 'agua-dura-que-es': agua_dura_que_es, 'alquiler-o-compra-osmosis': alquiler_o_compra, 'cada-cuanto-cambiar-filtros-osmosis': filtros_usados, 'descalcificador-no-gasta-sal': no_gasta_sal,
        'descalcificador-o-osmosis': descalcificador_o_osmosis, 'descalcificador-pierde-agua': pierde_agua, 'descalcificador-sin-sal': sin_sal, 'fuente-agua-oficina-alquiler': fuente_alquiler, 'mantenimiento-descalcificador': mantenimiento_descalcificador,
-       'osmosis-no-para-de-tirar-agua': osmosis_tira_agua, 'precio-descalcificador': precio, 'jarra-filtro-grifo-u-osmosis': jarra_grifo_osmosis}
+       'osmosis-no-para-de-tirar-agua': osmosis_tira_agua, 'precio-descalcificador': precio, 'jarra-filtro-grifo-u-osmosis': jarra_grifo_osmosis, 'sal-para-descalcificador': sal_descalcificador}
 if __name__ == '__main__':
     ancho, muestras, hilos = map(int, sys.argv[1:4])
     for nombre in sys.argv[4:] or WEB:

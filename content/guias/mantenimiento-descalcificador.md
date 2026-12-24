@@ -6,7 +6,7 @@ entradilla: "Un descalcificador bien mantenido dura muchos años. Lo que necesit
 ruta: /guias/mantenimiento-descalcificador/
 grupo: Averías y mantenimiento
 servicio_form: mantenimiento-reparacion
-relacionadas: [/guias/descalcificador-no-gasta-sal/, /guias/precio-descalcificador/, /mantenimiento-reparacion/]
+relacionadas: [/guias/sal-para-descalcificador/, /guias/descalcificador-no-gasta-sal/, /guias/precio-descalcificador/, /mantenimiento-reparacion/]
 estado: publicado
 revision: tecnica
 actualizado: 2026-10-05
@@ -16,7 +16,7 @@ actualizado: 2026-10-05
 
 ### Reponer la sal
 
-- Usa **sal en pastillas específica para descalcificadores**. La sal de cocina o la sal gruesa sin refinar dejan impurezas y favorecen los puentes de sal.
+- Usa **sal en pastillas específica para descalcificadores**. La sal de cocina o la sal gruesa sin refinar dejan impurezas y favorecen los puentes de sal. Más detalles en [qué sal comprar y cuánta gasta](/guias/sal-para-descalcificador/).
 - Revisa el depósito cada mes y repón cuando la sal baje de la mitad. **No lo llenes hasta arriba**.
 - Si ves que la sal no baja en semanas, lee [por qué el descalcificador no gasta sal](/guias/descalcificador-no-gasta-sal/).
 

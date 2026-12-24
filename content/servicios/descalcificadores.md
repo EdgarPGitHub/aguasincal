@@ -58,4 +58,4 @@ Puedes **comprar** el equipo e instalarlo una sola vez, o **alquilarlo** con una
 
 ## Mantenimiento
 
-Un descalcificador necesita poco: reponer sal (en pastillas específicas) y una **revisión anual** que incluye limpieza del depósito, desinfección de la resina y comprobación de la dureza de salida. Lo explicamos en la [guía de mantenimiento](/guias/mantenimiento-descalcificador/).
+Un descalcificador necesita poco: reponer sal ([en pastillas específicas](/guias/sal-para-descalcificador/)) y una **revisión anual** que incluye limpieza del depósito, desinfección de la resina y comprobación de la dureza de salida. Lo explicamos en la [guía de mantenimiento](/guias/mantenimiento-descalcificador/).

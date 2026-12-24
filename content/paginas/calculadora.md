@@ -18,7 +18,7 @@ Para la estimación suponemos:
 - Un consumo de **140 litros por persona y día**, cerca de la media de los hogares españoles.
 - Una dureza final de **8 °fH**: no conviene dejar el agua totalmente blanda; el equipo mezcla un poco de agua sin tratar.
 - Una capacidad de intercambio de la resina de **5 °fH·m³ por litro**.
-- **150 g de sal por litro de resina** en cada regeneración.
+- **150 g de sal por litro de resina** en cada regeneración. Mira [qué sal comprar y cuánto cuesta](/guias/sal-para-descalcificador/).
 - Unos **7 días entre regeneraciones**, buen equilibrio entre tamaño y consumo de sal.
 
 Son valores típicos de equipos domésticos con válvula volumétrica. El consumo real depende de tus hábitos, de la válvula y de cómo se programe, por eso un técnico debe medir la dureza en tu casa antes de recomendar un equipo concreto.

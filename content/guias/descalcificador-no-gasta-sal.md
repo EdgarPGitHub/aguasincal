@@ -8,7 +8,7 @@ grupo: Averías y mantenimiento
 servicio_form: mantenimiento-reparacion
 cta: "¿No se soluciona? Pide un técnico"
 destacada: true
-relacionadas: [/guias/descalcificador-pierde-agua/, /guias/mantenimiento-descalcificador/, /mantenimiento-reparacion/]
+relacionadas: [/guias/sal-para-descalcificador/, /guias/descalcificador-pierde-agua/, /guias/mantenimiento-descalcificador/, /mantenimiento-reparacion/]
 estado: publicado
 revision: tecnica
 actualizado: 2026-10-05
