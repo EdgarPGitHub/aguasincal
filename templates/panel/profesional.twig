@@ -38,7 +38,7 @@
     <label class="campo{{ errores.email is defined ? ' campo--error' }}"><span>Email para recibir leads (no se publica)</span><input name="email" type="email" value="{{ datos.email }}">{% if errores.email is defined %}<em class="error">{{ errores.email }}</em>{% endif %}</label>
     <label class="campo{{ errores.emails_extra is defined ? ' campo--error' }}"><span>Otros emails que también los reciben (separados por comas)</span><input name="emails_extra" value="{{ datos.emails_extra }}">{% if errores.emails_extra is defined %}<em class="error">{{ errores.emails_extra }}</em>{% endif %}</label>
     <label class="campo{{ errores.whatsapp is defined ? ' campo--error' }}"><span>WhatsApp para leads (con prefijo, p. ej. 34600000000)</span><input name="whatsapp" inputmode="numeric" value="{{ datos.whatsapp }}">{% if errores.whatsapp is defined %}<em class="error">{{ errores.whatsapp }}</em>{% endif %}</label>
-    <label class="campo{{ errores.precio_lead is defined ? ' campo--error' }}"><span>Precio por lead (€)</span><input name="precio_lead" inputmode="decimal" value="{{ datos.precio_lead }}"></label>
+    <label class="campo{{ errores.precio_lead is defined ? ' campo--error' }}"><span>Precio por lead (€, sin IVA)</span><input name="precio_lead" inputmode="decimal" value="{{ datos.precio_lead }}"></label>
     <label class="consentimiento"><input type="checkbox" name="activo" value="1"{{ datos.activo ? ' checked' }}> <span>Activa (puede recibir leads)</span></label>
     <label class="consentimiento"><input type="checkbox" name="envio_automatico" value="1"{{ datos.envio_automatico ? ' checked' }}> <span>Enviarle los leads en cuanto lleguen, sin que tengas que pulsar nada (recibes una copia)</span></label>
   </div>

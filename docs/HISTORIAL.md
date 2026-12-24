@@ -53,7 +53,7 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
 ## Pendiente, en este orden
 
 1. ~~Las 4 destacadas propias~~ Hecho el 24-dic: publicadas, destacadas y verificadas; SAT, de suplente en `08,17,25,43`.
-2. ~~Cobertura y solicitudes de prueba~~ Hecho el 24-dic: Aqura (Mollet del Vallès, publicada sin destacar) atiende 08, 17, 25, 43 y 29 en todos los servicios menos comunidades. Envío automático a sus buzones (campos en la ficha del panel), con copia oculta y respuestas en leads@aguasincal.es.
+2. ~~Cobertura y solicitudes de prueba~~ Hecho el 24-dic: Aqura (Mollet del Vallès, publicada sin destacar) atiende 08, 17, 25, 43 y 29 en todos los servicios menos comunidades. Envío automático a sus buzones (campos en la ficha del panel), con copia oculta y respuestas en leads@aguasincal.es. Panel → Facturación: leads enviados por mes y empresa, confirmar o anular, total sin IVA y descarga para Excel.
 3. Vídeos: rehacer el del descalcificador con la voz nueva (sigue con Piper) y, más adelante, buscar un método de
    animación de más calidad.
 4. Revisar el resto de la lista de empresas candidatas y escribirles en tandas pequeñas.

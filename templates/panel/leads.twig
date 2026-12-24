@@ -19,7 +19,7 @@
   <input type="month" name="mes" value="{{ filtros.mes }}" aria-label="Mes">
   <input type="search" name="q" value="{{ filtros.q }}" placeholder="Nombre, teléfono, CP…" aria-label="Buscar">
   <button class="boton boton--peque" type="submit">Filtrar</button>
-  <a class="boton boton--peque boton--sec" href="{{ base }}?r=exportar&amp;mes={{ filtros.mes ?: mes }}">Exportar CSV del mes</a>
+  <a class="boton boton--peque boton--sec" href="{{ base }}?r=facturacion&amp;mes={{ filtros.mes ?: mes }}">Facturación del mes</a>
 </form>
 
 <p class="nota">{{ total }} leads</p>

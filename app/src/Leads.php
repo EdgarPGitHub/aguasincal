@@ -31,6 +31,9 @@ final class Leads
         'otro' => 'Otro',
     ];
 
+    /** Precio por lead que tiene ahora la empresa del lead (NULL si no se ha puesto). */
+    private const PRECIO_EMPRESA = '(SELECT NULLIF(p.precio_lead, 0) FROM profesionales p WHERE p.id = leads.profesional_id)';
+
     public const MODALIDADES = ['compra' => 'Compra', 'alquiler' => 'Alquiler'];
 
     public function __construct(
@@ -213,13 +216,26 @@ final class Leads
         }
         $st = $this->db->prepare('UPDATE leads SET estado = ?, motivo_invalido = ?, actualizado = ? WHERE id = ?');
         $st->execute([$estado, $estado === 'invalido' ? $motivo : '', Db::ahora(), $id]);
+        // Marcado a mano como enviado (por WhatsApp o por teléfono): también cuenta para la factura.
+        if (in_array($estado, ['enviado', 'valido'], true)) {
+            $this->db->prepare('UPDATE leads SET enviado = ?, precio = ' . self::PRECIO_EMPRESA . ' WHERE id = ? AND enviado IS NULL AND profesional_id IS NOT NULL')
+                ->execute([Db::ahora(), $id]);
+        }
     }
 
     public function marcarEnviado(int $id, int $profesionalId): void
     {
-        $st = $this->db->prepare("UPDATE leads SET estado = 'enviado', profesional_id = ?, enviado = ?, actualizado = ? WHERE id = ?");
         $ahora = Db::ahora();
-        $st->execute([$profesionalId, $ahora, $ahora, $id]);
+        // Volver a enviarlo a la misma empresa no lo cambia de mes ni de precio, ni quita que ya estuviera confirmado.
+        $st = $this->db->prepare("UPDATE leads SET estado = CASE WHEN estado = 'valido' THEN estado ELSE 'enviado' END, motivo_invalido = '', actualizado = ?
+            WHERE id = ? AND profesional_id = ? AND enviado IS NOT NULL");
+        $st->execute([$ahora, $id, $profesionalId]);
+        if ($st->rowCount() > 0) {
+            return;
+        }
+        $this->db->prepare("UPDATE leads SET estado = 'enviado', motivo_invalido = '', profesional_id = ?, enviado = ?, actualizado = ? WHERE id = ?")
+            ->execute([$profesionalId, $ahora, $ahora, $id]);
+        $this->db->prepare('UPDATE leads SET precio = ' . self::PRECIO_EMPRESA . ' WHERE id = ?')->execute([$id]);
     }
 
     public function guardarNotas(int $id, string $notas): void
@@ -250,14 +266,55 @@ final class Leads
         $st->execute([Db::ahora(), $id]);
     }
 
+    /** Principio y fin (sin incluir) de un mes AAAA-MM en hora española, en el formato UTC de la base de datos. @return array{0: string, 1: string} */
+    public static function rangoMes(string $mes): array
+    {
+        $inicio = new \DateTimeImmutable($mes . '-01 00:00:00', new \DateTimeZone('Europe/Madrid'));
+        $utc = fn (\DateTimeImmutable $d) => $d->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z');
+        return [$utc($inicio), $utc($inicio->modify('+1 month'))];
+    }
+
+    /**
+     * Leads enviados cada mes (hora española), del más reciente al más antiguo.
+     * @return array<string, array{enviados: int, invalidos: int, importe: float}>
+     */
+    public function mesesFacturacion(): array
+    {
+        $meses = [];
+        $madrid = new \DateTimeZone('Europe/Madrid');
+        foreach ($this->db->query("SELECT l.enviado, l.estado, COALESCE(l.precio, p.precio_lead, 0) AS precio FROM leads l
+            LEFT JOIN profesionales p ON p.id = l.profesional_id
+            WHERE l.estado IN ('enviado', 'valido', 'invalido') AND l.enviado IS NOT NULL ORDER BY l.enviado DESC") as $f) {
+            $mes = (new \DateTimeImmutable($f['enviado']))->setTimezone($madrid)->format('Y-m');
+            $meses[$mes] ??= ['enviados' => 0, 'invalidos' => 0, 'importe' => 0.0];
+            $meses[$mes]['enviados']++;
+            if ($f['estado'] === 'invalido') {
+                $meses[$mes]['invalidos']++;
+            } else {
+                $meses[$mes]['importe'] += (float) $f['precio'];
+            }
+        }
+        return $meses;
+    }
+
+    /** Da por buenos los leads de un mes y una empresa que siguen sin confirmar. */
+    public function confirmarMes(string $mes, int $profesionalId): int
+    {
+        $st = $this->db->prepare("UPDATE leads SET estado = 'valido', actualizado = ? WHERE estado = 'enviado' AND profesional_id = ? AND enviado >= ? AND enviado < ?");
+        $st->execute([Db::ahora(), $profesionalId, ...self::rangoMes($mes)]);
+        return $st->rowCount();
+    }
+
     /** Filas para la exportación mensual de facturación. @return list<array> */
     public function exportar(string $mes, ?int $profesionalId): array
     {
+        [$desde, $hasta] = self::rangoMes($mes);
         $sql = "SELECT l.id, l.creado, l.enviado, l.servicio, l.modalidad, l.tipo_cliente, l.cp, l.provincia, l.municipio,
-                l.nombre, l.telefono, l.estado, l.motivo_invalido, p.nombre_comercial AS profesional, p.precio_lead
+                l.nombre, l.telefono, l.estado, l.motivo_invalido, l.profesional_id,
+                p.nombre_comercial AS profesional, COALESCE(l.precio, p.precio_lead, 0) AS precio_lead
             FROM leads l LEFT JOIN profesionales p ON p.id = l.profesional_id
-            WHERE l.estado IN ('enviado', 'valido', 'invalido') AND l.enviado IS NOT NULL AND substr(l.enviado, 1, 7) = ?";
-        $params = [$mes];
+            WHERE l.estado IN ('enviado', 'valido', 'invalido') AND l.enviado >= ? AND l.enviado < ?";
+        $params = [$desde, $hasta];
         if ($profesionalId !== null) {
             $sql .= ' AND l.profesional_id = ?';
             $params[] = $profesionalId;

@@ -16,6 +16,7 @@
     <nav class="panel__nav" aria-label="Panel">
       <a href="{{ base }}"{{ ruta in ['leads', 'lead'] ? ' aria-current="page"' }}>Leads</a>
       <a href="{{ base }}?r=nuevo"{{ ruta == 'nuevo' ? ' aria-current="page"' }}>+ Lead manual</a>
+      <a href="{{ base }}?r=facturacion"{{ ruta == 'facturacion' ? ' aria-current="page"' }}>Facturación</a>
       <a href="{{ base }}?r=cobertura"{{ ruta == 'cobertura' ? ' aria-current="page"' }}>Cobertura</a>
       <a href="{{ base }}?r=profesionales"{{ ruta in ['profesionales', 'profesional', 'revisar', 'destacar'] ? ' aria-current="page"' }}>Empresas{% if altas_pendientes ?? 0 %} <span class="panel__aviso" title="Altas por revisar">{{ altas_pendientes }}<span class="solo-lector"> por revisar</span></span>{% endif %}</a>
       <a href="{{ base }}?r=clics"{{ ruta == 'clics' ? ' aria-current="page"' }}>Clics</a>

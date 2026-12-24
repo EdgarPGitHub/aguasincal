@@ -115,4 +115,48 @@ final class LeadsTest extends TestCase
         $this->assertCount(1, $filas);
         $this->assertEquals(20.0, $filas[0]['precio_lead']);
     }
+
+    public function testFacturacionMensual(): void
+    {
+        $app = $this->app();
+        $pro = $this->profesional($app);
+        $leads = $app->leads();
+        [$datos] = $leads->validarPaso2($this->paso2());
+        $ids = [];
+        for ($i = 0; $i < 4; $i++) {
+            $ids[] = $leads->crear($datos, ['modo' => 'activo', 'profesional' => ['id' => $pro]], []);
+        }
+        $fechar = fn (int $id, string $fecha) => $app->db()->prepare('UPDATE leads SET enviado = ? WHERE id = ?')->execute([$fecha, $id]);
+        $leads->marcarEnviado($ids[0], $pro);
+        $leads->marcarEnviado($ids[1], $pro);
+        $leads->cambiarEstado($ids[2], 'enviado'); // pasado por WhatsApp y marcado a mano
+        $this->assertNotNull($leads->obtener($ids[2])['enviado']);
+        $fechar($ids[0], '2026-11-30T22:30:00Z'); // 23:30 del 30 de noviembre en España
+        $fechar($ids[1], '2026-11-30T23:30:00Z'); // 0:30 del 1 de diciembre en España
+        $fechar($ids[2], '2026-12-10T10:00:00Z');
+        $this->assertSame([$ids[0]], array_column($leads->exportar('2026-11', $pro), 'id'));
+        $this->assertSame([$ids[1], $ids[2]], array_column($leads->exportar('2026-12', $pro), 'id'), 'El que no se ha enviado no cuenta');
+
+        // Subir el precio no toca lo ya enviado, y reenviarlo tampoco lo cambia de mes.
+        $app->db()->exec('UPDATE profesionales SET precio_lead = 30');
+        $leads->marcarEnviado($ids[0], $pro);
+        $leads->cambiarEstado($ids[2], 'invalido', 'duplicado');
+        $this->assertSame(['2026-12' => ['enviados' => 2, 'invalidos' => 1, 'importe' => 20.0], '2026-11' => ['enviados' => 1, 'invalidos' => 0, 'importe' => 20.0]], $leads->mesesFacturacion());
+
+        $this->assertSame(1, $leads->confirmarMes('2026-12', $pro));
+        $this->assertSame(['valido', 'invalido', 'enviado'], [$leads->obtener($ids[1])['estado'], $leads->obtener($ids[2])['estado'], $leads->obtener($ids[0])['estado']]);
+        $leads->marcarEnviado($ids[1], $pro);
+        $this->assertSame('valido', $leads->obtener($ids[1])['estado'], 'Reenviar uno confirmado no lo desconfirma');
+    }
+
+    public function testSinPrecioAlEnviarSeUsaElDeLaFicha(): void
+    {
+        $app = $this->app();
+        $pro = $this->profesional($app, ['precio_lead' => 0.0]);
+        $leads = $app->leads();
+        [$datos] = $leads->validarPaso2($this->paso2());
+        $leads->marcarEnviado($leads->crear($datos, ['modo' => 'activo', 'profesional' => ['id' => $pro]], []), $pro);
+        $app->db()->exec('UPDATE profesionales SET precio_lead = 25');
+        $this->assertEquals(25.0, array_values($leads->mesesFacturacion())[0]['importe']);
+    }
 }

@@ -1,0 +1,71 @@
+{% extends 'panel/layout.twig' %}
+{% block titulo %}Facturación{% endblock %}
+{% block contenido %}
+<h1>Facturación <small class="nota">{{ (mes ~ '-15')|fecha(true) }}</small></h1>
+<form class="filtros" method="get" action="{{ base }}">
+  <input type="hidden" name="r" value="facturacion">
+  <a href="{{ base }}?r=facturacion&amp;mes={{ anterior }}">← {{ (anterior ~ '-15')|fecha(true) }}</a>
+  {% if mes < actual %}<a href="{{ base }}?r=facturacion&amp;mes={{ siguiente }}">{{ (siguiente ~ '-15')|fecha(true) }} →</a>{% endif %}
+  <input type="month" name="mes" value="{{ mes }}" max="{{ actual }}" aria-label="Mes">
+  <button class="boton boton--peque boton--sec" type="submit">Ver mes</button>
+</form>
+{% if sin_enviar %}<p class="aviso aviso--espera">{{ sin_enviar == 1 ? 'Hay 1 lead' : 'Hay ' ~ sin_enviar ~ ' leads' }} sin pasar a ninguna empresa, así que no se {{ sin_enviar == 1 ? 'cuenta' : 'cuentan' }} aquí. <a href="{{ base }}?estado=nuevo">Ver</a></p>{% endif %}
+
+{% for e in empresas %}
+<section class="tarjeta">
+  <h2>{{ e.nombre }}: {{ e.importe|num(2) }} € <small class="nota">sin IVA</small></h2>
+  <ul class="resumen-estados">
+    <li><b>{{ e.valido + e.enviado }}</b> a facturar</li>
+    <li><b>{{ e.enviado }}</b> por confirmar</li>
+    <li><b>{{ e.invalido }}</b> no válidos, no se cobran</li>
+  </ul>
+  {% if e.sin_precio %}<p class="aviso aviso--espera">Falta el precio por lead. <a href="{{ base }}?r=profesional&amp;id={{ e.id }}">Ponlo en su ficha</a> y el total se calcula solo.</p>{% endif %}
+  <div class="tabla-scroll">
+  <table class="tabla-panel">
+    <thead><tr><th>Nº</th><th>Enviado</th><th>Servicio</th><th>Zona</th><th>Cliente</th><th>Precio</th><th>Estado</th><th>Cambiar</th></tr></thead>
+    <tbody>
+    {% for l in e.leads %}
+      <tr>
+        <td><a href="{{ base }}?r=lead&amp;id={{ l.id }}">{{ l.id }}</a></td>
+        <td>{{ l.enviado|date('d/m/Y H:i', 'Europe/Madrid') }}</td>
+        <td>{{ servicios[l.servicio].nombre ?? l.servicio }}</td>
+        <td>{{ l.municipio ?: l.cp }} <small>{{ provincias[l.provincia].nombre ?? l.provincia }}</small></td>
+        <td>{{ l.nombre }} <small>{{ l.telefono }}</small></td>
+        <td>{{ l.estado == 'invalido' ? '–' : l.precio_lead|num(2) ~ ' €' }}</td>
+        <td><span class="estado estado--{{ l.estado }}">{{ {enviado: 'Por confirmar', valido: 'Confirmado', invalido: 'No válido'}[l.estado] }}</span>{% if l.estado == 'invalido' %}<small>{{ motivos[l.motivo_invalido] ?? '' }}</small>{% endif %}</td>
+        <td>
+        {% if l.estado == 'enviado' %}
+          <form method="post" action="{{ base }}?r=facturacion"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="mes" value="{{ mes }}"><input type="hidden" name="id" value="{{ l.id }}"><button class="enlace" type="submit" name="estado" value="valido">Confirmar</button></form>
+          <details><summary>No válido</summary>
+          <form method="post" action="{{ base }}?r=facturacion"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="mes" value="{{ mes }}"><input type="hidden" name="id" value="{{ l.id }}">
+            <select name="motivo" aria-label="Motivo">{% for k, v in motivos %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+            <button class="enlace enlace--peligro" type="submit" name="estado" value="invalido">No cobrarlo</button></form></details>
+        {% else %}
+          <form method="post" action="{{ base }}?r=facturacion"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="mes" value="{{ mes }}"><input type="hidden" name="id" value="{{ l.id }}"><button class="enlace" type="submit" name="estado" value="enviado">Deshacer</button></form>
+        {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <form method="post" action="{{ base }}?r=facturacion"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="mes" value="{{ mes }}"><input type="hidden" name="profesional" value="{{ e.id }}">
+    <p>{% if e.enviado %}<button class="boton boton--peque" type="submit" name="confirmar_todos" value="1">Confirmar {{ e.enviado == 1 ? 'el que falta' : 'los ' ~ e.enviado ~ ' que faltan' }}</button> {% endif %}<a class="boton boton--peque boton--sec" href="{{ base }}?r=exportar&amp;mes={{ mes }}&amp;profesional={{ e.id }}">Descargar para Excel</a></p>
+  </form>
+</section>
+{% else %}
+<section class="tarjeta"><p>No se ha enviado ningún lead a ninguna empresa en {{ (mes ~ '-15')|fecha(true) }}.</p></section>
+{% endfor %}
+
+{% if meses %}
+<h2>Todos los meses</h2>
+<div class="tabla-scroll">
+<table class="tabla-panel">
+  <thead><tr><th>Mes</th><th>Enviados</th><th>No válidos</th><th>A facturar</th><th>Importe sin IVA</th></tr></thead>
+  <tbody>
+  {% for m, f in meses %}<tr><td><a href="{{ base }}?r=facturacion&amp;mes={{ m }}">{{ (m ~ '-15')|fecha(true) }}</a></td><td>{{ f.enviados }}</td><td>{{ f.invalidos }}</td><td>{{ f.enviados - f.invalidos }}</td><td>{{ f.importe|num(2) }} €</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

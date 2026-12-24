@@ -57,6 +57,9 @@ final class Panel
             case 'nuevo':
                 echo $this->nuevoLead();
                 break;
+            case 'facturacion':
+                echo $this->facturacion();
+                break;
             case 'exportar':
                 $this->exportar();
                 break;
@@ -264,7 +267,7 @@ final class Panel
         $filtros = array_map(fn ($v) => is_string($v) ? trim($v) : '', $filtros);
         $pagina = max(1, (int) ($_GET['p'] ?? 1));
         $total = $leads->contar($filtros);
-        $mes = gmdate('Y-m');
+        $mes = self::mes(null);
         return $this->render('panel/leads.twig', [
             'leads' => $leads->listar($filtros, $pagina, 50),
             'total' => $total,
@@ -360,17 +363,62 @@ final class Panel
         return $this->render('panel/nuevo.twig', ['datos' => $datos, 'errores' => $errores]);
     }
 
+    /** Mes AAAA-MM pedido en la dirección o en el formulario; si falta o no vale, el actual en hora española. */
+    private static function mes(mixed $valor): string
+    {
+        return is_string($valor) && preg_match('/^20\d{2}-(0[1-9]|1[0-2])$/', $valor)
+            ? $valor : (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Madrid')))->format('Y-m');
+    }
+
+    /** Leads enviados en un mes, por empresa, con lo que hay que cobrar. */
+    private function facturacion(): string
+    {
+        $leads = $this->app->leads();
+        $mes = self::mes($_POST['mes'] ?? $_GET['mes'] ?? null);
+        if (Http::esPost()) {
+            $estado = self::texto($_POST['estado'] ?? '');
+            $lead = $leads->obtener((int) self::texto($_POST['id'] ?? ''));
+            if (isset($_POST['confirmar_todos'])) {
+                $leads->confirmarMes($mes, (int) self::texto($_POST['profesional'] ?? ''));
+            } elseif ($lead !== null && $lead['enviado'] !== null && in_array($estado, ['enviado', 'valido', 'invalido'], true)) {
+                $leads->cambiarEstado((int) $lead['id'], $estado, self::texto($_POST['motivo'] ?? ''));
+            }
+            Http::redirigir($this->base . '?r=facturacion&mes=' . $mes);
+        }
+        $empresas = [];
+        foreach ($leads->exportar($mes, null) as $l) {
+            $id = (int) $l['profesional_id'];
+            $empresas[$id] ??= ['id' => $id, 'nombre' => $l['profesional'] ?? 'Sin empresa', 'leads' => [], 'valido' => 0, 'enviado' => 0, 'invalido' => 0, 'importe' => 0.0, 'sin_precio' => false];
+            $empresas[$id]['leads'][] = $l;
+            $empresas[$id][$l['estado']]++;
+            if ($l['estado'] !== 'invalido') {
+                $empresas[$id]['importe'] += (float) $l['precio_lead'];
+                $empresas[$id]['sin_precio'] = $empresas[$id]['sin_precio'] || (float) $l['precio_lead'] <= 0;
+            }
+        }
+        $dia = new \DateTimeImmutable($mes . '-01');
+        return $this->render('panel/facturacion.twig', [
+            'mes' => $mes, 'anterior' => $dia->modify('-1 month')->format('Y-m'), 'siguiente' => $dia->modify('+1 month')->format('Y-m'), 'actual' => self::mes(null),
+            'empresas' => $empresas, 'meses' => $leads->mesesFacturacion(), 'sin_enviar' => $leads->contar(['estado' => 'nuevo']), 'motivos' => Leads::MOTIVOS_INVALIDO,
+        ]);
+    }
+
     private function exportar(): void
     {
-        $mes = preg_match('/^\d{4}-\d{2}$/', (string) ($_GET['mes'] ?? '')) ? $_GET['mes'] : gmdate('Y-m');
+        $mes = self::mes($_GET['mes'] ?? null);
         $profesionalId = !empty($_GET['profesional']) ? (int) $_GET['profesional'] : null;
         $filas = $this->app->leads()->exportar($mes, $profesionalId);
         header('Content-Type: text/csv; charset=UTF-8');
         header('Content-Disposition: attachment; filename="leads-' . $mes . '.csv"');
         $out = fopen('php://output', 'w');
         fwrite($out, "\xEF\xBB\xBF");
-        fputcsv($out, ['id', 'creado', 'enviado', 'servicio', 'modalidad', 'tipo_cliente', 'cp', 'provincia', 'municipio', 'nombre', 'telefono', 'estado', 'motivo_invalido', 'profesional', 'precio_lead'], ';', '"', '');
-        foreach ($filas as $fila) {
+        fputcsv($out, ['Nº', 'Recibido', 'Enviado', 'Servicio', 'Modalidad', 'Tipo de cliente', 'CP', 'Provincia', 'Municipio', 'Nombre', 'Teléfono', 'Estado', 'Motivo', 'Empresa', 'A facturar (€)'], ';', '"', '');
+        $hora = fn (?string $iso) => $iso ? (new \DateTimeImmutable($iso))->setTimezone(new \DateTimeZone('Europe/Madrid'))->format('d/m/Y H:i') : '';
+        foreach ($filas as $f) {
+            $fila = [$f['id'], $hora($f['creado']), $hora($f['enviado']), $this->app->servicios()[$f['servicio']]['nombre'] ?? $f['servicio'], Leads::MODALIDADES[$f['modalidad']] ?? '',
+                Leads::TIPOS_CLIENTE[$f['tipo_cliente']] ?? $f['tipo_cliente'], $f['cp'], $this->app->provincias()->nombre($f['provincia']), $f['municipio'], $f['nombre'], $f['telefono'],
+                Leads::ESTADOS[$f['estado']], Leads::MOTIVOS_INVALIDO[$f['motivo_invalido']] ?? '', $f['profesional'],
+                number_format($f['estado'] === 'invalido' ? 0 : (float) $f['precio_lead'], 2, ',', '')];
             // Evita inyección de fórmulas al abrir el CSV en Excel.
             $fila = array_map(fn ($v) => is_string($v) && preg_match('/^[=+\-@\t\r]/', $v) ? "'" . $v : $v, $fila);
             fputcsv($out, $fila, ';', '"', '');
