@@ -136,6 +136,14 @@ final class DirectorioTest extends TestCase
         $this->publicar($app, ['nombre_comercial' => 'Suplente', 'municipio' => 'Girona', 'provincia' => '17', 'radio_km' => '10'], $vigente + ['provincias' => '08']);
         $ver = fn (string $ine, ?string $servicio = null) => array_map(fn ($e) => $e['nombre_comercial'] . ($e['destacada'] ? '*' : ''), $d->para($m->obtener($ine), '2026-11-12', $servicio));
         $this->assertSame(['Primera*', 'Segunda*', 'Gratuita', 'Tercera', 'Suplente'], $ver('08019'), 'La tercera y la suplente, por distancia y sin destacar');
+        $contacto = array_column($d->para($m->obtener('08019'), '2026-11-12'), 'contacto', 'nombre_comercial');
+        $this->assertSame(['Primera' => true, 'Segunda' => true, 'Gratuita' => false, 'Tercera' => true, 'Suplente' => true], $contacto);
+        foreach (['Tercera' => true, 'Gratuita' => false] as $nombre => $conTelefono) {
+            $e = array_values(array_filter($d->para($m->obtener('08019'), '2026-11-12'), fn ($x) => $x['nombre_comercial'] === $nombre))[0];
+            $html = $app->twig()->render('components/empresa-tarjeta.twig', ['e' => $e, 'm' => null, 'servicios_lista' => $app->servicios()]);
+            $this->assertSame($conTelefono, str_contains($html, 'tel:600112233'), $nombre);
+            $this->assertStringNotContainsString('Destacada', $html);
+        }
         $this->assertSame('Tercera*', $ver('08279')[0], 'En su ciudad sí se destaca');
         $this->assertSame(['Suplente*'], $ver('17079'));
     }

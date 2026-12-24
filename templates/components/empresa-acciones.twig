@@ -1,8 +1,9 @@
-{#- Botones de una empresa: pedir presupuesto siempre; llamar, web y reseñas de Google solo en las destacadas. Variable: e. -#}
+{#- Botones de una empresa: pedir presupuesto siempre; llamar, web y reseñas de Google solo en las destacadas, también donde salen sin destacar por haber otras más cercanas. Variable: e. -#}
 <a class="boton boton--accion" href="/presupuesto/?empresa={{ e.slug|url_encode }}&amp;servicio={{ (e.servicios|first ?: 'descalcificadores')|url_encode }}&amp;origen=/empresa/{{ e.slug|url_encode }}/" rel="nofollow">{% include 'components/icono.twig' with {icono: 'presupuesto'} only %}Pedir presupuesto</a>
-{% if e.destacada and e.telefono %}<a class="boton boton--accion boton--llamar" href="tel:{{ e.telefono }}" title="{{ e.telefono }}">{% include 'components/icono.twig' with {icono: 'llamar'} only %}Llamar<span class="solo-lector"> a {{ e.nombre_comercial }}</span></a>{% endif %}
+{% set contacto = e.contacto ?? e.destacada ?? false %}
+{% if contacto and e.telefono %}<a class="boton boton--accion boton--llamar" href="tel:{{ e.telefono }}" title="{{ e.telefono }}">{% include 'components/icono.twig' with {icono: 'llamar'} only %}Llamar<span class="solo-lector"> a {{ e.nombre_comercial }}</span></a>{% endif %}
 
-{% if e.destacada and e.web %}<a class="boton boton--accion boton--web" href="{{ e.web }}" rel="sponsored noopener" target="_blank">{% include 'components/icono.twig' with {icono: 'web'} only %}Ver web<span class="solo-lector"> de {{ e.nombre_comercial }} (se abre en otra pestaña)</span></a>{% endif %}
+{% if contacto and e.web %}<a class="boton boton--accion boton--web" href="{{ e.web }}" rel="sponsored noopener" target="_blank">{% include 'components/icono.twig' with {icono: 'web'} only %}Ver web<span class="solo-lector"> de {{ e.nombre_comercial }} (se abre en otra pestaña)</span></a>{% endif %}
 
-{% if e.destacada and e.google_url %}<a class="boton boton--accion boton--resenas" href="{{ e.google_url }}" rel="nofollow noopener" target="_blank">{% include 'components/icono.twig' with {icono: 'resenas'} only %}Reseñas en Google<span class="solo-lector"> de {{ e.nombre_comercial }} (se abre en otra pestaña)</span></a>{% endif %}
+{% if contacto and e.google_url %}<a class="boton boton--accion boton--resenas" href="{{ e.google_url }}" rel="nofollow noopener" target="_blank">{% include 'components/icono.twig' with {icono: 'resenas'} only %}Reseñas en Google<span class="solo-lector"> de {{ e.nombre_comercial }} (se abre en otra pestaña)</span></a>{% endif %}
 

@@ -12,7 +12,7 @@ use PDO;
  * Orden en un municipio: primero las destacadas vigentes y luego el resto; dentro de cada grupo, de más cerca
  * a más lejos (la prioridad interna del panel, 0 por defecto, puede subir o bajar una ficha en su grupo).
  * Cada empresa aparece en los municipios dentro de su radio. En cada municipio se destacan como mucho MAX_DESTACADAS,
- * las más cercanas; las demás salen en la lista normal, por distancia. Una destacada puede ser «de respaldo» en
+ * las más cercanas; las demás salen en la lista normal, por distancia, pero con su teléfono y su web. Una destacada puede ser «de respaldo» en
  * provincias enteras (columna provincias): sale en ellas y en su radio, destacada solo donde no llega otra.
  */
 final class Directorio
@@ -76,6 +76,8 @@ final class Directorio
             }
             $distancia = $e['base']['ine'] === $m['ine'] ? 0.0 : Municipios::distanciaKm($m, $e['base']);
             $e['destacada'] = self::destacada($e, $hoy);
+            // Muestra teléfono, web y reseñas aunque aquí no le toque uno de los puestos destacados.
+            $e['contacto'] = $e['destacada'];
             // Una destacada con provincias de respaldo es siempre de respaldo, también dentro de su radio.
             $e['respaldo'] = $e['destacada'] && $e['provincias'] !== [];
             $enRadio = $distancia <= min((int) $e['radio_km'], max(self::RADIOS));

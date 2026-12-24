@@ -81,7 +81,7 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
   - **Respaldo por provincias:** en el panel, «Provincias donde es suplente» (p. ej. `08,17,25,43`). Una destacada
     con provincias sale en todos sus municipios: destacada donde no llega otra y, en los demás, como una más de la lista
     (24-dic); no cuenta para indexar la página del municipio. En cada municipio se destacan **2 como máximo**, las más
-    cercanas (`Directorio::MAX_DESTACADAS`); las demás salen por distancia, sin destacar y sin teléfono ni web. El email de cada lead indica la destacada de la zona del cliente.
+    cercanas (`Directorio::MAX_DESTACADAS`); las demás salen por distancia, sin la etiqueta pero con teléfono, web y reseñas (`contacto`). El email de cada lead indica la destacada de la zona del cliente.
   - **Transparencia discreta:** «Quiénes somos» y las condiciones del directorio dicen, en una frase, que algunas
     destacadas son servicios del propio equipo atendidos por instaladores de cada zona. Etiqueta «Destacada», nunca
     «Recomendada».

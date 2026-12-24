@@ -27,7 +27,7 @@ Cuando un cliente pide presupuesto desde una ficha, acepta que comuniquemos sus 
 
 ## Orden y contenido
 
-El orden de los listados es: primero las fichas destacadas vigentes y después el resto, por cercanía. En cada municipio se destacan dos como máximo, las más cercanas; si hay más, las otras salen en la lista normal, sin destacar. Las valoraciones o la calidad del servicio no influyen en el orden. AguaSinCal puede corregir errores evidentes (municipio, servicios) y revisar las descripciones.
+El orden de los listados es: primero las fichas destacadas vigentes y después el resto, por cercanía. En cada municipio se destacan dos como máximo, las más cercanas; si hay más, las otras salen en la lista normal, sin la etiqueta pero con su teléfono y su web. Las valoraciones o la calidad del servicio no influyen en el orden. AguaSinCal puede corregir errores evidentes (municipio, servicios) y revisar las descripciones.
 
 ## Baja
 
