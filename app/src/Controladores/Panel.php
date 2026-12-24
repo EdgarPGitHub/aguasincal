@@ -385,7 +385,28 @@ final class Panel
         $cobertura = $this->app->cobertura();
         $aviso = '';
         $error = '';
-        if (Http::esPost()) {
+        $lote = ['provincias' => [], 'servicios' => array_values(array_diff(array_keys($this->app->servicios()), ['comunidades'])), 'profesional' => 0];
+        if (Http::esPost() && isset($_POST['lote'])) {
+            // Varias provincias a la vez, con el mismo profesional. Lo que no se marca se queda como estaba.
+            $marcados = fn (string $clave, callable $vale) => array_values(array_filter(is_array($_POST[$clave] ?? null) ? $_POST[$clave] : [], fn ($v) => is_string($v) && $vale($v)));
+            $lote = [
+                'provincias' => $marcados('provincias', fn ($c) => $this->app->provincias()->existe($c)),
+                'servicios' => $marcados('servicios', fn ($s) => isset($this->app->servicios()[$s])),
+                'profesional' => (int) self::texto($_POST['profesional'] ?? ''),
+            ];
+            $pro = $this->app->profesionales()->obtener($lote['profesional']);
+            if ($pro === null || !$pro['activo'] || !$lote['provincias'] || !$lote['servicios']) {
+                $error = 'No se ha guardado nada. Elige quién atiende y marca al menos una provincia y un servicio.';
+            } else {
+                foreach ($lote['provincias'] as $provincia) {
+                    foreach ($lote['servicios'] as $servicio) {
+                        $cobertura->guardar($provincia, $servicio, 'activo', $lote['profesional']);
+                    }
+                }
+                $aviso = $pro['nombre_comercial'] . ' atiende ahora: ' . implode(', ', array_map(fn ($c) => $this->app->provincias()->nombre($c), $lote['provincias'])) . '.';
+                $lote['provincias'] = [];
+            }
+        } elseif (Http::esPost()) {
             $provincia = (string) ($_POST['provincia'] ?? '');
             if (!$this->app->provincias()->existe($provincia)) {
                 $error = 'Provincia no válida.';
@@ -407,6 +428,7 @@ final class Panel
             'profesionales' => $this->app->profesionales()->todos(),
             'demanda' => $this->app->leads()->demandaEnEspera(90, time()),
             'editar' => (string) ($_GET['provincia'] ?? $_POST['provincia'] ?? ''),
+            'lote' => $lote,
             'aviso' => $aviso,
             'error' => $error,
         ]);

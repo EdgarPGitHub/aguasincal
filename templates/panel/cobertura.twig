@@ -34,6 +34,25 @@
   <button class="boton" type="submit">Guardar {{ provincias[editar].nombre }}</button>
   <a class="boton boton--sec" href="{{ base }}?r=cobertura">Cancelar</a>
 </form>
+{% elseif profesionales %}
+<form method="post" class="tarjeta" action="{{ base }}?r=cobertura">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="lote" value="1">
+  <h2>Activar varias provincias de una vez</h2>
+  <label class="campo"><span>Quién atiende las solicitudes</span>
+    <select name="profesional"><option value="">Elige</option>
+      {% for p in profesionales|filter(p => p.activo) %}<option value="{{ p.id }}"{{ p.id == lote.profesional ? ' selected' }}>{{ p.nombre_comercial }}</option>{% endfor %}
+    </select>
+  </label>
+  <fieldset class="campo"><legend>Servicios</legend><div class="opciones">
+    {% for slug, s in servicios %}<label class="opcion"><input type="checkbox" name="servicios[]" value="{{ slug }}"{{ slug in lote.servicios ? ' checked' }}> {{ s.nombre }}</label>{% endfor %}
+  </div></fieldset>
+  <fieldset class="campo"><legend>Provincias</legend><div class="opciones">
+    {% for codigo, p in provincias %}<label class="opcion"><input type="checkbox" name="provincias[]" value="{{ '%02d'|format(codigo) }}"{{ '%02d'|format(codigo) in lote.provincias ? ' checked' }}> {{ p.nombre }}</label>{% endfor %}
+  </div></fieldset>
+  <button class="boton" type="submit">Activar</button>
+  <p class="nota">Lo que no marques se queda como está. Para cambiar o poner en espera un servicio suelto, usa «Editar» en la tabla.</p>
+</form>
 {% endif %}
 
 <div class="tabla-scroll">
