@@ -177,6 +177,6 @@ jobs:
           [ "${pendientes:-0}" -gt 0 ] && nota "- ⚠️ Hay $pendientes emails guardados en aguasincal-data/correo/ (la web los guardó en vez de enviarlos: faltaba SMTP_PASS)"
           if [ ! -s /tmp/php-error.log ]; then nota "- ✅ Sin registro de errores de PHP"; exit 0; fi
           # El repositorio es público: solo líneas de la web y con los emails ajenos tapados.
-          lineas=$(grep -E '\[(correo|leads|aguasincal|directorio|mantenimiento)\]' /tmp/php-error.log | tail -n 15 \
-            | sed -E "s/[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+)/***@\1/g; s/\*\*\*@$DOMINIO/info@$DOMINIO/g" | cut -c1-300)
+          lineas=$(grep -E '\[(correo|leads|aguasincal|directorio|mantenimiento)\]|PHP (Parse|Fatal)' /tmp/php-error.log | tail -n 15 \
+            | sed -E "s|/home[0-9]*/[^/]+|~|g; s/[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+)/***@\1/g; s/\*\*\*@$DOMINIO/info@$DOMINIO/g" | cut -c1-300)
           if [ -z "$lineas" ]; then nota "- ✅ Sin errores de correo ni de la web"; else nota "Últimas líneas:"; echo "$lineas" | while IFS= read -r l; do nota "    $l"; done; fi

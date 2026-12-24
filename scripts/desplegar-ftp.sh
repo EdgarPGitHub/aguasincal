@@ -97,8 +97,10 @@ timeout 90 lftp -c "$AJUSTES; $CONECTAR;
 mkdir -p -f aguasincal-app; mkdir -p -f aguasincal-data; mkdir -p -f \"$CARPETA_PUBLICA\";
 chmod 700 aguasincal-data || echo 'aviso: el servidor no permite chmod en aguasincal-data'" < /dev/null
 subir "$PAQUETE" aguasincal-app app
-timeout 90 lftp -c "$AJUSTES; $CONECTAR; put \"$CONFIG\" -o aguasincal-data/config.local.php;
-chmod 600 aguasincal-data/config.local.php || echo 'aviso: el servidor no permite chmod en config.local.php'" < /dev/null
+# Se sube con otro nombre y se cambia de golpe: PHP nunca debe leer una configuración a medias.
+timeout 90 lftp -c "$AJUSTES; $CONECTAR; put \"$CONFIG\" -o aguasincal-data/config.local.nuevo;
+chmod 600 aguasincal-data/config.local.nuevo || echo 'aviso: el servidor no permite chmod en config.local.php';
+mv aguasincal-data/config.local.nuevo aguasincal-data/config.local.php" < /dev/null
 subir "$DIST" "$CARPETA_PUBLICA" web \
   --exclude-glob .well-known/ --exclude-glob cgi-bin/ --exclude-glob .user.ini --exclude-glob php.ini --exclude-glob error_log
 rm -rf "$TRABAJO"

@@ -42,8 +42,12 @@ final class App
         $local = [];
         if (is_file($datos . '/config.local.php')) {
             $local = require $datos . '/config.local.php';
+            // Vacío o a medio subir: mejor un error (la persona reintenta) que guardar una solicitud y no avisar a nadie.
+            if (!is_array($local)) {
+                throw new \RuntimeException('config.local.php está vacío o a medio subir');
+            }
         }
-        return new self($raiz, $datos, is_array($local) ? $local : []);
+        return new self($raiz, $datos, $local);
     }
 
     /**
