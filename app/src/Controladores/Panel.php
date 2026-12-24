@@ -158,7 +158,11 @@ final class Panel
 
         // Paso 1: email y contraseña.
         $error = '';
-        if (Http::esPost() && $this->csrfValido()) {
+        if (Http::esPost() && $ruta !== 'login') {
+            // Guardaba algo con la sesión caducada: se dice, y no cuenta como un intento de entrar.
+            $_SESSION['destino'] = self::urlDestino($ruta . '.' . self::texto($_GET['empresa'] ?? $_GET['id'] ?? ''));
+            $error = 'La sesión había caducado y el último cambio no se ha guardado. Entra y vuelve a hacerlo.';
+        } elseif (Http::esPost() && $this->csrfValido()) {
             [$usuario, $error] = $auth->credenciales((string) ($_POST['email'] ?? ''), (string) ($_POST['clave'] ?? ''), $ipHash, $ahora);
             if ($usuario !== null) {
                 session_regenerate_id(true);

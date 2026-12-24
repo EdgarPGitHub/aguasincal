@@ -25,6 +25,25 @@ final class SeguridadTest extends TestCase
         $this->assertNull((new Firma(str_repeat('b', 40)))->verificar($token, 1000), 'Otra clave');
     }
 
+    public function testGuardarConLaSesionCaducadaAvisaYNoCuentaComoIntento(): void
+    {
+        $app = $this->app(['panel_ruta' => 'g']);
+        $panel = new \AguaSinCal\Controladores\Panel($app);
+        [$p, $s, $g, $sesion] = [$_POST, $_SERVER, $_GET, $_SESSION ?? null];
+        $_SESSION = ['csrf' => 'abc'];
+        $_POST = ['csrf' => 'abc', 'email' => 'empresa@ejemplo.test', 'nombre_comercial' => 'Aguas'];
+        $_GET = ['r' => 'profesional', 'id' => '7'];
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        try {
+            $html = (new \ReflectionMethod($panel, 'acceso'))->invoke($panel, 'profesional');
+            $this->assertStringContainsString('el último cambio no se ha guardado', $html);
+            $this->assertStringContainsString('name="clave"', $html);
+            $this->assertSame(0, (int) $app->db()->query('SELECT COUNT(*) FROM intentos')->fetchColumn());
+        } finally {
+            [$_POST, $_SERVER, $_GET, $_SESSION] = [$p, $s, $g, $sesion];
+        }
+    }
+
     public function testTokenFormulario(): void
     {
         $t = new TokenFormulario(str_repeat('a', 40));
