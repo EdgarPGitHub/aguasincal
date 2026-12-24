@@ -39,11 +39,12 @@ final class Directorio
         return $fila ? $this->completar($fila) : null;
     }
 
-    /** Ficha publicada por slug (o null). */
+    /** Ficha publicada por slug, también por uno antiguo (o null). Quien muestre la página debe redirigir si no es el actual. */
     public function publicada(string $slug): ?array
     {
-        $st = $this->db->prepare("SELECT * FROM profesionales WHERE slug = ? AND ficha = 'publicada' AND activo = 1");
-        $st->execute([$slug]);
+        $st = $this->db->prepare("SELECT * FROM profesionales WHERE ficha = 'publicada' AND activo = 1
+            AND (slug = :slug OR id = (SELECT profesional_id FROM direcciones_antiguas WHERE slug = :slug))");
+        $st->execute(['slug' => $slug]);
         $fila = $st->fetch();
         return $fila ? $this->completar($fila) : null;
     }
@@ -324,6 +325,29 @@ final class Directorio
         }
     }
 
+    /** Cambia la dirección de la ficha a la que le toca por su nombre y municipio actuales. La antigua seguirá llevando a ella. */
+    public function actualizarDireccion(int $id): void
+    {
+        $e = $this->porId($id);
+        if ($e === null || $e['slug'] === null || $e['base'] === null) {
+            return;
+        }
+        $nueva = $this->slugUnico($e, $id);
+        if ($nueva === $e['slug']) {
+            return;
+        }
+        $this->db->exec('BEGIN IMMEDIATE');
+        try {
+            $this->db->prepare('DELETE FROM direcciones_antiguas WHERE slug = ?')->execute([$nueva]);
+            $this->db->prepare('INSERT INTO direcciones_antiguas (slug, profesional_id) VALUES (?, ?)')->execute([$e['slug'], $id]);
+            $this->db->prepare('UPDATE profesionales SET slug = ?, actualizado = ? WHERE id = ?')->execute([$nueva, Db::ahora(), $id]);
+            $this->db->exec('COMMIT');
+        } catch (\Throwable $ex) {
+            $this->db->exec('ROLLBACK');
+            throw $ex;
+        }
+    }
+
     /** Campos que solo cambia el titular desde el panel. */
     public function guardarAdmin(int $id, array $admin): void
     {
@@ -401,7 +425,7 @@ final class Directorio
             throw new \RuntimeException('Faltan columnas en empresas.csv: ' . implode(', ', $faltan));
         }
         $nuevas = 0;
-        $existe = $this->db->prepare('SELECT 1 FROM profesionales WHERE slug = ?');
+        $existe = $this->db->prepare('SELECT 1 FROM profesionales WHERE slug = :slug UNION SELECT 1 FROM direcciones_antiguas WHERE slug = :slug');
         $insertar = $this->db->prepare("INSERT INTO profesionales (nombre_comercial, razon_social, email, whatsapp, precio_lead, notas, activo, creado,
                 slug, municipio_ine, servicios, descripcion, web, telefono, radio_km, origen, ficha, verificada, actualizado)
             VALUES (:nombre, :razon_social, :email, '', 0, '', 1, :ahora, :slug, :municipio_ine, :servicios, :descripcion, :web, :telefono,
@@ -418,7 +442,7 @@ final class Directorio
                 if (!preg_match('/^[a-z0-9-]{1,90}$/', $e['slug']) || $this->municipios->obtener($e['municipio_ine']) === null) {
                     continue;
                 }
-                $existe->execute([$e['slug']]);
+                $existe->execute(['slug' => $e['slug']]);
                 if ($existe->fetchColumn()) {
                     continue;
                 }
@@ -494,10 +518,11 @@ final class Directorio
         $base = str_contains($nombre, $lugar) ? $nombre : trim($nombre . ' ' . $lugar);
         $base = trim((string) preg_replace('/[^a-z0-9]+/', '-', $base), '-') ?: 'empresa';
         $base = substr($base, 0, 70);
-        $st = $this->db->prepare('SELECT 1 FROM profesionales WHERE slug = ? AND id IS NOT ?');
+        $st = $this->db->prepare('SELECT 1 FROM profesionales WHERE slug = :slug AND id IS NOT :id
+            UNION SELECT 1 FROM direcciones_antiguas WHERE slug = :slug AND profesional_id IS NOT :id');
         for ($i = 1; ; $i++) {
             $slug = $i === 1 ? $base : $base . '-' . $i;
-            $st->execute([$slug, $excepto]);
+            $st->execute(['slug' => $slug, 'id' => $excepto]);
             if (!$st->fetchColumn()) {
                 return $slug;
             }

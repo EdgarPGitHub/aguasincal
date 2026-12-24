@@ -180,6 +180,30 @@ final class DirectorioTest extends TestCase
         $this->assertNull($d->destacadaDeZona('', '08', $hoy));
     }
 
+    public function testCambiarLaDireccionDeUnaFichaConservaLaAntigua(): void
+    {
+        $app = $this->app();
+        $d = $app->directorio();
+        $id = $this->publicar($app);
+        $d->actualizarDireccion($id);
+        $this->assertSame('aguas-prueba-badalona', $d->porId($id)['slug'], 'Si ya es la correcta, no cambia');
+        $mover = function (string $municipio) use ($d, $id): string {
+            $d->actualizarFicha($id, $d->validarFicha($this->ficha(['municipio' => $municipio]), true)[0]);
+            $d->actualizarDireccion($id);
+            return $d->porId($id)['slug'];
+        };
+        $this->assertSame('aguas-prueba-sabadell', $mover('Sabadell'));
+        $this->assertSame($id, (int) $d->publicada('aguas-prueba-badalona')['id'], 'La antigua lleva a la ficha');
+        $this->assertSame('aguas-prueba-sabadell', $d->publicada('aguas-prueba-badalona')['slug']);
+
+        $otra = $this->publicar($app, ['email' => 'otra@ejemplo.test']);
+        $this->assertSame('aguas-prueba-badalona-2', $d->porId($otra)['slug'], 'Una dirección antigua no se da a otra empresa');
+        $this->assertSame('aguas-prueba-badalona', $mover('Badalona'), 'Puede volver a la suya');
+        $this->assertSame($id, (int) $d->publicada('aguas-prueba-sabadell')['id']);
+        $d->cambiarFicha($id, 'oculta');
+        $this->assertNull($d->publicada('aguas-prueba-sabadell'), 'Oculta, tampoco se llega por la antigua');
+    }
+
     public function testElRadioLimitaDondeAparece(): void
     {
         $app = $this->app();

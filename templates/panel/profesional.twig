@@ -29,7 +29,8 @@
     </label>
     <label class="consentimiento"><input type="checkbox" name="verificada" value="1"{{ datos.verificada ? ' checked' }}> <span>Verificada (la empresa confirmó su email; sus leads del directorio le llegan solos)</span></label>
   </div>
-  {% if datos.slug ?? null %}<p class="nota">Ficha: <a href="/empresa/{{ datos.slug }}/" target="_blank" rel="noopener">/empresa/{{ datos.slug }}/</a></p>{% endif %}
+  {% if datos.slug ?? null %}<p class="nota">Ficha: <a href="/empresa/{{ datos.slug }}/" target="_blank" rel="noopener">/empresa/{{ datos.slug }}/</a></p>
+  <label class="consentimiento"><input type="checkbox" name="actualizar_direccion" value="1"> <span>Actualizar la dirección al nombre y municipio de la ficha (la antigua llevará a la nueva)</span></label>{% endif %}
   {% include 'components/empresa-campos.twig' with {datos: datos, errores: errores, sugerencias: sugerencias, servicios_lista: servicios_lista, radios: radios, provincias: provincias, con_email: false} only %}
 
   <h2>Leads e interno</h2>

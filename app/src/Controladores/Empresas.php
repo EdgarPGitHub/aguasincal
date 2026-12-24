@@ -124,6 +124,9 @@ final class Empresas
         if ($e === null) {
             return $this->noEncontrada();
         }
+        if ($e['slug'] !== $slug) {
+            Http::redirigir('/empresa/' . $e['slug'] . '/', 301);
+        }
         $hoy = $this->hoy();
         $e['destacada'] = Directorio::destacada($e, $hoy);
         $ruta = '/empresa/' . $e['slug'] . '/';

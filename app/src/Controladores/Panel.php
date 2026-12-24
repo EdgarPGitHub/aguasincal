@@ -563,6 +563,9 @@ final class Panel
                     $directorio->actualizarFicha($nuevoId, $publicos);
                 }
                 $directorio->guardarAdmin($nuevoId, $admin);
+                if (!empty($_POST['actualizar_direccion'])) {
+                    $directorio->actualizarDireccion($nuevoId);
+                }
                 Http::redirigir($this->base . '?r=profesionales');
             }
             $datos = $internos + $admin + ($publicos ?? []) + ['servicios' => (array) ($_POST['servicios'] ?? []), 'municipio_texto' => (string) ($_POST['municipio'] ?? ''),
