@@ -102,6 +102,23 @@ def luz_mesa(k=1.0): luz((-1.0, -.9, .9), (0, 0, .1), .45, 19 * k, (1, .96, .91)
 def inicio():
     def ex(c, Z): vaso(.13, -.50, Z, c['agua'], .098, .040, .140)
     cocina(False, ((.34, -2.35, 1.32), (.05, -.25, 1.03), 66), None)
+def jarra_grifo_osmosis():
+    """Las tres opciones en la misma encimera: filtro en la boca del grifo, grifo de osmosis y jarra."""
+    def ex(c, Z):
+        gx, gy, gz = -.20, -.305, Z + .192   # boca del grifo principal
+        cilindro('ad', .021, .034, (gx, gy, gz + .004), c['cromo'], .003); caja('cuello', (.075, .030, .026), (gx + .032, gy, gz - .004), c['blanco'], .008, 4)
+        cilindro('cuerpo', .034, .108, (gx + .082, gy, gz + .004), c['blanco'], .010); cilindro('aro', .0347, .016, (gx + .082, gy, gz - .026), c['azul'], .002); cilindro('sal', .012, .020, (gx, gy, gz - .022), c['gris'], .002)
+        caja('pal', (.012, .034, .010), (gx, gy - .030, gz + .006), c['azul'], .004, 4)
+        x, y = .455, -.36; vid = mat('jarra_v', (.90, .96, 1), .01, trans=1, ior=1.15); emb = mat('embudo', (.55, .78, .95), .04, trans=.88, ior=1.12)
+        def jarra():
+            torno([(0, 0), (.052, 0), (.056, .004), (.068, .225), (.066, .225), (.054, .007), (0, .006)], vid, (0, 0, 0))
+            torno([(0, .0065), (.0537, .0072), (.0585, .098), (.0565, .0975), (0, .0972)], c['agua'], (0, 0, 0))
+            torno([(.024, .128), (.030, .126), (.060, .150), (.0645, .222), (.0625, .222), (.058, .152), (.028, .130), (.024, .132)], emb, (0, 0, 0))
+            cilindro('cart', .0235, .082, (0, 0, .128), c['blanco'], .006); cilindro('cart2', .0240, .014, (0, 0, .112), c['azul'], .002); cilindro('cart3', .015, .020, (0, 0, .178), c['azul'], .004)
+            torno([(0, .246), (.050, .245), (.066, .239), (.0705, .230), (.0705, .220), (0, .220)], c['blanco'], (0, 0, 0)); caja('tapita', (.050, .034, .006), (-.020, 0, .247), c['azul'], .003, 4)
+            tubo([(.060, 0, .222), (.112, 0, .214), (.116, 0, .120), (.108, 0, .062), (.058, 0, .050)], .0085, c['blanco'], .030, 8)
+        g = grupo(jarra, (x, y, Z), -.35); g.scale = (1.12, .95, 1.0)
+    cocina(False, ((.42, -2.35, 1.30), (.11, -.25, 1.035), 66), ex)
 def filtros_agua():
     c = comunes(); random.seed(2); pared(azulejo('pared', (.36, .55, .60), (.78, .80, .78), .30, .10), 0, (0, 1.2)); clar = mat('agua_v', (.72, .88, .97), .02, trans=1, ior=1.15)
     for i, k in enumerate(('pp', 'carbon')):
@@ -240,7 +257,7 @@ WEB = {'inicio': inicio, 'descalcificadores': lavadero, 'osmosis-inversa': cocin
        'osmosis-hosteleria': hosteleria, 'calculadora-descalcificador': tamanos, 'dureza-agua': medir_dureza, 'dureza-blanda': lambda: grifo(0), 'dureza-media': lambda: grifo(1), 'dureza-dura': lambda: grifo(2), 'dureza-muy-dura': lambda: grifo(3),
        'empresas': exposicion, 'agua-dura-que-es': agua_dura_que_es, 'alquiler-o-compra-osmosis': alquiler_o_compra, 'cada-cuanto-cambiar-filtros-osmosis': filtros_usados, 'descalcificador-no-gasta-sal': no_gasta_sal,
        'descalcificador-o-osmosis': descalcificador_o_osmosis, 'descalcificador-pierde-agua': pierde_agua, 'descalcificador-sin-sal': sin_sal, 'fuente-agua-oficina-alquiler': fuente_alquiler, 'mantenimiento-descalcificador': mantenimiento_descalcificador,
-       'osmosis-no-para-de-tirar-agua': osmosis_tira_agua, 'precio-descalcificador': precio}
+       'osmosis-no-para-de-tirar-agua': osmosis_tira_agua, 'precio-descalcificador': precio, 'jarra-filtro-grifo-u-osmosis': jarra_grifo_osmosis}
 if __name__ == '__main__':
     ancho, muestras, hilos = map(int, sys.argv[1:4])
     for nombre in sys.argv[4:] or WEB:

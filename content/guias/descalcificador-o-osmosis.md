@@ -7,7 +7,7 @@ ruta: /guias/descalcificador-o-osmosis/
 grupo: Elegir equipo
 servicio_form: descalcificadores
 destacada: true
-relacionadas: [/guias/agua-dura-que-es/, /osmosis-inversa/, /descalcificadores/]
+relacionadas: [/guias/jarra-filtro-grifo-u-osmosis/, /guias/agua-dura-que-es/, /osmosis-inversa/, /descalcificadores/]
 estado: publicado
 revision: tecnica
 actualizado: 2026-10-05

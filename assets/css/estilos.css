@@ -153,7 +153,7 @@ small { font-size: .85em; color: var(--tinta-2); }
 .tabla-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table { width: 100%; border-collapse: collapse; font-size: .95rem; }
 th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--linea); vertical-align: top; }
-@media (max-width: 640px) { table { font-size: .88rem; } th, td { padding: 9px 7px; } }
+@media (max-width: 640px) { table { font-size: .88rem; } th, td { padding: 9px 7px; hyphens: auto; } }
 thead th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--tinta-2); background: var(--fondo-suave); }
 tbody th { font-weight: 600; }
 caption { text-align: left; font-weight: 600; padding: 0 0 8px; }

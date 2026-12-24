@@ -7,7 +7,7 @@ ruta: /guias/agua-dura-que-es/
 grupo: Entender el agua
 servicio_form: descalcificadores
 destacada: true
-relacionadas: [/guias/descalcificador-o-osmosis/, /descalcificadores/]
+relacionadas: [/guias/jarra-filtro-grifo-u-osmosis/, /guias/descalcificador-o-osmosis/, /descalcificadores/]
 estado: publicado
 revision: tecnica
 actualizado: 2026-10-05

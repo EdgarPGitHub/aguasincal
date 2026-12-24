@@ -33,6 +33,8 @@ Se coloca después del contador y protege toda la instalación de la suciedad qu
 
 Mejora el sabor y el olor del agua al retener el cloro y algunos compuestos orgánicos. Se usa como filtro bajo fregadero o a la entrada de la vivienda. El cartucho se satura con el tiempo y hay que cambiarlo según el consumo, normalmente cada 6 a 12 meses.
 
+Si es solo para beber, mira la comparación entre [jarra con filtro, filtro de grifo y ósmosis](/guias/jarra-filtro-grifo-u-osmosis/).
+
 ## Filtros para hostelería
 
 Las cafeteras profesionales, los lavavajillas industriales y las máquinas de hielo sufren mucho con la cal. Un filtro específico o un pequeño descalcificador alarga su vida y mejora el resultado, por ejemplo la crema del café.

@@ -29,6 +29,8 @@ Antes de la membrana, unos **prefiltros** de sedimentos y carbón activo protege
 
 La ósmosis **no sustituye al descalcificador**: trata solo el agua de un grifo. Si quieres proteger toda la instalación, lo habitual es combinar los dos. Lo explicamos en [¿descalcificador u ósmosis?](/guias/descalcificador-o-osmosis/).
 
+¿Dudas entre una ósmosis y algo más sencillo? Compara [jarra con filtro, filtro de grifo y ósmosis](/guias/jarra-filtro-grifo-u-osmosis/).
+
 ## Tipos de equipo
 
 - **Compactos de 5 etapas con depósito:** los más habituales en viviendas.
