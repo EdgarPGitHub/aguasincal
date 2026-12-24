@@ -48,4 +48,4 @@ No. El agua dura es apta para el consumo y la normativa no fija un límite máxi
 - **Filtro de polifosfatos:** protege un aparato concreto (una caldera, un termo) evitando que la cal se pegue, pero no la elimina.
 - **Ósmosis inversa:** para el agua de beber y cocinar, en un grifo. No protege el resto de la casa.
 
-Los aparatos **magnéticos o electrónicos** "antical" no eliminan el calcio del agua y su eficacia es muy discutida. Si los valoras, pide al vendedor resultados medibles.
+Los aparatos **magnéticos o electrónicos** "antical" no eliminan el calcio del agua y su eficacia es muy discutida. En la guía de [descalcificadores sin sal](/guias/descalcificador-sin-sal/) verás qué resultado dan en los ensayos.

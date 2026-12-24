@@ -42,6 +42,8 @@ Consulta la [dureza del agua de tu municipio](/dureza-agua/) y usa la [calculado
 - **Monobloc o de dos cuerpos (bibloc):** el monobloc integra resina y sal en un mueble compacto, ideal para cocinas y galerías; el bibloc separa botella y depósito de sal y suele usarse en equipos grandes.
 - **Dúplex:** dos botellas que se alternan para dar agua blanda las 24 horas. Para negocios con consumo continuo, como hostelería o lavanderías.
 
+¿Has visto alguno **sin sal o magnético**? No quitan la cal del agua. Lo contamos en [¿funciona un descalcificador sin sal?](/guias/descalcificador-sin-sal/).
+
 ## Compra o alquiler
 
 Puedes **comprar** el equipo e instalarlo una sola vez, o **alquilarlo** con una cuota mensual que suele incluir instalación, revisiones y averías. El alquiler tiene sentido si no quieres preocuparte del mantenimiento o si es para un negocio. En la [guía de alquiler o compra](/guias/alquiler-o-compra-osmosis/) explicamos cómo comparar.

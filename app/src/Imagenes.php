@@ -32,6 +32,7 @@ final class Imagenes
         'descalcificador-no-gasta-sal' => 'Descalcificador con la tapa abierta y el depósito lleno de sal',
         'descalcificador-o-osmosis' => 'Descalcificador a la izquierda y equipo de ósmosis inversa a la derecha',
         'descalcificador-pierde-agua' => 'Descalcificador con un charco de agua en el suelo',
+        'descalcificador-sin-sal' => 'Descalcificador con su saco de sal y, en la tubería de al lado, imanes y un aparato antical electrónico',
         'fuente-agua-oficina-alquiler' => 'Fuente de agua con botella en una oficina, junto a un calendario',
         'mantenimiento-descalcificador' => 'Descalcificador abierto con dos sacos de sal al lado',
         'osmosis-no-para-de-tirar-agua' => 'Equipo de ósmosis que tira agua por el tubo rojo a un cubo',

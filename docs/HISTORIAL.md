@@ -57,7 +57,7 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
 3. Vídeos: rehacer el del descalcificador con la voz nueva (sigue con Piper) y, más adelante, buscar un método de
    animación de más calidad.
 4. Revisar el resto de la lista de empresas candidatas y escribirles en tandas pequeñas.
-5. Guías nuevas según [ideas-webs-referencia.md](ideas-webs-referencia.md) y el estudio de keywords.
+5. Guías nuevas según [ideas-webs-referencia.md](ideas-webs-referencia.md) y el estudio de keywords. Hecha el 24-dic: «descalcificador sin sal o magnético» (sin nombrar marcas; OCU, WateReuse y Waterloo).
 6. Imágenes: mapa de España de dureza con los datos (se actualiza solo), mapas por provincia, esquemas para las guías.
 7. Precio y alcance de la ficha destacada (sin decidir; propuesta abajo).
 

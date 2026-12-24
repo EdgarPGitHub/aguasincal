@@ -189,6 +189,18 @@ def descalcificador_o_osmosis():
     for x in (.07, .59): caja('pata', (.04, .42, .38), (x, -.27, .19), c['negro'], .003)
     grupo(lambda: osmosis_equipo(c, False), (.33 + .14 * 1.15, .20, .42 - .245 * 1.15), 0, 1.15); grupo(lambda: deposito(c, 0), (.80, 0, -.129), 0, 1.0)
     luz_habitacion(); camara((.40, -3.6, 1.20), (.14, -.2, .585), 50)
+def sin_sal():
+    """Descalcificador con su saco de sal frente a una tuberia con imanes y un aparato de bobina."""
+    c = comunes(); random.seed(3); habitacion(c); descalc(c, .42); saco(c, .84, -.34); lavadora(c, -.62); r, y, z = .021, -.12, 1.01
+    tubo([(-2.6, y, z), (-.12, y, z), (-.12, y, 2.6)], r, c['cobre'], .05)
+    for x in (-1.05, -.22): cilindro('m', r + .005, .035, (x, y, z), c['cobre'], .001, (0, PI / 2, 0)); caja('ab', (.012, .10, .05), (x + .03, y + .05, z), c['acero'], .002)
+    # imanes abrazados al tubo
+    for s, col in ((1, c['azul']), (-1, c['rojo'])): caja('iman', (.27, .115, .072), (-.84, y, z + s * .058), col, .010, 4)
+    for x in (-.93, -.75): caja('brida', (.018, .121, .192), (x, y, z), c['negro'], .003)
+    # aparato electronico con bobina
+    caja('elec', (.22, .055, .27), (-.45, -.03, z + .26), c['blanco'], .014, 5); caja('elp', (.14, .004, .060), (-.45, -.0585, z + .31), c['negro'], .003, 3); caja('led', (.014, .002, .014), (-.45, -.0615, z + .31), mat('ledv', (.3, 1, .5), .3, emision=5), .001)
+    n = 150; tubo([(-.55, -.035, z + .13), (-.55, y - .03, z + .06)] + [(-.55 + .20 * i / n, y + (r + .005) * math.cos(i * .42), z + (r + .005) * math.sin(i * .42)) for i in range(n)] + [(-.35, y - .03, z + .06), (-.35, -.035, z + .13)], .0052, c['negro'], .001, 2)
+    luz_habitacion(); camara((.30, -3.3, 1.45), (-.02, -.2, .80), 38)
 def pierde_agua():
     c = comunes(); random.seed(3); habitacion(c); descalc(c, 0); charco(.12, -.70, .50, .27); lavadora(c, -.62); cubo(c, (.55, -.42, 0)); 
     luz_habitacion(1.05); camara((.60, -3.45, 1.62), (.05, -.40, .465), 42.5)
@@ -227,7 +239,7 @@ def medir_dureza():
 WEB = {'inicio': inicio, 'descalcificadores': lavadero, 'osmosis-inversa': cocina, 'filtros-agua': filtros_agua, 'fuentes-agua-empresas': fuentes_empresas, 'mantenimiento-reparacion': mantenimiento_reparacion,
        'osmosis-hosteleria': hosteleria, 'calculadora-descalcificador': tamanos, 'dureza-agua': medir_dureza, 'dureza-blanda': lambda: grifo(0), 'dureza-media': lambda: grifo(1), 'dureza-dura': lambda: grifo(2), 'dureza-muy-dura': lambda: grifo(3),
        'empresas': exposicion, 'agua-dura-que-es': agua_dura_que_es, 'alquiler-o-compra-osmosis': alquiler_o_compra, 'cada-cuanto-cambiar-filtros-osmosis': filtros_usados, 'descalcificador-no-gasta-sal': no_gasta_sal,
-       'descalcificador-o-osmosis': descalcificador_o_osmosis, 'descalcificador-pierde-agua': pierde_agua, 'fuente-agua-oficina-alquiler': fuente_alquiler, 'mantenimiento-descalcificador': mantenimiento_descalcificador,
+       'descalcificador-o-osmosis': descalcificador_o_osmosis, 'descalcificador-pierde-agua': pierde_agua, 'descalcificador-sin-sal': sin_sal, 'fuente-agua-oficina-alquiler': fuente_alquiler, 'mantenimiento-descalcificador': mantenimiento_descalcificador,
        'osmosis-no-para-de-tirar-agua': osmosis_tira_agua, 'precio-descalcificador': precio}
 if __name__ == '__main__':
     ancho, muestras, hilos = map(int, sys.argv[1:4])

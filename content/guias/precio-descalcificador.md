@@ -32,6 +32,8 @@ actualizado: 2026-10-05
 
 Desconfía de presupuestos que no indican el modelo o los litros de resina: es la forma más fácil de comparar.
 
+Si te ofrecen uno **sin sal** más barato, mira antes [qué hace y qué no](/guias/descalcificador-sin-sal/).
+
 ## Comprar o alquilar
 
 Si prefieres no hacer un desembolso inicial, muchos profesionales ofrecen **alquiler con mantenimiento incluido**. Compara siempre el coste total a 4 o 5 años, no solo la cuota.
