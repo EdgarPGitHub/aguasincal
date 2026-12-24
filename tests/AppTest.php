@@ -100,6 +100,16 @@ final class AppTest extends TestCase
         }
     }
 
+    public function testLaGuiaSeParteEnUnApartado(): void
+    {
+        $largo = str_repeat('a', 100);
+        $html = "<h2>1</h2>$largo<h2>2</h2>$largo<h2>3</h2>$largo<h2>4</h2>$largo";
+        [$antes, $despues] = \AguaSinCal\Vista::partirGuia($html);
+        $this->assertSame($html, $antes . $despues);
+        $this->assertStringStartsWith('<h2>3</h2>', $despues);
+        $this->assertSame(['<h2>1</h2><p>x</p>', ''], \AguaSinCal\Vista::partirGuia('<h2>1</h2><p>x</p>'));
+    }
+
     public function testCadaImagenLlevaSuVersion(): void
     {
         $raiz = dirname(__DIR__);

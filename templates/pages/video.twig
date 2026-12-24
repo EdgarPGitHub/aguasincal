@@ -19,7 +19,7 @@
     {% endif %}
     <p class="nota">Publicado el {{ video.publicado|fecha }}{% if video.actualizado != video.publicado %}, actualizado el {{ video.actualizado|fecha }}{% endif %}. {{ video.creditos }}</p>
     <div class="tarjeta cta-final">
-      {% include 'components/formulario.twig' with {servicio: servicio_form, origen: pagina.ruta, titulo: '¿Quieres un presupuesto?', texto: 'Gratis y sin compromiso. Te atiende un profesional verificado de tu zona.'} only %}
+      {% include 'components/formulario.twig' with {servicio: servicio_form, origen: pagina.ruta, titulo: '¿Quieres un presupuesto?', texto: 'Gratis y sin compromiso. Te atiende un profesional verificado de tu zona.', empresas: true} only %}
     </div>
   </article>
   <aside class="columnas__lateral">

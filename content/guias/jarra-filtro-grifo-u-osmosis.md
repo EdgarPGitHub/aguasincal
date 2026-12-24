@@ -65,11 +65,15 @@ Si te gusta la idea pero no quieres verlo en el grifo, hay [filtros de carbón q
 
 El agua pasa por una **membrana** que retiene la mayor parte de lo que lleva disuelto: cal, sodio, cloruros y otras sales. Por eso cambia más el sabor. Tiene su propio grifo.
 
-**Lo bueno:** es la que de verdad quita las sales.
+**Lo bueno:**
+
+- **Es la que más cambia el agua.** Quita la mayor parte de las sales, y eso se nota donde el agua es dura o salada.
+- **Sale del grifo.** No hay que rellenar una jarra ni cargar garrafas.
+- **Sirve para todo lo que bebes y cocinas:** café, infusiones, cubitos, caldos o arroz.
 
 **Lo que hay que saber:**
 
-- **Tira agua.** Un equipo típico manda al desagüe 5 litros o más por cada litro que da, según la agencia de medio ambiente de Estados Unidos (EPA). Los eficientes se quedan en 2,3 o menos.
+- **Tira agua.** Un equipo típico manda al desagüe 5 litros o más por cada litro que da, según la agencia de medio ambiente de Estados Unidos (EPA). Los eficientes se quedan en 2,3 o menos. En dinero es poco: para una familia que bebe 8 litros al día, menos de 30 € al año.
 - **Necesita sitio, desagüe y mantenimiento.** Mira [cada cuánto se cambian los filtros](/guias/cada-cuanto-cambiar-filtros-osmosis/).
 - **Cuesta más al principio.** También se puede [alquilar](/guias/alquiler-o-compra-osmosis/).
 
@@ -109,13 +113,24 @@ No. Al hervir se va la mayor parte del cloro, y algo de cal se queda pegada en e
 
 ### ¿Es mejor que el agua embotellada?
 
-Para el bolsillo y para no cargar peso, normalmente sí. El agua embotellada y la del grifo pasan controles: elegir una u otra es sobre todo cuestión de sabor y comodidad.
+Las dos son seguras y el agua mineral puede gustarte más. Pero en el día a día, la ósmosis tiene ventajas claras:
+
+- **Peso.** Una familia de cuatro que bebe 8 litros al día necesita unas 11 garrafas de 5 litros por semana: más de 50 kilos que comprar, subir y guardar.
+- **Gasto.** La OCU calcula 496 € al año en garrafas para esa familia. Compáralo con el precio del equipo y sus filtros.
+- **Plástico.** Son casi 600 garrafas vacías al año. Según ISGlobal, si toda Barcelona bebiera agua embotellada, el impacto en los ecosistemas sería unas 1.400 veces mayor que con agua del grifo.
+- **Microplásticos.** El CSIC e ISGlobal analizaron 20 marcas vendidas en España y encontraron de media 359 nanogramos por litro. Es una cantidad parecida a la del agua del grifo, así que la botella no los evita. En un ensayo canadiense, los filtros con membrana retuvieron la mayor parte de los fragmentos. No probó equipos de ósmosis, que usan una membrana mucho más fina.
+
+El agua embotellada sigue siendo práctica fuera de casa, si bebes poca o si no puedes instalar nada.
 
 ## De dónde salen estos datos
 
 - OCU, marzo de 2021: [jarras purificadoras de agua](https://www.ocu.org/vivienda-y-energia/equipamiento-hogar/informe/jarras-filtrantes) (duración, precios y consejos).
 - CDC, centros de salud pública de Estados Unidos, 2025: [cómo elegir un filtro de agua](https://cdc.gov/drinking-water/es/prevention/about-choosing-home-water-filters.html) (qué retiene cada tipo y certificados).
 - EPA, 2026: [equipos de ósmosis bajo el fregadero](https://www.epa.gov/watersense/point-use-reverse-osmosis-systems) (agua de rechazo, en inglés).
+- OCU, junio de 2025: [gasto en agua mineral y en agua del grifo](https://www.ocu.org/organizacion/prensa/notas-de-prensa/2025/aguaprecio240625). El coste del agua de rechazo lo calculamos con su precio del agua del grifo (unos 1,80 € por 1.000 litros) y 5 litros de rechazo por cada litro.
+- ISGlobal, 2021: [impacto ambiental del agua embotellada en Barcelona](https://www.isglobal.org/en/-/el-impacto-ambiental-del-agua-embotellada-es-hasta-3-500-veces-mayor-que-el-del-agua-del-grifo) (en inglés).
+- CSIC e ISGlobal, 2024: [micro y nanoplásticos en agua embotellada](https://isglobal.org/-/micro-nanoplasticos-en-el-agua).
+- Revista *Polymers*, 2023: [ensayo de tres filtros domésticos con microplásticos](https://pmc.ncbi.nlm.nih.gov/articles/PMC10054062/) (en inglés).
 - Real Decreto 3/2023: [límites del agua de consumo](https://www.boe.es/buscar/act.php?id=BOE-A-2023-628).
 
 Las recomendaciones de uso, como la prueba de la nevera, son orientativas. Nadie nos paga por esta comparación, pero debes saber que AguaSinCal recibe solicitudes de presupuesto de ósmosis y filtros.

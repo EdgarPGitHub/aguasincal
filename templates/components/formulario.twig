@@ -1,7 +1,8 @@
 {#-
   Paso 1 del formulario (HTML estático). Envía por GET a /presupuesto/, que muestra el paso 2
   con el texto legal correcto según el código postal.
-  Parámetros: servicio (preseleccionado o ''), origen (ruta de la página), titulo, texto, cp ('' o fijo)
+  Parámetros: servicio (preseleccionado o ''), origen (ruta de la página), titulo, texto, cp ('' o fijo),
+  empresas (true: enlace al directorio; nombre de un municipio: enlace a sus empresas)
 -#}
 {%- set servicio_fijo = servicio ?? '' -%}
 <form class="form-paso1" action="/presupuesto/" method="get" data-form-lead>
@@ -32,3 +33,4 @@
   <button class="boton boton--ancho" type="submit">Ver disponibilidad y pedir presupuesto</button>
   <p class="form-paso1__nota">Gratis y sin compromiso. Solo te pediremos tu nombre y teléfono en el siguiente paso.</p>
 </form>
+{% if empresas ?? false %}<p class="form-paso1__empresas">¿Prefieres elegir tú? <a href="/empresas/?{{ empresas is same as(true) ? '' : 'q=' ~ empresas|url_encode ~ '&amp;' }}servicio={{ servicio_fijo|url_encode }}" rel="nofollow">Mira las empresas que trabajan en {{ empresas is same as(true) ? 'tu zona' : empresas }}</a>.</p>{% endif %}

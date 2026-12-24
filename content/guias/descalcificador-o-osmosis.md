@@ -10,7 +10,7 @@ destacada: true
 relacionadas: [/guias/jarra-filtro-grifo-u-osmosis/, /guias/agua-dura-que-es/, /osmosis-inversa/, /descalcificadores/]
 estado: publicado
 revision: tecnica
-actualizado: 2026-10-05
+actualizado: 2026-12-24
 ---
 
 ## La diferencia en una frase
@@ -28,6 +28,22 @@ actualizado: 2026-10-05
 | Para qué sirve | Proteger instalación y electrodomésticos | Agua de beber con mejor sabor |
 | Consumibles | Sal | Filtros y membrana |
 | Mantenimiento | Revisión anual | Cambio de filtros anual y membrana cada 2–4 años |
+
+## Qué ganas con cada uno
+
+**Con el descalcificador**, en toda la casa:
+
+- El termo, la caldera, la lavadora y el lavavajillas acumulan mucha menos cal.
+- Menos manchas blancas en grifos y mamparas, y menos productos antical.
+- Hace falta menos jabón y menos detergente.
+
+**Con la ósmosis**, en la cocina:
+
+- Agua con mejor sabor, directamente del grifo.
+- Se acabó cargar y guardar garrafas, y tirar el plástico.
+- Café, infusiones y cubitos con mucha menos cal.
+
+A cambio, el descalcificador necesita sal y una revisión al año, y la ósmosis necesita cambios de filtros y manda parte del agua al desagüe.
 
 ## ¿Se puede beber el agua descalcificada?
 

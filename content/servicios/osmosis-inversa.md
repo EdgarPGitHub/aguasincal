@@ -11,7 +11,7 @@ ruta: /osmosis-inversa/
 estado: publicado
 video: osmosis-inversa
 revision: tecnica
-actualizado: 2026-10-05
+actualizado: 2026-12-24
 ---
 
 ## Qué es la ósmosis inversa
@@ -26,6 +26,14 @@ Antes de la membrana, unos **prefiltros** de sedimentos y carbón activo protege
 - **Adiós a las garrafas**: menos plástico, menos peso y menos gasto.
 - **Café, infusiones y cubitos** más limpios y sin restos de cal.
 - En hostelería, **agua filtrada para servir en mesa** y para cafeteras o máquinas de hielo.
+
+## Frente al agua embotellada
+
+El agua mineral es segura y a mucha gente le gusta más. Lo que cansa es lo demás. Una familia de cuatro que bebe 8 litros al día necesita **unas 11 garrafas de 5 litros por semana**: más de 50 kilos que cargar y casi 600 envases al año. La [OCU calcula 496 € al año](https://www.ocu.org/organizacion/prensa/notas-de-prensa/2025/aguaprecio240625) en agua para esa familia.
+
+Con una ósmosis, esa agua sale del grifo de la cocina. A cambio, hay que cambiar los filtros y una parte del agua se va por el desagüe. Lo comparamos con detalle, también los microplásticos, en la guía de [jarra, filtro de grifo y ósmosis](/guias/jarra-filtro-grifo-u-osmosis/).
+
+## Ósmosis y descalcificador
 
 La ósmosis **no sustituye al descalcificador**: trata solo el agua de un grifo. Si quieres proteger toda la instalación, lo habitual es combinar los dos. Lo explicamos en [¿descalcificador u ósmosis?](/guias/descalcificador-o-osmosis/).
 

@@ -36,7 +36,7 @@
   </article>
   <aside class="columnas__lateral">
     <div class="tarjeta pegajosa">
-      {% include 'components/formulario.twig' with {servicio: servicio_form, origen: pagina.ruta, titulo: 'Presupuesto en ' ~ ciudad, texto: 'Gratis y sin compromiso.'} only %}
+      {% include 'components/formulario.twig' with {servicio: servicio_form, origen: pagina.ruta, titulo: 'Presupuesto en ' ~ ciudad, texto: 'Gratis y sin compromiso.', empresas: ciudad} only %}
       {% if site.telefono_enlace %}<p class="llamar">¿Prefieres llamar? <a href="tel:+{{ site.telefono_enlace }}" data-evento="llamar">{{ site.telefono_visible }}</a></p>{% endif %}
     </div>
   </aside>

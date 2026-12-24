@@ -57,7 +57,7 @@
   </article>
   <aside class="columnas__lateral">
     <div class="tarjeta pegajosa">
-      {% include 'components/formulario.twig' with {servicio: 'descalcificadores', origen: pagina.ruta, titulo: '¿Agua dura en ' ~ provincia_nombre ~ '?', texto: 'Pide presupuesto de descalcificador u ósmosis.'} only %}
+      {% include 'components/formulario.twig' with {servicio: 'descalcificadores', origen: pagina.ruta, titulo: '¿Agua dura en ' ~ provincia_nombre ~ '?', texto: 'Pide presupuesto de descalcificador u ósmosis.', empresas: true} only %}
     </div>
   </aside>
 </div>

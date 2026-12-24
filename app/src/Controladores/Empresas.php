@@ -68,20 +68,24 @@ final class Empresas
     private function indice(): string
     {
         $q = self::texto($_GET, 'q');
+        $servicio = self::texto($_GET, 'servicio');
+        $servicio = isset($this->app->servicios()[$servicio]) ? $servicio : '';
+        $filtro = $servicio !== '' ? '?servicio=' . $servicio : '';
         $resultados = [];
         if ($q !== '') {
             $resultados = $this->app->municipios()->buscar($q, null, 12);
             // Solo se salta la lista si no hay duda (hay municipios con el mismo nombre en provincias distintas).
             $exactos = array_values(array_filter($resultados, fn ($m) => \AguaSinCal\Municipios::normalizar($m['nombre']) === \AguaSinCal\Municipios::normalizar($q)));
             if (count($resultados) === 1 || count($exactos) === 1) {
-                Http::redirigir($this->rutaMunicipio(count($resultados) === 1 ? $resultados[0] : $exactos[0]));
+                Http::redirigir($this->rutaMunicipio(count($resultados) === 1 ? $resultados[0] : $exactos[0]) . $filtro);
             }
         }
         return $this->render('pages/empresas.twig', [
-            'pagina' => $this->pagina('Empresas de tratamiento de agua', '/empresas/', 'Directorio de empresas de descalcificadores, ósmosis inversa, filtros y fuentes de agua. Busca las que trabajan en tu municipio y pide presupuesto.', $q === '', [['nombre' => 'Empresas', 'ruta' => '/empresas/']]),
+            'pagina' => $this->pagina('Empresas de tratamiento de agua', '/empresas/', 'Directorio de empresas de descalcificadores, ósmosis inversa, filtros y fuentes de agua. Busca las que trabajan en tu municipio y pide presupuesto.', $q === '' && $servicio === '', [['nombre' => 'Empresas', 'ruta' => '/empresas/']]),
             'q' => $q,
-            'resultados' => array_map(fn ($m) => $m + ['ruta' => $this->rutaMunicipio($m)], $resultados),
-            'bases' => array_map(fn ($lista) => array_map(fn ($b) => $b + ['ruta' => $this->rutaMunicipio($b['m'])], $lista), $this->directorio->bases()),
+            'servicio' => $servicio,
+            'resultados' => array_map(fn ($m) => $m + ['ruta' => $this->rutaMunicipio($m) . $filtro], $resultados),
+            'bases' => array_map(fn ($lista) => array_map(fn ($b) => $b + ['ruta' => $this->rutaMunicipio($b['m']) . $filtro], $lista), $this->directorio->bases()),
             'provincias' => $this->app->provincias()->todas(),
         ]);
     }
@@ -102,6 +106,9 @@ final class Empresas
             Http::redirigir($rutas[$servicio], 301);
         }
         $empresas = $servicio === null ? $todas : $this->directorio->para($m, $this->hoy(), $servicio);
+        if ($empresas === [] && $todas !== []) {
+            Http::redirigir($ruta); // nadie de aquí tiene apuntado ese servicio: mejor todas que una página vacía
+        }
         $prov = $this->app->provincias()->nombre($m['provincia']);
         $indexable = $servicio === null && Directorio::locales($empresas) >= Directorio::MIN_INDEXABLE;
         $migas = [['nombre' => 'Empresas', 'ruta' => '/empresas/'], ['nombre' => $m['nombre'], 'ruta' => $ruta]];

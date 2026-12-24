@@ -58,9 +58,31 @@ final class Vista
             ? '' : 'https://wa.me/' . $site['whatsapp'] . ($texto !== '' ? '?text=' . rawurlencode($texto) : '')));
         $twig->addFilter(new TwigFilter('num', fn (float|int|string|null $n, int $dec = 0): string => $n === null || $n === ''
             ? '–' : number_format((float) $n, $dec, ',', '.')));
+        $twig->addFilter(new TwigFilter('partir_guia', [self::class, 'partirGuia']));
         $twig->addFilter(new TwigFilter('fecha', [self::class, 'fecha']));
         $twig->addFilter(new TwigFilter('email_protegido', [self::class, 'emailProtegido'], ['is_safe' => ['html']]));
         return $twig;
+    }
+
+    /**
+     * Parte el texto de una guía en dos por uno de sus apartados, hacia el primer tercio, para recordar ahí las
+     * salidas (presupuesto y empresas). Con menos de 3 apartados no se parte.
+     *
+     * @return array{0: string, 1: string}
+     */
+    public static function partirGuia(string $html): array
+    {
+        preg_match_all('/<h2\b/', $html, $m, PREG_OFFSET_CAPTURE);
+        $apartados = array_column($m[0], 1);
+        if (count($apartados) < 3) {
+            return [$html, ''];
+        }
+        foreach (array_slice($apartados, 2) as $corte) {
+            if ($corte >= strlen($html) / 3) {
+                break;
+            }
+        }
+        return [substr($html, 0, $corte), substr($html, $corte)];
     }
 
     /** Fecha legible en español: "5 de octubre de 2026" (o "octubre de 2026" con $sinDia). */

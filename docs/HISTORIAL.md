@@ -70,6 +70,10 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
 - **Vista previa:** publicar sin contraseña pero con noindex hasta que lleguen los leads.
 - **Autoría:** «Equipo AguaSinCal» (sin técnico con nombre de momento).
 - **Noticias automáticas:** aplazadas.
+- **Enfoque de guías y artículos (24-dic, Edgar):** la web informa y el servicio lo dan las empresas. Los textos son realistas,
+  con fuentes e inconvenientes, pero explican bien en qué ganan el descalcificador y la ósmosis, salvo que otra solución
+  sea claramente mejor. Toda guía lleva las dos salidas, pedir presupuesto y ver empresas cercanas: caja a mitad de texto
+  (`components/accesos.twig`, sale sola), formulario final con enlace al directorio y barra fija en el móvil.
 - **Directorio:**
   - Cuatro tipos de ficha con el mismo recorrido y alta: automática (añadida por nosotros), creada por la empresa,
     patrocinada (destacada) y las propias de Edgar (también se da de alta como profesional).

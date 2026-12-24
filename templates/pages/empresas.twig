@@ -6,6 +6,7 @@
     <p class="entradilla">Empresas de descalcificadores, ósmosis inversa, filtros y fuentes de agua. Busca tu municipio y verás las que trabajan allí, de más cerca a más lejos.</p>
   </header>
   <form class="buscador buscador--grande" action="/empresas/" method="get" role="search">
+    {% if servicio %}<input type="hidden" name="servicio" value="{{ servicio }}">{% endif %}
     <label for="buscar-empresas">¿Dónde lo necesitas?</label>
     <div class="buscador__fila">
       <input id="buscar-empresas" name="q" type="search" placeholder="Escribe tu municipio" value="{{ q }}" required>

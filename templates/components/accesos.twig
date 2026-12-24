@@ -1,0 +1,18 @@
+{#- Recordatorio a mitad de lectura con las dos salidas: pedir presupuesto o ver empresas cercanas.
+    Tono informativo: ayudamos a entender; el servicio lo dan las empresas. Variables: servicio, origen. -#}
+{% set textos = {
+  'descalcificadores': ['¿Te compensa en tu casa?', 'Depende de tu agua, del sitio que tengas y de cuántos seáis. Una empresa de tu zona puede mirarlo y decirte cuánto costaría.'],
+  'osmosis-inversa': ['¿Quieres saber qué ósmosis te encaja?', 'Depende de tu agua, del hueco bajo el fregadero y de cuánto bebáis. Una empresa de tu zona puede mirarlo y decirte cuánto costaría.'],
+  'filtros-agua': ['¿No sabes qué filtro te conviene?', 'Una empresa de tu zona puede mirar tu agua y decirte cuánto costaría.'],
+  'fuentes-agua-empresas': ['¿Lo estás pensando para tu empresa?', 'Una empresa de tu zona puede ver el sitio y decirte cuánto costaría, en compra o en alquiler.'],
+  'mantenimiento-reparacion': ['¿Prefieres que lo mire un técnico?', 'Puedes pedir presupuesto o buscar tú una empresa que trabaje en tu zona.'],
+} %}
+{% set t = textos[servicio] ?? textos['descalcificadores'] %}
+<aside class="accesos" aria-label="Ayuda de un profesional">
+  <p class="accesos__titulo">{{ t[0] }}</p>
+  <p>{{ t[1] }}</p>
+  <p class="accesos__botones">
+    <a class="boton" href="/presupuesto/?servicio={{ servicio|url_encode }}&amp;origen={{ origen }}" rel="nofollow">Pedir presupuesto</a>
+    <a class="boton boton--sec" href="/empresas/?servicio={{ servicio|url_encode }}" rel="nofollow">Ver empresas cercanas</a>
+  </p>
+</aside>

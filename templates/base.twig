@@ -116,6 +116,7 @@
 
 <div class="barra-movil" role="navigation" aria-label="Contacto rápido">
   <a class="boton" href="/presupuesto/">Pedir presupuesto</a>
+  {% if not ((pagina.ruta ?? '') starts with '/empresa') %}<a class="boton boton--sec" href="/empresas/{{ (servicio_form ?? '') ? '?servicio=' ~ servicio_form|url_encode : '' }}" rel="nofollow">Ver empresas</a>{% endif %}
   {% if cubierta and site.telefono_enlace %}<a class="boton boton--sec" href="tel:+{{ site.telefono_enlace }}" data-evento="llamar">Llamar</a>{% endif %}
   {% if cubierta and site.whatsapp %}<a class="boton boton--sec" href="{{ whatsapp_url('Hola, vengo de aguasincal.es (' ~ pagina.ruta ~ ')') }}" data-evento="whatsapp" rel="nofollow">WhatsApp</a>{% endif %}
 </div>
