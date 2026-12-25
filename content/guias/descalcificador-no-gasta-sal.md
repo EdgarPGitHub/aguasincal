@@ -11,7 +11,7 @@ destacada: true
 relacionadas: [/guias/sal-para-descalcificador/, /guias/descalcificador-pierde-agua/, /guias/mantenimiento-descalcificador/, /mantenimiento-reparacion/]
 estado: publicado
 revision: tecnica
-actualizado: 2026-10-05
+actualizado: 2026-12-24
 ---
 
 ## Primero: ¿de verdad no gasta?
@@ -19,6 +19,8 @@ actualizado: 2026-10-05
 Un descalcificador volumétrico solo regenera cuando se ha consumido cierta cantidad de agua. Si en casa sois pocos o habéis estado fuera, es normal que la sal baje muy despacio. El síntoma de avería es otro: **la sal no baja y vuelven las manchas de cal**.
 
 ## Causas más habituales
+
+[[esquema: descalcificador | destaca: sal, salmuera, cabezal | pie: En azul, dónde suele estar el fallo cuando la sal no baja.]]
 
 ### 1. Puente de sal
 

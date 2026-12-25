@@ -9,8 +9,10 @@ servicio_form: mantenimiento-reparacion
 relacionadas: [/guias/sal-para-descalcificador/, /guias/descalcificador-no-gasta-sal/, /guias/precio-descalcificador/, /mantenimiento-reparacion/]
 estado: publicado
 revision: tecnica
-actualizado: 2026-10-05
+actualizado: 2026-12-24
 ---
+
+[[esquema: descalcificador | destaca: sal, cabezal | pie: En azul, lo que revisas tú. El resto lo mira el técnico una vez al año.]]
 
 ## Lo que haces tú
 

@@ -46,6 +46,8 @@ final class Generador
     private array $docs = [];
     /** @var array<string, array> vídeos explicativos publicados, por carpeta de videos/ */
     private array $videos = [];
+    /** @var array<string, array>|null esquemas con partes numeradas (data/esquemas.json) */
+    private ?array $esquemas = null;
     private string $version;
     private Informe $informe;
 
@@ -123,6 +125,32 @@ final class Generador
             $fm['autor'] = 'Equipo AguaSinCal';
         }
         $fm['indexable'] = ($fm['estado'] ?? '') === 'publicado' && ($fm['indexable'] ?? true) !== false;
+        $this->ponerEsquemas($doc);
+    }
+
+    /**
+     * Cambia cada «[[esquema: clave | destaca: parte, parte | pie: texto]]» (un párrafo entero del Markdown) por el
+     * dibujo con sus partes numeradas (components/esquema.twig).
+     */
+    private function ponerEsquemas(array &$doc): void
+    {
+        $patron = '/\[\[esquema:\s*([a-z-]+)\s*(?:\|\s*destaca:\s*([a-z, -]+?)\s*)?(?:\|\s*pie:\s*([^\]]+?)\s*)?\]\]/u';
+        $doc['html'] = (string) preg_replace_callback('#<p>' . substr($patron, 1, -2) . '</p>#u', function (array $m) use ($doc): string {
+            $this->esquemas ??= json_decode((string) file_get_contents($this->app->raiz . '/data/esquemas.json'), true) ?: [];
+            $e = $this->esquemas[$m[1]] ?? null;
+            $destaca = array_values(array_filter(array_map('trim', explode(',', $m[2] ?? ''))));
+            if ($e === null || array_diff($destaca, array_column($e['partes'], 'id'))) {
+                $this->informe->error("{$doc['archivo']}: el esquema \"{$m[1]}\" o alguna de sus partes no existe en data/esquemas.json.");
+                return '';
+            }
+            return $this->twig->render('components/esquema.twig', [
+                'e' => $e, 'clave' => $m[1], 'destaca' => $destaca, 'pie' => html_entity_decode($m[3] ?? '', ENT_QUOTES | ENT_HTML5),
+            ]);
+        }, $doc['html']);
+        if (str_contains($doc['html'], '[[esquema')) {
+            $this->informe->error("{$doc['archivo']}: hay un esquema mal escrito; va solo en su párrafo: [[esquema: clave | destaca: … | pie: …]].");
+        }
+        $doc['texto'] = trim((string) preg_replace($patron, '', $doc['texto']));
     }
 
     private function registrar(string $ruta, string $plantilla, array $vars, bool $indexable, string $tipo, ?string $lastmod = null): void

@@ -129,14 +129,14 @@ def ambiente(color=(0.5, 0.6, 0.7), fuerza=0.25):
     b = next(x for x in w.node_tree.nodes if x.type == 'BACKGROUND')
     b.inputs[0].default_value = (*color, 1); b.inputs[1].default_value = fuerza
 
-def renderizar(salida, ancho=1200, muestras=96, hilos=0, exposicion=0.32):
+def renderizar(salida, ancho=1200, muestras=96, hilos=0, exposicion=0.32, proporcion=630 / 1200):
     for o in bpy.data.objects:  # el agua no proyecta sombra opaca
         if o.type == 'MESH' and o.data.materials and o.data.materials[0] and o.data.materials[0].name.startswith('agua'): o.visible_shadow = False
     s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles
     c.device = 'CPU'; c.samples = muestras; c.use_denoising = True; c.use_adaptive_sampling = True; c.adaptive_threshold = 0.03
     c.max_bounces = 10; c.transmission_bounces = 8; c.caustics_refractive = False; c.caustics_reflective = False; c.sample_clamp_indirect = 4
     if hilos: s.render.threads_mode = 'FIXED'; s.render.threads = hilos
-    s.render.resolution_x = ancho; s.render.resolution_y = round(ancho * 630 / 1200); s.render.resolution_percentage = 100
+    s.render.resolution_x = ancho; s.render.resolution_y = round(ancho * proporcion); s.render.resolution_percentage = 100
     s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = exposicion
     s.render.image_settings.file_format = 'PNG'; s.render.filepath = salida
     bpy.ops.render.render(write_still=True)

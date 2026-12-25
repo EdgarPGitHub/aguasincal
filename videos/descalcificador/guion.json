@@ -1,6 +1,6 @@
 {
   "titulo": "Cómo funciona un descalcificador",
-  "descripcion": "Vídeo de poco más de un minuto: qué es la cal, cómo la resina cambia el calcio y el magnesio por sodio, cómo se regenera con sal y su mantenimiento.",
+  "descripcion": "Vídeo de un minuto: qué es la cal, cómo la resina cambia el calcio y el magnesio por sodio, cómo se regenera con sal y su mantenimiento.",
   "ruta": "/videos/como-funciona-un-descalcificador/",
   "seo_title": "Cómo funciona un descalcificador: vídeo explicativo",
   "relacionadas": [
@@ -10,49 +10,49 @@
     "/guias/precio-descalcificador/"
   ],
   "servicio_form": "descalcificadores",
-  "voz": "es_ES-sharvard-medium",
-  "hablante": 0,
-  "lentitud": 1.07,
-  "ritmo": 0.7,
-  "enlace": true,
-  "pausa_coma": 0.22,
+  "motor": "voicestudio",
+  "voz": "86517ca8",
+  "voz_nombre": "Narrador AguaSinCal (5 Madrid)",
+  "muestra": "var/videos/voces/narrador-5-espana-es.wav",
+  "muestra_texto": "Si tienes cal en los grifos, esto te interesa. Te explicamos cómo funciona un descalcificador, y cuánto cuesta mantenerlo. ¿Y cómo se quita la cal? Es más sencillo de lo que parece.",
+  "creditos": "Animación: AguaSinCal. Voz sintética: VoxCPM2 (Apache-2.0).",
   "poster": "resina",
   "escenas": [
     {
       "id": "intro",
       "frases": [
-        "Te explicamos cómo funciona un descalcificador."
+        "Así funciona un descalcificador."
       ]
     },
     {
       "id": "cal",
       "frases": [
-        "El agua dura lleva mucho calcio y magnesio disueltos.",
-        "No se ven, pero al calentarse se convierten en cal.",
-        "Es la mancha blanca del grifo, y la costra que daña el termo y la lavadora."
+        "El agua dura lleva calcio y magnesio disueltos.",
+        "No se ven, pero al calentarse forman cal.",
+        "Y esa cal se pega al termo, a la lavadora y a los grifos."
       ]
     },
     {
       "id": "equipo",
       "frases": [
         "El descalcificador se instala justo donde entra el agua en casa.",
-        "Tiene dos partes: una botella con resina y un depósito de sal."
+        "Tiene una botella con resina y un depósito de sal."
       ]
     },
     {
       "id": "resina",
       "frases": [
-        "El agua atraviesa la resina, que está formada por miles de bolitas diminutas.",
-        "Las bolitas atrapan el calcio y el magnesio, y a cambio sueltan sodio.",
+        "El agua atraviesa la resina, formada por miles de bolitas.",
+        "Las bolitas atrapan la cal y, a cambio, sueltan sodio.",
         "Y así, toda la casa recibe agua descalcificada."
       ]
     },
     {
       "id": "regeneracion",
       "frases": [
-        "Con el uso, la resina se va llenando de cal.",
+        "Con el uso, la resina se llena de cal.",
         "Cada pocos días, el equipo se limpia solo con agua y sal.",
-        "La sal arranca la cal de la resina, y la cal se va por el desagüe.",
+        "La cal se suelta y se va por el desagüe.",
         "Y la resina queda lista para seguir trabajando."
       ]
     },
@@ -60,18 +60,20 @@
       "id": "mantenimiento",
       "frases": [
         "Tú solo tienes que rellenar la sal cada cierto tiempo.",
-        "Y conviene que un técnico revise el equipo una vez al año."
+        "Y pedir una revisión al año."
       ]
     },
     {
       "id": "cierre",
       "frases": [
-        "¿Te merece la pena? Depende de la dureza del agua de tu municipio.",
+        "Cuanto más dura es el agua, más se nota la diferencia.",
         {
-          "texto": "Consúltala gratis en nuestra web, AguaSinCal.es.",
-          "voz": "Consúltala gratis en nuestra web, aguasincal punto es."
+          "texto": "Consulta gratis la dureza de tu municipio en AguaSinCal.es.",
+          "voz": "Consulta gratis la dureza de tu municipio en aguasincal punto es."
         }
       ]
     }
-  ]
+  ],
+  "velocidad": 0.92,
+  "pausa_frases": 0.7
 }

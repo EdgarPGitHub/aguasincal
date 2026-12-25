@@ -10,8 +10,10 @@ destacada: true
 relacionadas: [/guias/osmosis-no-para-de-tirar-agua/, /osmosis-inversa/, /mantenimiento-reparacion/]
 estado: publicado
 revision: tecnica
-actualizado: 2026-10-05
+actualizado: 2026-12-24
 ---
+
+[[esquema: osmosis | destaca: prefiltros, membrana, postfiltro | pie: En azul, lo que se cambia cada cierto tiempo.]]
 
 ## Calendario orientativo
 

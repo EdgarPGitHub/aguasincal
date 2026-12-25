@@ -1,0 +1,14 @@
+{#- Esquema de un equipo con sus partes numeradas (data/esquemas.json, scripts/esquemas.js). En las guías se pone con
+    [[esquema: descalcificador | destaca: sal, cabezal | pie: En azul, lo que suele fallar.]]
+    Variables: e (esquema), clave, destaca (ids resaltados; vacío = todos) y pie. -#}
+<figure class="esquema">
+  <figcaption class="esquema__titulo">{{ e.titulo }}</figcaption>
+  <div class="esquema__marco">
+    <img src="{{ asset('img/esquema-' ~ clave ~ '.webp') }}" alt="{{ e.alt }}" width="{{ e.ancho }}" height="{{ e.alto }}" loading="lazy" decoding="async">
+    {% set alto = (1000 * e.alto / e.ancho)|round %}<svg viewBox="0 0 1000 {{ alto }}" aria-hidden="true" focusable="false">{% for p in e.partes %}<g class="esquema__punto{{ destaca and p.id not in destaca ? ' esquema__punto--suave' }}"><circle cx="{{ p.x * 10 }}" cy="{{ (p.y * alto / 100)|round }}" r="42"/><text x="{{ p.x * 10 }}" y="{{ (p.y * alto / 100)|round }}" dy=".35em" text-anchor="middle">{{ loop.index }}</text></g>{% endfor %}</svg>
+  </div>
+  <div class="esquema__leyenda">
+    <ol class="esquema__partes">{% for p in e.partes %}<li{% if destaca and p.id not in destaca %} class="esquema__parte--suave"{% endif %}><strong>{{ p.nombre }}.</strong> {{ p.texto }}</li>{% endfor %}</ol>
+    {% if pie %}<p class="esquema__pie">{{ pie }}</p>{% endif %}
+  </div>
+</figure>

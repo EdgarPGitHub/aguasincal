@@ -1,0 +1,152 @@
+{
+  "descalcificador": {
+    "escena": "descalcificador-partes",
+    "recorte": [
+      0.525,
+      0.02,
+      0.4,
+      0.96
+    ],
+    "titulo": "Partes de un descalcificador",
+    "alt": "Descalcificador abierto por un lado: botella azul con resina, depósito de sal en pastillas, cabezal con pantalla y tubos de entrada, salida y desagüe",
+    "partes": [
+      {
+        "id": "cabezal",
+        "punto": "cabezal",
+        "mover": [
+          0,
+          -0.005
+        ],
+        "nombre": "Cabezal",
+        "texto": "Mide el agua que gastas y pone en marcha las limpiezas. Lleva la pantalla.",
+        "x": 57.2,
+        "y": 17.1
+      },
+      {
+        "id": "tubos",
+        "punto": "salida",
+        "mover": [
+          -0.012,
+          0
+        ],
+        "nombre": "Entrada y salida",
+        "texto": "Por un tubo llega el agua dura y por el otro sale descalcificada.",
+        "x": 21.5,
+        "y": 11.3
+      },
+      {
+        "id": "resina",
+        "punto": "botella",
+        "nombre": "Botella de resina",
+        "texto": "Dentro hay miles de bolitas que atrapan la cal.",
+        "x": 40.9,
+        "y": 71.7
+      },
+      {
+        "id": "sal",
+        "punto": "sal",
+        "nombre": "Depósito de sal",
+        "texto": "Guarda la sal en pastillas, con algo de agua en el fondo.",
+        "x": 65.7,
+        "y": 70.3
+      },
+      {
+        "id": "salmuera",
+        "punto": "salmuera",
+        "nombre": "Tubo de salmuera",
+        "texto": "Lleva el agua con sal hasta la resina en cada limpieza.",
+        "x": 57.2,
+        "y": 48.4
+      },
+      {
+        "id": "desague",
+        "punto": "desague",
+        "nombre": "Desagüe",
+        "texto": "Por aquí se va la cal en cada limpieza.",
+        "x": 27.2,
+        "y": 56.5
+      }
+    ],
+    "ancho": 640,
+    "alto": 864
+  },
+  "osmosis": {
+    "escena": "osmosis-abierta",
+    "recorte": [
+      0.17,
+      0,
+      0.62,
+      1
+    ],
+    "titulo": "Partes de un equipo de ósmosis",
+    "alt": "Equipo de ósmosis inversa bajo el fregadero con tres prefiltros, membrana, último filtro, depósito, tubo rojo al desagüe y su propio grifo en la encimera",
+    "partes": [
+      {
+        "id": "prefiltros",
+        "punto": "prefiltro2",
+        "nombre": "Prefiltros",
+        "texto": "Retienen la arena y el cloro, que estropean la membrana.",
+        "x": 36.7,
+        "y": 77.3
+      },
+      {
+        "id": "membrana",
+        "punto": "membrana",
+        "mover": [
+          0.052,
+          0
+        ],
+        "nombre": "Membrana",
+        "texto": "Deja pasar el agua y retiene casi toda la cal y las sales.",
+        "x": 43.5,
+        "y": 55.1
+      },
+      {
+        "id": "postfiltro",
+        "punto": "postfiltro",
+        "mover": [
+          -0.045,
+          0
+        ],
+        "nombre": "Último filtro",
+        "texto": "Mejora el sabor justo antes del grifo.",
+        "x": 27.8,
+        "y": 49.4
+      },
+      {
+        "id": "deposito",
+        "punto": "deposito",
+        "mover": [
+          0,
+          -0.06
+        ],
+        "nombre": "Depósito",
+        "texto": "Guarda el agua ya tratada para que salga al momento.",
+        "x": 70.4,
+        "y": 82.3
+      },
+      {
+        "id": "grifo",
+        "punto": "grifo",
+        "mover": [
+          0.032,
+          -0.02
+        ],
+        "nombre": "Grifo propio",
+        "texto": "Está junto al fregadero y solo da agua de ósmosis.",
+        "x": 61.1,
+        "y": 14.4
+      },
+      {
+        "id": "desague",
+        "punto": "desague",
+        "nombre": "Tubo al desagüe",
+        "texto": "Se lleva el agua con la cal que no pasa por la membrana.",
+        "x": 16.7,
+        "y": 65
+      }
+    ],
+    "ancho": 992,
+    "alto": 900
+  }
+}

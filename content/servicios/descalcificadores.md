@@ -11,7 +11,7 @@ ruta: /descalcificadores/
 estado: publicado
 video: descalcificador
 revision: tecnica
-actualizado: 2026-10-05
+actualizado: 2026-12-24
 ---
 
 ## Qué hace un descalcificador
@@ -24,6 +24,8 @@ El resultado se nota en toda la instalación:
 - **Lavadora, lavavajillas y cafetera** que duran más y necesitan menos detergente.
 - **Grifos, mamparas y sanitarios** sin manchas blancas.
 - Menos jabón y suavizante para el mismo resultado.
+
+[[esquema: descalcificador]]
 
 ## ¿Lo necesito?
 

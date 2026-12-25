@@ -6,6 +6,7 @@
  *
  *   node scripts/video-render.js videos/descalcificador               # vídeo completo
  *   node scripts/video-render.js videos/descalcificador --fotos=3,12  # solo capturas para revisar (var/videos/)
+ *                                                                     # (con --linea=otra.json, sin esperar a la voz)
  *
  * Escribe en assets/videos/: <nombre>.mp4 (1920×1080), <nombre>.jpg y .webp (portada, scripts/video-portada.js) y <nombre>.vtt (subtítulos),
  * y en videos/<nombre>/video.json los datos que usa la web (duración, fecha, transcripción).
@@ -26,8 +27,10 @@ async function main() {
   const nombre = path.basename(carpeta);
   const raiz = path.resolve(__dirname, '..');
   const trabajo = path.join(raiz, 'var', 'videos', nombre);
-  const linea = JSON.parse(fs.readFileSync(path.join(trabajo, 'linea.json'), 'utf8'));
+  const otra = (process.argv.find((a) => a.startsWith('--linea=')) || '').slice(8);
+  const linea = JSON.parse(fs.readFileSync(otra || path.join(trabajo, 'linea.json'), 'utf8'));
   const guion = JSON.parse(fs.readFileSync(path.join(carpeta, 'guion.json'), 'utf8'));
+  if (otra && !process.argv.some((a) => a.startsWith('--fotos='))) { throw new Error('--linea solo sirve con --fotos'); }
   const fotos = (process.argv.find((a) => a.startsWith('--fotos=')) || '').slice(8);
 
   const navegador = await chromium.launch();
@@ -35,7 +38,16 @@ async function main() {
   const errores = [];
   pagina.on('pageerror', (e) => errores.push(e.message));
   await pagina.goto('file://' + path.join(carpeta, 'escenas.html'));
-  await pagina.evaluate(async (l) => { await document.fonts.ready; window.configurar(l); }, linea);
+  // Dónde está cada parte en las fotos 3D (ilustraciones/video.py)
+  const escenas3d = path.join(raiz, 'ilustraciones', 'out', 'video');
+  const puntos = Object.fromEntries((fs.existsSync(escenas3d) ? fs.readdirSync(escenas3d) : []).filter((a) => a.endsWith('.json')).map((a) => [a.slice(0, -5), JSON.parse(fs.readFileSync(path.join(escenas3d, a), 'utf8'))]));
+  await pagina.evaluate(async ([l, puntos]) => {
+    window.PUNTOS = puntos;
+    await document.fonts.ready;
+    window.configurar(l);
+    // Las fotos, cargadas y descodificadas antes del primer fotograma
+    await Promise.all([...new Set([...document.querySelectorAll('image')].map((i) => i.href.baseVal))].map((s) => { const i = new Image(); i.src = s; return i.decode(); }));
+  }, [linea, puntos]);
   if (errores.length) { throw new Error(errores.join('\n')); }
 
   if (fotos) {

@@ -280,6 +280,23 @@ input[type="checkbox"] { width: 20px; height: 20px; flex: none; margin: 2px 0 0;
 .lista-enlaces li { padding: 9px 0; border-bottom: 1px solid var(--linea); }
 .lista-enlaces a { text-decoration: none; font-weight: 500; }
 
+/* Esquemas con partes numeradas: dibujo a la izquierda y leyenda a la derecha; en el móvil, uno debajo de otro */
+.esquema { margin: 1.5rem 0 1.75rem; padding: 18px; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--fondo-suave); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 24px; align-items: center; }
+.esquema__titulo { grid-column: 1 / -1; font-weight: 700; font-size: 1.15rem; color: var(--marca); }
+.esquema__marco { position: relative; }
+.esquema__marco img { display: block; width: 100%; height: auto; border-radius: 10px; }
+.esquema__marco svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.esquema__punto circle { fill: var(--acento); stroke: #fff; stroke-width: 7; }
+.esquema__punto text { fill: #fff; font: 700 44px var(--fuente); }
+.esquema__punto--suave circle { fill: #fff; stroke: var(--tinta-2); stroke-width: 5; }
+.esquema__punto--suave text { fill: var(--tinta-2); }
+.prosa .esquema__partes { list-style: none; counter-reset: parte; margin: 0; padding: 0; }
+.prosa .esquema__partes li { counter-increment: parte; position: relative; margin: 0 0 11px; padding-left: 40px; font-size: 1rem; line-height: 1.45; }
+.esquema__partes li::before { content: counter(parte); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border: 2px solid var(--acento); border-radius: 50%; background: var(--acento); color: #fff; font-weight: 700; font-size: .92rem; line-height: 1; display: grid; place-items: center; }
+.esquema__partes .esquema__parte--suave::before { background: #fff; border-color: var(--tinta-2); color: var(--tinta-2); }
+.esquema__pie { margin: 0; font-size: .92rem; color: var(--tinta-2); }
+@media (max-width: 640px) { .esquema { grid-template-columns: minmax(0, 1fr); padding: 14px; } }
+
 /* Vídeos */
 .ilustracion { display: block; width: 100%; height: auto; border-radius: 12px; margin: 0 0 1.75rem; }
 .lista-guias img { display: block; width: 100%; height: auto; border-radius: 10px; margin-bottom: 14px; }

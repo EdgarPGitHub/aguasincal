@@ -10,7 +10,7 @@ cta: "Pide un técnico para revisarlo"
 relacionadas: [/guias/descalcificador-no-gasta-sal/, /mantenimiento-reparacion/]
 estado: publicado
 revision: tecnica
-actualizado: 2026-10-05
+actualizado: 2026-12-24
 ---
 
 ## Lo primero: cortar el agua al equipo
@@ -18,6 +18,8 @@ actualizado: 2026-10-05
 Gira la **válvula de by-pass** a la posición de servicio directo (el agua de la casa sigue llegando, pero sin pasar por el descalcificador) o cierra las llaves de entrada y salida del equipo. Si no sabes cuál es, cierra la llave general mientras tanto.
 
 ## Dónde está la fuga
+
+[[esquema: descalcificador | destaca: tubos, sal, desague, resina | pie: En azul, los sitios por donde puede salir el agua.]]
 
 ### Agua en el suelo, junto a las conexiones
 

@@ -89,14 +89,16 @@ Los secretos y variables necesarios están en [docs/PASOS.md](docs/PASOS.md).
 Animaciones propias con voz, montadas en local (no en GitHub Actions) y publicadas como MP4 H.264 + AAC en `assets/videos/`, con portada JPG, subtítulos VTT, página propia en `/videos/…/` con transcripción y datos estructurados `VideoObject`. Todo gratis y sin servicios externos.
 
 - `videos/<nombre>/guion.json`: textos (cada frase es un subtítulo), ruta, páginas relacionadas y voz.
-- `videos/<nombre>/escenas.html`: el dibujo (SVG) de cada escena, sincronizado con las frases. Piezas comunes en `videos/piezas.js` y `videos/motor.js`.
+- `videos/<nombre>/escenas.html`: el dibujo de cada escena, sincronizado con las frases: fotos 3D de los equipos con rótulos encima (`P.foto`, `P.senal`, `P.lupa`) y esquema (SVG) solo para lo que no se ve, como la membrana o la resina. Piezas comunes en `videos/piezas.js` y `videos/motor.js`.
+- `ilustraciones/video.py`: las fotos 3D (Blender). Van a `ilustraciones/out/video/` (fuera del repositorio), cada una con un `.json` que dice dónde cae cada parte del equipo.
 - Una página incrusta un vídeo con `video: <nombre>` en su front matter.
 
-Voz: VoiceStudio (app local) con el motor VoxCPM2 (Apache-2.0, uso comercial), con `"motor": "voicestudio"` y `"voz"` = un perfil **clonado** de una muestra aprobada (un perfil «diseñado» cambia de voz en cada frase). Voz actual: «Narrador AguaSinCal (5 Madrid)»; `"velocidad"` y `"pausa_frases"` ajustan el ritmo. En CPU tarda ~2 min por frase. Sin `"motor"` se usa Piper (voz es_ES-sharvard-medium en `var/videos/modelos/`), como en el vídeo del descalcificador.
+Voz: VoiceStudio (app local) con el motor VoxCPM2 (Apache-2.0, uso comercial), con `"motor": "voicestudio"` y `"voz"` = un perfil **clonado** de una muestra aprobada (un perfil «diseñado» cambia de voz en cada frase). Voz actual: «Narrador AguaSinCal (5 Madrid)»; `"velocidad"` y `"pausa_frases"` ajustan el ritmo. Con `"muestra"` y `"muestra_texto"` en el guion se usa antes la versión ligera del mismo modelo (GGUF de 8 bits con audio.cpp, en `~/Herramientas/voces/`; se puede cambiar con `VOXCPM2_CLI` y `VOXCPM2_GGUF`): 4 GB de memoria y 1-2 min por frase. Si no está instalada, VoiceStudio, que necesita **unos 15 GB de memoria libre**. Si no hay sitio, el script avisa y no empieza. Las frases ya hechas se reutilizan. Sin `"motor"` se usa Piper (voz es_ES-sharvard-medium en `var/videos/modelos/`).
 
 ```bash
 pip install soundfile numpy            # una vez (más piper-tts si se usa Piper)
 python3 scripts/video-voz.py videos/osmosis-inversa                  # narración y tiempos
+python ilustraciones/video.py 1600 12 4                              # fotos 3D (pip install bpy); una a una y con prioridad baja
 node scripts/video-render.js videos/descalcificador --fotos=10,30    # capturas para revisar
 node scripts/video-render.js videos/descalcificador                  # MP4, portada, subtítulos y video.json
 ```
@@ -104,6 +106,10 @@ node scripts/video-render.js videos/descalcificador                  # MP4, port
 Necesita ffmpeg en el PATH y `npm install --no-save playwright && npx playwright install chromium`. La letra es Inter: si no está instalada, se carga `var/videos/fuentes/InterVariable.ttf` (de github.com/rsms/inter, licencia OFL).
 
 Para que suene natural: coma tras conectores («Por eso, …»), « | » para una pausa de respiración que no sale en los subtítulos y `{"texto": "…", "voz": "…"}` para palabras que se leen mal.
+
+## Esquemas con partes numeradas
+
+En una guía o servicio, en su propio párrafo: `[[esquema: descalcificador | destaca: sal, cabezal | pie: En azul, lo que suele fallar.]]` (`destaca` y `pie` son opcionales). Textos y partes en `data/esquemas.json`; la imagen sale de una escena de `ilustraciones/video.py` con `node scripts/esquemas.js`, que también calcula dónde va cada número. La plantilla es `templates/components/esquema.twig`.
 
 ## Directorio de empresas
 

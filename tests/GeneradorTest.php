@@ -52,6 +52,27 @@ final class GeneradorTest extends TestCase
         $this->assertStringContainsString('Equipo AguaSinCal', $guia);
     }
 
+    public function testEsquemasConPartesNumeradas(): void
+    {
+        $guia = (string) file_get_contents(self::$salida . '/guias/descalcificador-no-gasta-sal/index.html');
+        $this->assertSame(1, substr_count($guia, '<figure class="esquema">'));
+        $this->assertSame(6, substr_count($guia, '<circle '), 'Un número por parte');
+        $this->assertSame(3, substr_count($guia, 'esquema__parte--suave'), 'Tres partes sin resaltar en la leyenda');
+        $this->assertMatchesRegularExpression('#<img src="/assets/img/esquema-descalcificador\.webp\?v=[0-9a-f]+" alt="[^"]{40,}" width="\d+" height="\d+" loading="lazy"#', $guia);
+        $servicio = (string) file_get_contents(self::$salida . '/osmosis-inversa/index.html');
+        $this->assertStringContainsString('Partes de un equipo de ósmosis', $servicio);
+        $this->assertStringNotContainsString('esquema__parte--suave', $servicio, 'Sin «destaca» se resaltan todas');
+        foreach (json_decode((string) file_get_contents(dirname(__DIR__) . '/data/esquemas.json'), true) as $clave => $e) {
+            $this->assertFileExists(dirname(__DIR__) . "/assets/img/esquema-$clave.webp");
+            foreach ($e['partes'] as $p) {
+                $this->assertTrue($p['x'] > 0 && $p['x'] < 100 && $p['y'] > 0 && $p['y'] < 100, "$clave/{$p['id']} dentro del dibujo");
+            }
+        }
+        foreach (glob(self::$salida . '/guias/*/index.html') as $archivo) {
+            $this->assertStringNotContainsString('[[', (string) file_get_contents($archivo), $archivo);
+        }
+    }
+
     public function testPaginaDeMunicipio(): void
     {
         $html = (string) file_get_contents(self::$salida . '/dureza-agua/barcelona/vilaprova-de-mar/index.html');

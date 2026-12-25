@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   var NS = 'http://www.w3.org/2000/svg';
-  var FUNDIDO = 0.45;
+  var FUNDIDO = 0.5; // la escena que acaba se va en la primera mitad y la nueva entra en la segunda: nunca se pisan
   var escenas = {};
   var linea = null;
 
@@ -71,12 +71,14 @@
   };
 
   window.pintar = function (t) {
+    var F = FUNDIDO / 2;
     linea.escenas.forEach(function (e, n) {
       var local = t - e.inicio;
       var ultima = n === linea.escenas.length - 1;
       if (local < 0 || (!ultima && t > e.fin + FUNDIDO)) { e.g.setAttribute('display', 'none'); return; }
       e.g.removeAttribute('display');
-      e.g.setAttribute('opacity', n === 0 ? 1 : Math.min(1, local / FUNDIDO));
+      var entra = n === 0 ? 1 : M.p(t, e.inicio + F, F, M.lineal), sale = ultima ? 0 : M.p(t, e.fin, F, M.lineal);
+      e.g.setAttribute('opacity', (entra * (1 - sale)).toFixed(3));
       e.actualizar(local);
     });
     if (window.encimaPintar) { window.encimaPintar(t, linea); }

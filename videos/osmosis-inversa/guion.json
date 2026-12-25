@@ -1,6 +1,6 @@
 {
   "titulo": "Cómo funciona un equipo de ósmosis inversa",
-  "descripcion": "Vídeo de poco más de un minuto: dónde se instala la ósmosis inversa, qué hacen los prefiltros, cómo la membrana separa el agua de las sales, el depósito, el postfiltro y su mantenimiento.",
+  "descripcion": "Vídeo de poco más de un minuto: cómo funcionan los filtros, la membrana y el depósito, qué es el flujo directo y qué mantenimiento necesita.",
   "ruta": "/videos/como-funciona-la-osmosis-inversa/",
   "seo_title": "Cómo funciona la ósmosis inversa: vídeo explicativo",
   "relacionadas": [
@@ -13,6 +13,8 @@
   "motor": "voicestudio",
   "voz": "86517ca8",
   "voz_nombre": "Narrador AguaSinCal (5 Madrid)",
+  "muestra": "var/videos/voces/narrador-5-espana-es.wav",
+  "muestra_texto": "Si tienes cal en los grifos, esto te interesa. Te explicamos cómo funciona un descalcificador, y cuánto cuesta mantenerlo. ¿Y cómo se quita la cal? Es más sencillo de lo que parece.",
   "creditos": "Animación: AguaSinCal. Voz sintética: VoxCPM2 (Apache-2.0).",
   "poster": "membrana",
   "escenas": [
@@ -52,6 +54,14 @@
         "El agua tratada espera en un pequeño depósito.",
         "Un último filtro mejora el sabor.",
         "Y algunos equipos le añaden minerales."
+      ]
+    },
+    {
+      "id": "directo",
+      "frases": [
+        "También hay equipos de flujo directo, sin depósito.",
+        "Filtran el agua al momento, así que no se agota.",
+        "Y ocupan menos sitio."
       ]
     },
     {

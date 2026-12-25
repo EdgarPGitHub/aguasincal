@@ -57,8 +57,8 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
 
 1. ~~Las 4 destacadas propias~~ Hecho el 24-dic: publicadas, destacadas y verificadas; SAT, de suplente en `08,17,25,43`.
 2. ~~Cobertura y solicitudes de prueba~~ Hecho el 24-dic: Aqura (Mollet del Vallès, publicada sin destacar) atiende 08, 17, 25, 43 y 29 en todos los servicios menos comunidades. Envío automático a sus buzones (campos en la ficha del panel), con copia oculta y respuestas en leads@aguasincal.es. Panel → Facturación: leads enviados por mes y empresa, confirmar o anular, total sin IVA y descarga para Excel.
-3. Vídeos: rehacer el del descalcificador con la voz nueva (sigue con Piper) y, más adelante, buscar un método de
-   animación de más calidad.
+3. ~~Vídeos~~ Hechos el 25-dic los dos, con escenas 3D y la voz nueva. Siguiente: sección de ósmosis de flujo directo
+   (`docs/plan-flujo-directo.md`), pendiente del visto bueno de Edgar.
 4. Avisar por correo (sin llamadas) a las empresas del directorio y pedirles que confirmen el suyo para recibir solicitudes:
    borrador en `plantilla-email-empresas.md`. Hecho el 24-dic: el visitante elige si la empresa no ha confirmado
    (`Presupuesto::resolver`, `Esperas`), apartado del directorio en privacidad y, al confirmar, formulario corto para completar la ficha. Plan completo, solo en local: `var/plan-empresas.html`.
@@ -140,10 +140,20 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
   También se incrusta en la página del servicio (`video: <nombre>` en el front matter). YouTube, opcional más adelante.
 - **Imágenes:** para dibujos, esquemas y la imagen al compartir, formato raster (WebP en página, JPG para og:image);
   SVG solo para iconos y logo.
+- **Escenas 3D en los vídeos y esquemas (24-dic):** los dos vídeos pasan del dibujo plano a las mismas escenas 3D de la web
+  (`ilustraciones/video.py`), con rótulos encima; el esquema queda solo para lo que no se ve (membrana, resina). Se corrigieron
+  los rótulos (salían como óvalos) y las escenas que se pisaban al cambiar. Nuevos esquemas con partes numeradas en siete
+  páginas (README, «Esquemas con partes numeradas»), que resaltan en cada avería la pieza que falla.
+- **Grifo de ósmosis (25-dic, pedido por Edgar):** va siempre junto a la pica, con el caño sobre el seno, para que el agua caiga
+  al desagüe. Está en `ilustraciones/casa.py` (`GOX`, `GOY`), que comparten el vídeo, el esquema y cuatro imágenes de la web.
+  El vídeo de la ósmosis nombra también los equipos de flujo directo. Plan de su sección: `docs/plan-flujo-directo.md`.
 - **Voz actual (desde el 29-nov):** VoiceStudio (app de escritorio local, gratis) con el motor **VoxCPM2** (Apache-2.0,
   uso comercial; se cita en la página). Perfil «Narrador AguaSinCal (5 Madrid)»: clon de una muestra aprobada por Edgar
   (`var/videos/voces/narrador-5-espana-es.wav`, no está en git). En el guion: `"motor": "voicestudio"`, `"voz"` (id del
-  perfil), `"velocidad": 0.92`, `"pausa_frases": 0.7`. En CPU tarda ~2 min por frase.
+  perfil), `"velocidad": 0.92`, `"pausa_frases": 0.7`. En CPU tarda ~2 min por frase. Pide unos 14 GB de memoria: el 24-dic, con
+  otros programas abiertos, llenó el disco C durante unos minutos; ahora el script lo comprueba antes de empezar.
+  - **Versión ligera (25-dic):** el mismo modelo a 8 bits con audio.cpp, 4 GB. Tres frases comparadas con las aprobadas: misma
+    voz (parecido 0,88-0,89; entre las aprobadas, 0,79-0,87), mismo ritmo y volumen.
   - **Siempre un perfil clonado.** Un perfil «diseñado» (creado con una descripción) inventa una voz distinta en cada
     frase: el primer montaje salió con cinco voces. Y sin `"instruccion"`: el clon copia tono y acento de la muestra;
     con instrucciones sale más teatral.
@@ -153,7 +163,7 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
   - **No usar** OmniVoice (motor por defecto de VoiceStudio): licencia CC-BY-NC, no comercial. No aceptar licencias de
     modelos sin preguntar a Edgar. Su voz clonada (perfiles «Edgar…») existe, pero no la quiere para narrar.
   - Antes: Piper, voz `es_ES-sharvard-medium` (ajustes «D», CC BY 3.0), descartada por poco natural; también Kokoro y
-    Qwen3-TTS. El vídeo del descalcificador sigue con Piper.
+    Qwen3-TTS. Desde el 25-dic ningún vídeo la usa.
 - **Reglas para escribir el guion** (aprendidas con las pruebas de Edgar):
   - Nada de preguntas de sí o no: la entonación de pregunta sale plana, y forzarla suena robótico. Valen «¿Y cómo…?»,
     «¿Cuánto…?»; mejor aún, «Te explicamos cómo funciona…».

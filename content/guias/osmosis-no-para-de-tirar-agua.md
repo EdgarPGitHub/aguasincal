@@ -10,12 +10,14 @@ cta: "Pide un técnico para revisar tu ósmosis"
 relacionadas: [/guias/cada-cuanto-cambiar-filtros-osmosis/, /mantenimiento-reparacion/]
 estado: publicado
 revision: tecnica
-actualizado: 2026-10-05
+actualizado: 2026-12-24
 ---
 
 ## Lo normal
 
 Un equipo de ósmosis produce agua tratada y, a la vez, envía al desagüe un **agua de rechazo** con las sales que retiene la membrana. Mientras llena el depósito, oirás agua correr. Cuando el depósito está lleno, el equipo debe **cortar solo** y dejar de tirar agua.
+
+[[esquema: osmosis | destaca: desague, membrana, deposito | pie: El agua que no pasa por la membrana se va por el tubo rojo. Con el depósito lleno, tiene que parar.]]
 
 ## Si no corta nunca
 

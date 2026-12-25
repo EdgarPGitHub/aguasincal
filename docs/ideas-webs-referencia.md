@@ -24,7 +24,7 @@ En el directorio conviene detectar duplicados por teléfono o razón social. Ide
 - Lista «qué preguntar a cualquier instalador» y qué debe quedar por escrito tras una revisión.
 
 ## Visuales y herramientas
-- Esquema numerado de las partes del descalcificador, reutilizado en cada avería resaltando la pieza.
+- Esquema numerado de las partes del descalcificador, reutilizado en cada avería resaltando la pieza. (Hecho, 24-dic; también el de la ósmosis.)
 - Las fases de la regeneración (vídeo o esquema).
 - Tabla de diagnóstico con dureza a la entrada y a la salida.
 - Escalas de dureza (°fH, °dH, mg/L; OCU frente a OMS): por qué cada web llama distinto a la misma cifra.

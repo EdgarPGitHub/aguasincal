@@ -20,6 +20,8 @@ Un equipo de ósmosis inversa hace pasar el agua por una **membrana semipermeabl
 
 Antes de la membrana, unos **prefiltros** de sedimentos y carbón activo protegen el equipo; después, un **postfiltro** afina el sabor y, si se quiere, un **remineralizador** devuelve algo de minerales al agua.
 
+[[esquema: osmosis]]
+
 ## Para qué sirve
 
 - **Mejor sabor** en zonas con agua dura o con mucho cloro.

@@ -9,6 +9,8 @@ Dos motores, según el guion:
   - "motor": "voicestudio" (el bueno): VoiceStudio en este equipo con el motor VoxCPM2 (Apache-2.0, uso comercial).
     "voz" debe ser un perfil CLONADO de VoiceStudio (de una muestra aprobada): un perfil «diseñado» inventa una voz
     distinta en cada frase. Sin "instruccion" la voz copia el tono y el acento de la muestra (lo más estable).
+    Necesita unos 15 GB de memoria libre: con otros programas pesados abiertos no arranca (ver hay_memoria).
+    Con "muestra" y "muestra_texto" en el guion usa antes la versión ligera del mismo modelo (ver ligero): 4 GB.
     "velocidad" (<1 más despacio) y "pausa_frases" (segundos entre frases). Lento en CPU: ~5 min por frase.
   - Piper (por defecto, sin "motor"): pip install piper-tts soundfile y, en var/videos/modelos/, la voz
     es_ES-sharvard-medium (de huggingface.co/rhasspy/piper-voices; CC BY 3.0: se cita en la página del vídeo).
@@ -30,6 +32,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 import numpy as np
 import soundfile as sf
@@ -63,6 +66,16 @@ def main() -> None:
     else:
         ajustes = piper_ajustes(guion)
     entre_frases = float(guion.get("pausa_frases", ENTRE_FRASES))
+    if ajustes.get("motor") == "voicestudio":
+        faltan = {}
+        for escena in guion["escenas"]:
+            for frase in escena["frases"]:
+                dicho = frase if isinstance(frase, str) else frase.get("voz", frase["texto"])
+                wav = os.path.join(cache, clave_frase(ajustes, dicho) + ".wav")
+                if not os.path.exists(wav):
+                    faltan[dicho] = wav
+        if faltan:
+            ligero(faltan, guion, raiz)
     voz = None
     sr = None
     t, pistas, escenas = 0.0, [], []
@@ -73,8 +86,7 @@ def main() -> None:
         for frase in escena["frases"]:
             texto, dicho = (frase, frase) if isinstance(frase, str) else (frase["texto"], frase.get("voz", frase["texto"]))
             texto = re.sub(r"\s*\|\s*", " ", texto).strip()
-            clave = hashlib.sha1(json.dumps([VERSION, ajustes, dicho], sort_keys=True).encode()).hexdigest()[:16]
-            wav = os.path.join(cache, clave + ".wav")
+            wav = os.path.join(cache, clave_frase(ajustes, dicho) + ".wav")
             if not os.path.exists(wav):
                 if ajustes.get("motor") == "voicestudio":
                     audio, sr_frase = voicestudio(dicho, ajustes, wav)
@@ -107,12 +119,70 @@ def main() -> None:
     print(f"{nombre}: {t:.1f} s, {sum(len(e['frases']) for e in escenas)} frases → {trabajo}")
 
 
+def clave_frase(ajustes: dict, dicho: str) -> str:
+    return hashlib.sha1(json.dumps([VERSION, ajustes, dicho], sort_keys=True).encode()).hexdigest()[:16]
+
+
+def ligero(frases: dict, guion: dict, raiz: str) -> None:
+    """
+    Las mismas frases con el mismo modelo (VoxCPM2) comprimido a 8 bits en audio.cpp: 4 GB de memoria en vez de 14 y menos
+    de un minuto por frase. Comparado el 25-12-2026 con las frases aprobadas: misma voz y mismo tono; la velocidad se
+    ajusta después. Si no está instalado o el guion no trae la muestra, sigue VoiceStudio.
+    """
+    base = os.path.join(os.path.expanduser("~"), "Herramientas", "voces")
+    cli = os.environ.get("VOXCPM2_CLI", os.path.join(base, "audiocpp", "bin", "audiocpp_cli.exe"))
+    modelo = os.environ.get("VOXCPM2_GGUF", os.path.join(base, "modelos", "voxcpm2-q8_0.gguf"))
+    muestra = os.path.join(raiz, guion.get("muestra", ""))
+    if not (guion.get("muestra_texto") and os.path.isfile(muestra) and os.path.isfile(cli) and os.path.isfile(modelo)):
+        return
+    hay_memoria(5)
+    with tempfile.TemporaryDirectory() as tmp:
+        lista = os.path.join(tmp, "frases.txt")
+        with open(lista, "w", encoding="utf-8", newline="\n") as f:
+            f.write("\n".join(re.sub(r"\s*\|\s*", ", ", d) for d in frases) + "\n")
+        subprocess.run([cli, "--task", "clon", "--family", "voxcpm2", "--model", modelo, "--backend", "cpu",
+                        "--threads", os.environ.get("VOXCPM2_HILOS", "4"), "--voice-ref", muestra, "--reference-text", guion["muestra_texto"],
+                        "--request-option", "ultimate_clone=true", "--batch-text-file", lista, "--out-dir", tmp],
+                       check=True, stdout=subprocess.DEVNULL)
+        for i, (dicho, wav) in enumerate(frases.items(), 1):
+            lento = os.path.join(tmp, f"lento_{i}.wav")
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", os.path.join(tmp, f"line_{i}.wav"),
+                            "-af", f"atempo={float(guion.get('velocidad') or 1)}", lento], check=True)
+            audio, sr = sf.read(lento, dtype="float32")
+            audio = recortar(audio, sr)
+            audio *= 10 ** (-2 / 20) / max(1e-6, float(np.abs(audio).max()))  # pico a -2 dB, como VoiceStudio
+            sf.write(wav, audio, sr)
+            print(f"  {dicho[:70]}", flush=True)
+
+
+def hay_memoria(minimo: float = 15) -> None:
+    """
+    VoxCPM2 pide unos 14 GB al cargarse. Si no los hay, Windows los saca del disco del sistema hasta llenarlo y los
+    demás programas empiezan a fallar (pasó el 24-12-2026): mejor no empezar.
+    """
+    if sys.platform != "win32":
+        return
+    import ctypes
+
+    class Estado(ctypes.Structure):
+        _fields_ = [("tam", ctypes.c_ulong), ("uso", ctypes.c_ulong)] + [
+            (n, ctypes.c_ulonglong) for n in ("ram", "ram_libre", "total", "total_libre", "virtual", "virtual_libre", "ext")]
+
+    e = Estado(tam=ctypes.sizeof(Estado))
+    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(e))
+    libre, disco = e.total_libre / 2**30, shutil.disk_usage(os.environ.get("SystemDrive", "C:") + "\\").free / 2**30
+    if libre < minimo or disco < 8:
+        sys.exit(f"No hay memoria para la voz: quedan {libre:.1f} GB (hacen falta {minimo:g}) y {disco:.1f} GB de disco (hacen "
+                 "falta 8). Cierra los programas pesados y vuelve a lanzarlo: las frases ya hechas se reutilizan.")
+
+
 def voicestudio(texto: str, ajustes: dict, destino: str):
     """
     Genera la frase con VoiceStudio (motor VoxCPM2, licencia Apache-2.0, apto para uso comercial; en CPU tarda unos
     4–6 minutos por frase). La app VoiceStudio debe estar instalada; su programa de terminal arranca el servidor solo.
     «|» se lee como una coma.
     """
+    hay_memoria()
     cli = os.environ.get("VOICESTUDIO_CLI") or shutil.which("voicestudio") or os.path.join(
         os.environ.get("LOCALAPPDATA", ""), "Programs", "VoiceStudio", "resources", "cli", "voicestudio.exe")
     orden = [cli, "speak", "--voice", ajustes["voz"], "--engine", "voxcpm2", "--language", "Spanish",
