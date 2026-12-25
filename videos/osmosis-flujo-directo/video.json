@@ -1,0 +1,23 @@
+{
+  "titulo": "Cómo funciona una ósmosis de flujo directo",
+  "descripcion": "Vídeo de menos de un minuto: qué es una ósmosis de flujo directo, por qué no lleva depósito, para qué necesita un enchufe y cómo se cambian los filtros.",
+  "duracion": 41.1,
+  "publicado": "2026-12-25",
+  "actualizado": "2026-12-25",
+  "mp4": "/assets/videos/osmosis-flujo-directo.mp4",
+  "portada": "/assets/videos/osmosis-flujo-directo.jpg",
+  "subtitulos": "/assets/videos/osmosis-flujo-directo.vtt",
+  "ancho": 1920,
+  "alto": 1080,
+  "bytes": 6956838,
+  "transcripcion": [
+    "Así funciona la ósmosis de flujo directo.",
+    "Es un solo equipo, debajo del fregadero. No lleva depósito, así que ocupa menos.",
+    "Al abrir el grifo, una bomba empuja el agua. Por eso, necesita un enchufe.",
+    "El agua pasa por los filtros y por la membrana. La cal se queda atrás, y se va por el desagüe.",
+    "En unos segundos, tienes un vaso lleno. Y no se agota.",
+    "Los filtros se cambian en un momento. Y muchos equipos avisan cuando toca.",
+    "Pide presupuesto a empresas de tu zona en AguaSinCal.es."
+  ],
+  "creditos": "Animación: AguaSinCal. Voz sintética: VoxCPM2 (Apache-2.0)."
+}

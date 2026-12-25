@@ -1,6 +1,7 @@
 # Plan: sección de ósmosis de flujo directo
 
-Estudiado el 25-12-2026. Estado: **pendiente del visto bueno de Edgar**. No hay nada publicado.
+Estudiado el 25-12-2026. Estado: **página, guía, vídeo y esquema hechos el 25-12-2026**, según las partes 1 y 2. Falta pedir la
+indexación y revisar a las ocho semanas.
 
 ## Qué se ha visto en Google
 
@@ -90,8 +91,11 @@ Caudal: GPD × 3,785 / 1.440 = litros por minuto. Coincide con lo que declaran l
 - Enchufe, y sin luz no produce: [Nova Airnova](https://www.novaairnova.es/osmosis-flujo-directo-o-con-deposito/) y
   [Masaqua](https://masaquasalud.com/osmosis-flujo-directo-vs-osmosis-inversa/).
 - Primer vaso con más sales tras horas parado: [PM Magazine](https://www.pmmag.com/articles/103709-water-wisdom-are-you-prepared-for-tds-creep).
-- **Por confirmar antes de publicar:** vatios de la bomba, presión mínima, agua que se va al desagüe por cada litro (en la ficha de
-  tres fabricantes) y ruido.
+- Confirmado el 25-12-2026 en fichas y manuales (enlaces al final de la página): entre 55 y 110 W en marcha; entrada de 1 a 4 bar;
+  cerca de 2 litros filtrados por 1 al desagüe (Philips, Ionfilter, Bbagua); filtro anual y membrana cada 2 o 3 años.
+- **Dureza máxima de entrada: 15 °fH** en los manuales de Philips AUT4030 e Ionfilter Strym. Casi nadie lo cuenta. Con nuestros
+  datos, la superan 360 de los 435 municipios catalanes con dato (83 %). Hay que recalcularlo cuando se actualice el SINAC.
+- Sin dato fiable, y así se dice en la página o no se dice: ruido, consumo en reposo, cuánto suben las sales del primer vaso.
 
 ## Orden
 

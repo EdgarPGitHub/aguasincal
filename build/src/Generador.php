@@ -198,7 +198,11 @@ final class Generador
                 $this->informe->error("{$doc['archivo']}: servicio \"$servicio\" no existe en config/servicios.php.");
                 continue;
             }
-            $pagina = $this->paginaDesdeDoc($doc, [['nombre' => $fm['nombre_corto'] ?? $fm['titulo'], 'ruta' => $fm['ruta']]]);
+            // Una página dentro de otra (/osmosis-inversa/flujo-directo/) lleva también a la de arriba en las migas
+            $padre = $this->docPorRuta('servicios', dirname($fm['ruta']) . '/');
+            $migas = $padre ? [['nombre' => $padre['fm']['nombre_corto'] ?? $padre['fm']['titulo'], 'ruta' => $padre['fm']['ruta']]] : [];
+            $migas[] = ['nombre' => $fm['nombre_corto'] ?? $fm['titulo'], 'ruta' => $fm['ruta']];
+            $pagina = $this->paginaDesdeDoc($doc, $migas);
             $pagina['nombre_servicio'] = $servicio !== '' ? $this->servicios[$servicio]['nombre'] : $fm['titulo'];
             $pagina['schema'][] = $this->schemaServicio($fm['titulo'], $pagina['descripcion'], $fm['ruta'], array_map(
                 fn ($c) => ['@type' => 'AdministrativeArea', 'name' => $this->provincias[$c]['nombre']],

@@ -11,6 +11,8 @@ Dos motores, según el guion:
     distinta en cada frase. Sin "instruccion" la voz copia el tono y el acento de la muestra (lo más estable).
     Necesita unos 15 GB de memoria libre: con otros programas pesados abiertos no arranca (ver hay_memoria).
     Con "muestra" y "muestra_texto" en el guion usa antes la versión ligera del mismo modelo (ver ligero): 4 GB.
+    La voz copia el tono de la muestra: para narrar, narrador-5-sereno.wav. Las frases que salen muy expresivas se
+    repiten solas (SERENA, TOMAS).
     "velocidad" (<1 más despacio) y "pausa_frases" (segundos entre frases). Lento en CPU: ~5 min por frase.
   - Piper (por defecto, sin "motor"): pip install piper-tts soundfile y, en var/videos/modelos/, la voz
     es_ES-sharvard-medium (de huggingface.co/rhasspy/piper-voices; CC BY 3.0: se cita en la página del vídeo).
@@ -24,6 +26,7 @@ Cómo escribir el guion para que suene natural:
     suelto («… | de vez en cuando») suena a frase nueva.
   - Una frase puede ser {"texto": "lo que se lee en pantalla", "voz": "lo que se pronuncia"} para corregir palabras
     que la voz lee mal (siglas, dominios, marcas).
+  - El dominio, «aguasincal punto es», sin coma delante: con coma, la voz lo separa y lo remarca.
 """
 import hashlib
 import json
@@ -42,6 +45,10 @@ ENTRE_FRASES = 0.4
 FINAL = 0.9        # silencio al acabar cada escena (deja ver la animación)
 PAUSA = "|"        # pausa de respiración: se pronuncia como una coma y no aparece en los subtítulos
 VERSION = 3        # cambia la caché de frases cuando cambia la forma de generar la voz
+MUESTRA = "var/videos/voces/narrador-5-espana-es.wav"  # la del perfil de VoiceStudio; más animada que la «sereno»
+SERENA = 14        # semitonos que puede recorrer el tono en una frase; por encima suena entusiasmada
+TOMAS = 3          # intentos por frase si sale demasiado expresiva: se queda la más tranquila
+SEMILLA = 1
 
 
 def main() -> None:
@@ -63,6 +70,8 @@ def main() -> None:
             "semilla": guion.get("semilla"),
             "velocidad": guion.get("velocidad"),
         }
+        if guion.get("muestra", MUESTRA) != MUESTRA:
+            ajustes["muestra"] = guion["muestra"]
     else:
         ajustes = piper_ajustes(guion)
     entre_frases = float(guion.get("pausa_frases", ENTRE_FRASES))
@@ -134,25 +143,60 @@ def ligero(frases: dict, guion: dict, raiz: str) -> None:
     modelo = os.environ.get("VOXCPM2_GGUF", os.path.join(base, "modelos", "voxcpm2-q8_0.gguf"))
     muestra = os.path.join(raiz, guion.get("muestra", ""))
     if not (guion.get("muestra_texto") and os.path.isfile(muestra) and os.path.isfile(cli) and os.path.isfile(modelo)):
+        if guion.get("muestra", MUESTRA) != MUESTRA:
+            sys.exit(f"Falta la versión ligera de la voz o la muestra {muestra}: VoiceStudio la leería con otro tono.")
         return
     hay_memoria(5)
+    mejor = {}
+    pendientes = list(frases)
     with tempfile.TemporaryDirectory() as tmp:
-        lista = os.path.join(tmp, "frases.txt")
-        with open(lista, "w", encoding="utf-8", newline="\n") as f:
-            f.write("\n".join(re.sub(r"\s*\|\s*", ", ", d) for d in frases) + "\n")
-        subprocess.run([cli, "--task", "clon", "--family", "voxcpm2", "--model", modelo, "--backend", "cpu",
-                        "--threads", os.environ.get("VOXCPM2_HILOS", "4"), "--voice-ref", muestra, "--reference-text", guion["muestra_texto"],
-                        "--request-option", "ultimate_clone=true", "--batch-text-file", lista, "--out-dir", tmp],
-                       check=True, stdout=subprocess.DEVNULL)
-        for i, (dicho, wav) in enumerate(frases.items(), 1):
-            lento = os.path.join(tmp, f"lento_{i}.wav")
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", os.path.join(tmp, f"line_{i}.wav"),
-                            "-af", f"atempo={float(guion.get('velocidad') or 1)}", lento], check=True)
-            audio, sr = sf.read(lento, dtype="float32")
-            audio = recortar(audio, sr)
-            audio *= 10 ** (-2 / 20) / max(1e-6, float(np.abs(audio).max()))  # pico a -2 dB, como VoiceStudio
-            sf.write(wav, audio, sr)
-            print(f"  {dicho[:70]}", flush=True)
+        for toma in range(TOMAS):
+            lista = os.path.join(tmp, "frases.txt")
+            with open(lista, "w", encoding="utf-8", newline="\n") as f:
+                f.write("\n".join(re.sub(r"\s*\|\s*", ", ", d) for d in pendientes) + "\n")
+            subprocess.run([cli, "--task", "clon", "--family", "voxcpm2", "--model", modelo, "--backend", "cpu", "--seed", str(SEMILLA + toma),
+                            "--threads", os.environ.get("VOXCPM2_HILOS", "4"), "--voice-ref", muestra, "--reference-text", guion["muestra_texto"],
+                            "--request-option", "ultimate_clone=true", "--batch-text-file", lista, "--out-dir", tmp],
+                           check=True, stdout=subprocess.DEVNULL)
+            for i, dicho in enumerate(pendientes, 1):
+                lento = os.path.join(tmp, "lento.wav")
+                subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", os.path.join(tmp, f"line_{i}.wav"),
+                                "-af", f"atempo={float(guion.get('velocidad') or 1)}", lento], check=True)
+                audio, sr = sf.read(lento, dtype="float32")
+                audio = recortar(audio, sr)
+                audio *= 10 ** (-2 / 20) / max(1e-6, float(np.abs(audio).max()))  # pico a -2 dB, como VoiceStudio
+                salto = recorrido(audio, sr)
+                if dicho not in mejor or salto < mejor[dicho]:
+                    mejor[dicho] = salto
+                    sf.write(frases[dicho], audio, sr)
+                print(f"  toma {toma + 1}, {salto:4.1f} semitonos: {dicho[:70]}", flush=True)
+            pendientes = [d for d in pendientes if mejor[d] > SERENA]
+            if not pendientes:
+                break
+    for dicho in pendientes:
+        print(f"  ojo, sigue muy expresiva ({mejor[dicho]:.1f} semitonos): {dicho[:70]}", flush=True)
+
+
+def recorrido(audio: np.ndarray, sr: int) -> float:
+    """Cuánto sube y baja el tono en una frase, en semitonos (percentiles 5 a 95). Más alto = más entusiasmo."""
+    paso = sr // 16000
+    x = np.convolve(audio, np.ones(paso) / paso, "same")[::paso]
+    n, salto = 640, 160
+    fuerza = np.array([np.sqrt((x[i:i + n] ** 2).mean()) for i in range(0, len(x) - n - 270, salto)])
+    tonos = []
+    for i in np.where(fuerza > fuerza.max() * 0.06)[0] * salto:
+        tramo, s = x[i:i + n + 270], x[i:i + n]
+        energia = np.sqrt((s ** 2).sum() * np.convolve(tramo ** 2, np.ones(n), "valid")[:267] + 1e-12)
+        r = (np.correlate(tramo, s, "valid")[:267] / energia)[40:]
+        k = int(r.argmax())
+        cumbres = [j for j in range(1, len(r) - 1) if r[j] > 0.9 * r[k] and r[j] >= r[j - 1] and r[j] >= r[j + 1]]
+        if r[k] > 0.6:
+            tonos.append(16000 / ((cumbres[0] if cumbres else k) + 40))
+    if len(tonos) < 5:
+        return 0.0
+    st = 12 * np.log2(np.array(tonos) / np.median(tonos))
+    st = st[np.abs(st) < 11]  # fuera, los errores de octava
+    return float(np.percentile(st, 95) - np.percentile(st, 5))
 
 
 def hay_memoria(minimo: float = 15) -> None:

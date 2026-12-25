@@ -73,6 +73,16 @@ final class GeneradorTest extends TestCase
         }
     }
 
+    public function testPaginaDentroDeOtraEnlazaConLaDeArriba(): void
+    {
+        $html = (string) file_get_contents(self::$salida . '/osmosis-inversa/flujo-directo/index.html');
+        $this->assertStringContainsString('<a href="/osmosis-inversa/">', $html, 'Migas: Inicio > Ósmosis inversa > Flujo directo');
+        $this->assertMatchesRegularExpression('#"@type":\s*"BreadcrumbList".*"position":\s*3#s', $html);
+        $this->assertStringContainsString('/osmosis-inversa/flujo-directo/', (string) file_get_contents(self::$salida . '/osmosis-inversa/index.html'));
+        $arriba = (string) file_get_contents(self::$salida . '/osmosis-inversa/index.html');
+        $this->assertDoesNotMatchRegularExpression('#"@type":\s*"BreadcrumbList".*"position":\s*3#s', $arriba, 'La de arriba no tiene página madre');
+    }
+
     public function testPaginaDeMunicipio(): void
     {
         $html = (string) file_get_contents(self::$salida . '/dureza-agua/barcelona/vilaprova-de-mar/index.html');

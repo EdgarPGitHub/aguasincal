@@ -7,7 +7,7 @@ ruta: /guias/jarra-filtro-grifo-u-osmosis/
 grupo: Elegir equipo
 servicio_form: osmosis-inversa
 destacada: true
-relacionadas: [/guias/descalcificador-o-osmosis/, /guias/cada-cuanto-cambiar-filtros-osmosis/, /osmosis-inversa/, /filtros-agua/]
+relacionadas: [/guias/osmosis-flujo-directo-o-deposito/, /guias/descalcificador-o-osmosis/, /guias/cada-cuanto-cambiar-filtros-osmosis/, /osmosis-inversa/, /filtros-agua/]
 estado: publicado
 actualizado: 2026-12-24
 ---

@@ -7,7 +7,7 @@ ruta: /guias/cada-cuanto-cambiar-filtros-osmosis/
 grupo: Averías y mantenimiento
 servicio_form: mantenimiento-reparacion
 destacada: true
-relacionadas: [/guias/osmosis-no-para-de-tirar-agua/, /osmosis-inversa/, /mantenimiento-reparacion/]
+relacionadas: [/guias/osmosis-no-para-de-tirar-agua/, /osmosis-inversa/flujo-directo/, /osmosis-inversa/, /mantenimiento-reparacion/]
 estado: publicado
 revision: tecnica
 actualizado: 2026-12-24

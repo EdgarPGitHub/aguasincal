@@ -164,23 +164,31 @@ def osmosis_equipo(c, mangueras=True, desague=True):
     tubo([(ex - .15, ey, ez + .115), (ex - .22, ey - .01, ez + .10), (ex - .23, ey, ez + .03), (ex - .19, ey, ez + .03)], .0045, bl, .03)
     if desague: tubo([(ex - .125, ey, ez + .178), (ex - .24, ey, ez + .18), (ex - .28, ey + .1, ez - .05), (ex - .29, ey + .16, .24), (ex - .29, -.034, .24)], .0045, rj, .05); cilindro('desague', .016, .02, (ex - .29, -.044, .24), c['blanco'], .003, (PI / 2, 0, 0))
 
-def osmosis_directa(c):
-    """Osmosis de flujo directo: un solo cuerpo, sin deposito, con enchufe para la bomba."""
+def cartucho_directa(c):
+    """Cartucho de cambio rapido, tumbado a lo largo de x"""
+    e = (0, PI / 2, 0); cilindro('carcasa', .0455, .270, (.02, 0, 0), c['blanco'], .010, e); cilindro('etiqueta', .0459, .090, (.02, 0, 0), c['azul'], .001, e); cilindro('tapa', .0495, .020, (-.125, 0, 0), c['blanco'], .005, e)
+    caja('asa', (.013, .070, .012), (-.139, 0, 0), c['blanco'], .005, 4); cilindro('cuello', .022, .030, (.168, 0, 0), c['blanco'], .003, e); cilindro('junta', .0232, .005, (.172, 0, 0), c['negro'], .001, e)
+
+def osmosis_directa(c, suelta=False, cambio=False):
+    """Osmosis de flujo directo: un solo cuerpo, sin deposito, con enchufe para la bomba. suelta: solo el equipo, en el origen; cambio: con el filtro de arriba fuera."""
     ox, oy, oz = -.17, -.30, .129; vid = mat('panel_osm', (.012, .014, .018), .10, capa=.6); led = mat('led', (.45, .80, 1), .4, emision=2.2)
     def f():
         caja('cuerpo', (.170, .400, .415), (0, 0, .2195), c['blanco'], .022, 6); caja('base', (.140, .36, .012), (0, 0, .006), c['negro'], .003)
         caja('panel', (.146, .020, .388), (0, -.1935, .2195), vid, .008, 5)
         for z in (.105, .222):
+            if cambio and z > .2: cilindro('aro', .0545, .010, (0, -.2045, z), c['azul'], .003, (PI / 2, 0, 0)); cilindro('boca', .0465, .012, (0, -.2050, z), c['negro'], .001, (PI / 2, 0, 0)); continue
             cilindro('aro', .0545, .010, (0, -.2045, z), c['azul'], .003, (PI / 2, 0, 0)); cilindro('tapa', .0495, .018, (0, -.2085, z), c['blanco'], .005, (PI / 2, 0, 0)); caja('asa', (.070, .012, .013), (0, -.2215, z), c['blanco'], .005, 4)
         caja('led', (.052, .0016, .0035), (0, -.2040, .345), led, 0)
         for i in range(3): cilindro('piloto', .0030, .0016, (-.018 + i * .018, -.2040, .368), led, 0, (PI / 2, 0, 0))
         for x in (-.045, 0, .045): cilindro('racor', .011, .024, (x, .13, .436), c['azul'] if x == 0 else c['blanco'], .003)
+    if suelta: return f()
     grupo(f, (ox, oy, oz), -.24)
     manga = lambda col: mat('manga', col, .3, trans=.25, capa=.3); az, bl, rj = manga((.03, .25, .75)), manga((.85, .87, .88)), manga((.75, .06, .04))
     tubo(DIRECTA_GRIFO, .0045, az, .05)
-    tubo([(-.098, -.185, .57), (-.085, -.165, .640), (.10, -.10, .655), (.27, -.07, .60), (.27, -.055, .525)], .0045, bl, .05); cilindro('toma', .013, .045, (.27, -.055, .500), c['laton'], .002); caja('palanca', (.010, .008, .040), (.27, -.078, .505), c['azul'], .002); cilindro('toma2', .020, .010, (.27, -.040, .490), c['cromo'], .002, (PI / 2, 0, 0))
-    tubo([(-.184, -.163, .57), (-.195, -.150, .640), (-.36, -.13, .645), (-.43, -.10, .50), (-.43, -.034, .24)], .0045, rj, .05); cilindro('desague', .016, .02, (-.43, -.044, .24), c['blanco'], .003, (PI / 2, 0, 0))
+    tubo(DIRECTA_ENTRADA, .0045, bl, .05); cilindro('toma', .013, .045, (.27, -.055, .500), c['laton'], .002); caja('palanca', (.010, .008, .040), (.27, -.078, .505), c['azul'], .002); cilindro('toma2', .020, .010, (.27, -.040, .490), c['cromo'], .002, (PI / 2, 0, 0))
+    tubo(DIRECTA_RECHAZO, .0045, rj, .05); cilindro('desague', .016, .02, (-.43, -.044, .24), c['blanco'], .003, (PI / 2, 0, 0))
     caja('enchufe', (.082, .012, .082), (.09, -.040, .40), c['blanco'], .004, 4); cilindro('clavija', .019, .034, (.09, -.062, .40), c['negro'], .004, (PI / 2, 0, 0)); tubo([(.09, -.078, .40), (.09, -.100, .36), (.05, -.105, .20), (-.04, -.115, .16), (-.12, -.13, .17)], .0036, c['negro'], .05)
+    if cambio: return grupo(lambda: cartucho_directa(c), (.075, -.40, .129 + .049), .95)
     # El sitio que queda libre
     for x, y, r, h, col, tap in ((.24, -.33, .036, .185, (.05, .30, .42), c['blanco']), (.335, -.27, .040, .215, (.86, .87, .85), c['azul'])):
         torno([(0, 0), (r * .94, 0), (r, .006), (r, h * .72), (r * .82, h * .84), (r * .42, h * .92), (r * .40, h), (0, h)], mat('bote', col, .35, capa=.3), (x, y, .129)); cilindro('tapon', r * .46, .034, (x, y, .129 + h + .010), tap, .004)
@@ -188,6 +196,8 @@ def osmosis_directa(c):
 # Grifo de osmosis: junto al fregadero, en la esquina de atras, con el cano sobre el seno (lo que no cae en el vaso va al desague)
 GOX, GOY, GOH, GOR, VASO_Z = .070, -.122, .290, .085, .0125
 def cano(d, z): return (GOX - d * .80, GOY - d * .60, z)
+DIRECTA_ENTRADA = [(-.098, -.185, .57), (-.085, -.165, .640), (.10, -.10, .655), (.27, -.07, .60), (.27, -.055, .525)]
+DIRECTA_RECHAZO = [(-.184, -.163, .57), (-.195, -.150, .640), (-.36, -.13, .645), (-.43, -.10, .50), (-.43, -.034, .24)]
 DIRECTA_GRIFO = [(-.141, -.174, .57), (-.135, -.155, .660), (.050, -.130, .690), (GOX, GOY, .74), (GOX, GOY, .87)]
 
 # --- escenas ---
@@ -220,10 +230,10 @@ def cocina(equipo=True, cam=None, extra=None, vaso_=True, desague=True):
             caja('tirador', (.16, .012, .012), (px, -.618, .80), c['laton'], .003, 3)
         if not equipo: caja('cerrada', (.476, .02, .742), (s * .2425, -.592, .49), frente, .003, 3); caja('tirador', (.16, .012, .012), (s * .2425, -.618, .80), c['laton'], .003, 3); continue
         a = math.radians(108) * s; d = Vector((-s * math.cos(abs(a)), -math.sin(abs(a)), 0)); piv = Vector((s * (X + .004), -.590, .49)); o = caja('abierta', (.474, .02, .742), piv + d * .237, frente, .003, 3, (0, 0, math.atan2(d.y, d.x)))
-    if equipo == 'directa': osmosis_directa(c)
+    if equipo in ('directa', 'cambio'): osmosis_directa(c, cambio=equipo == 'cambio')
     elif equipo: osmosis_equipo(c, True, desague)
     gx, gy = GOX, GOY
-    if equipo and equipo != 'directa':
+    if equipo and equipo not in ('directa', 'cambio'):
         tubo([(.105, -.38, .697), (.105, -.37, .775), (gx, gy, .80), (gx, gy, .87)], .0045, mat('manga', (.03, .25, .75), .3, trans=.25, capa=.3), .04); caja('te', (.040, .017, .017), (.105, -.38, .697), c['blanco'], .004); caja('te', (.017, .017, .030), (.105, -.38, .708), c['blanco'], .004)
     # Grifo fino de osmosis y vaso
     cr = c['cromo']; torno([(0, .050), (.013, .050), (.015, .046), (.016, .010), (.024, .006), (.025, 0)], cr, (gx, gy, Z)); r = GOR; H = GOH

@@ -148,5 +148,84 @@
     ],
     "ancho": 992,
     "alto": 900
+  },
+  "flujo-directo": {
+    "escena": "osmosis-directa",
+    "recorte": [
+      0.2,
+      0,
+      0.55,
+      1
+    ],
+    "titulo": "Partes de una ósmosis de flujo directo",
+    "alt": "Equipo de ósmosis de flujo directo bajo el fregadero: un cuerpo blanco y estrecho con dos filtros por delante, enchufe, tubo rojo al desagüe y su propio grifo en la encimera",
+    "partes": [
+      {
+        "id": "filtros",
+        "punto": "filtro",
+        "mover": [
+          -0.036,
+          0
+        ],
+        "nombre": "Filtros",
+        "texto": "Retienen la arena y el cloro. Se cambian por delante.",
+        "x": 21.2,
+        "y": 81.4
+      },
+      {
+        "id": "membrana",
+        "punto": "membrana",
+        "mover": [
+          -0.036,
+          0
+        ],
+        "nombre": "Membrana",
+        "texto": "Deja pasar el agua y retiene casi toda la cal y las sales. Suele ser otro cartucho.",
+        "x": 21.3,
+        "y": 91.8
+      },
+      {
+        "id": "bomba",
+        "punto": "bomba",
+        "nombre": "Bomba",
+        "texto": "Va dentro. Da la presión para filtrar en el momento.",
+        "x": 43.3,
+        "y": 78.9
+      },
+      {
+        "id": "enchufe",
+        "punto": "enchufe",
+        "mover": [
+          0.034,
+          -0.03
+        ],
+        "nombre": "Enchufe",
+        "texto": "La bomba lo necesita. Sin luz, el equipo no da agua.",
+        "x": 65.7,
+        "y": 66.5
+      },
+      {
+        "id": "desague",
+        "punto": "rechazo",
+        "nombre": "Tubo al desagüe",
+        "texto": "Se lleva el agua con la cal que no pasa por la membrana.",
+        "x": 18.5,
+        "y": 55.9
+      },
+      {
+        "id": "grifo",
+        "punto": "grifo",
+        "mover": [
+          0.032,
+          -0.02
+        ],
+        "nombre": "Grifo propio",
+        "texto": "Al abrirlo, el equipo se pone en marcha.",
+        "x": 63.4,
+        "y": 14.4
+      }
+    ],
+    "ancho": 880,
+    "alto": 900
   }
 }

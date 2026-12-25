@@ -6,7 +6,7 @@ entradilla: "La cuota mensual parece más barata y la compra parece más cara. L
 ruta: /guias/alquiler-o-compra-osmosis/
 grupo: Elegir equipo
 servicio_form: osmosis-inversa
-relacionadas: [/osmosis-hosteleria/, /guias/precio-descalcificador/, /osmosis-inversa/]
+relacionadas: [/guias/osmosis-flujo-directo-o-deposito/, /osmosis-hosteleria/, /guias/precio-descalcificador/, /osmosis-inversa/]
 estado: publicado
 revision: tecnica
 actualizado: 2026-10-05

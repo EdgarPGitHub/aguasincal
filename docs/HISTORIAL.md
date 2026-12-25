@@ -57,8 +57,9 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
 
 1. ~~Las 4 destacadas propias~~ Hecho el 24-dic: publicadas, destacadas y verificadas; SAT, de suplente en `08,17,25,43`.
 2. ~~Cobertura y solicitudes de prueba~~ Hecho el 24-dic: Aqura (Mollet del Vallès, publicada sin destacar) atiende 08, 17, 25, 43 y 29 en todos los servicios menos comunidades. Envío automático a sus buzones (campos en la ficha del panel), con copia oculta y respuestas en leads@aguasincal.es. Panel → Facturación: leads enviados por mes y empresa, confirmar o anular, total sin IVA y descarga para Excel.
-3. ~~Vídeos~~ Hechos el 25-dic los dos, con escenas 3D y la voz nueva. Siguiente: sección de ósmosis de flujo directo
-   (`docs/plan-flujo-directo.md`), pendiente del visto bueno de Edgar.
+3. ~~Vídeos~~ Hechos el 25-dic los dos, con escenas 3D y la voz nueva. Publicados.
+   Sección de ósmosis de flujo directo (`docs/plan-flujo-directo.md`): hecha el 25-dic con página, guía, esquema y vídeo de 41 s.
+   Falta pedir la indexación y mirar los resultados a las ocho semanas.
 4. Avisar por correo (sin llamadas) a las empresas del directorio y pedirles que confirmen el suyo para recibir solicitudes:
    borrador en `plantilla-email-empresas.md`. Hecho el 24-dic: el visitante elige si la empresa no ha confirmado
    (`Presupuesto::resolver`, `Esperas`), apartado del directorio en privacidad y, al confirmar, formulario corto para completar la ficha. Plan completo, solo en local: `var/plan-empresas.html`.
@@ -146,7 +147,7 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
   páginas (README, «Esquemas con partes numeradas»), que resaltan en cada avería la pieza que falla.
 - **Grifo de ósmosis (25-dic, pedido por Edgar):** va siempre junto a la pica, con el caño sobre el seno, para que el agua caiga
   al desagüe. Está en `ilustraciones/casa.py` (`GOX`, `GOY`), que comparten el vídeo, el esquema y cuatro imágenes de la web.
-  El vídeo de la ósmosis nombra también los equipos de flujo directo. Plan de su sección: `docs/plan-flujo-directo.md`.
+  El vídeo de la ósmosis nombra también los equipos de flujo directo, que tienen su propio vídeo (`videos/osmosis-flujo-directo/`).
 - **Voz actual (desde el 29-nov):** VoiceStudio (app de escritorio local, gratis) con el motor **VoxCPM2** (Apache-2.0,
   uso comercial; se cita en la página). Perfil «Narrador AguaSinCal (5 Madrid)»: clon de una muestra aprobada por Edgar
   (`var/videos/voces/narrador-5-espana-es.wav`, no está en git). En el guion: `"motor": "voicestudio"`, `"voz"` (id del
@@ -160,6 +161,10 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
   - **Acento:** las voces de VoxCPM2 tienen un deje sutil sudamericano. La muestra elegida se generó pidiendo «locutor
     nativo de Madrid, acento castellano peninsular…» y el clon conserva ese acento.
   - Edgar quiere voz masculina joven, tranquila pero con energía, sin euforia; y vídeos con frases cortas, sin prisa.
+  - **Voz serena (25-dic, pedido por Edgar):** la voz sonaba demasiado expresiva, sobre todo al decir el dominio. La voz copia el
+    tono de la muestra, y la original es animada. Desde el vídeo de flujo directo se usa `var/videos/voces/narrador-5-sereno.wav`:
+    la misma voz, hecha con tres frases tranquilas de los vídeos. `video-voz.py` mide cuánto sube y baja el tono en cada frase y
+    repite las que pasan de 14 semitonos. Los otros dos vídeos siguen con la muestra original.
   - **No usar** OmniVoice (motor por defecto de VoiceStudio): licencia CC-BY-NC, no comercial. No aceptar licencias de
     modelos sin preguntar a Edgar. Su voz clonada (perfiles «Edgar…») existe, pero no la quiere para narrar.
   - Antes: Piper, voz `es_ES-sharvard-medium` (ajustes «D», CC BY 3.0), descartada por poco natural; también Kokoro y
@@ -173,7 +178,8 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
   - No dejar trozos cortos sueltos tras una coma o pausa («… | de vez en cuando» suena a frase nueva).
   - Evitar expresiones que suenan raras: «de vez en cuando» → «cada cierto tiempo»; «a la entrada de la casa» →
     «justo donde entra el agua en casa».
-  - El dominio se pronuncia «aguasincal punto es» y mejor con contexto: «en nuestra web, aguasincal punto es».
+  - El dominio se pronuncia «aguasincal punto es», dentro de la frase y **sin coma delante** («… de tu zona en aguasincal punto
+    es»): con coma, la voz lo separa y lo remarca.
   - El script ya corrige la «ü» (desagüe) y quita el acento al artículo «un».
 - Vídeo del descalcificador: 1:15, publicado en `/videos/como-funciona-un-descalcificador/` y en `/descalcificadores/`.
 - Vídeo de la ósmosis inversa: 1:00, voz nueva, publicado el 29-nov en `/videos/como-funciona-la-osmosis-inversa/` y en

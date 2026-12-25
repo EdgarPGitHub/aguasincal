@@ -111,7 +111,7 @@ def osm(abierto):
         cocina(abierto, CAM_OSM, None, True, True)
         ex, ey, ez, tx = -.14, -.40, .515, .27; gx, gy, Z = GOX, GOY, .90; PUNTOS.update(del_grifo())
         if abierto == 'directa':
-            PUNTOS.update(equipo=(-.10, -.40, .50), panel=(-.21, -.51, .49), toma=(.27, -.07, .50), enchufe=(.09, -.07, .40), hueco=(.28, -.40, .30), desague_pared=(-.43, -.044, .24)); CAMINOS.update(grifo=curva(DIRECTA_GRIFO, .05)); return
+            PUNTOS.update(equipo=(-.10, -.40, .50), panel=(-.21, -.51, .49), toma=(.27, -.07, .50), enchufe=(.09, -.07, .40), hueco=(.28, -.40, .30), desague_pared=(-.43, -.044, .24), filtro=(-.220, -.503, .351), membrana=(-.220, -.503, .234), bomba=(-.080, -.291, .33), rechazo=(-.40, -.115, .57)); CAMINOS.update(grifo=curva(DIRECTA_GRIFO, .05), entrada=curva(DIRECTA_ENTRADA, .05), rechazo=curva(DIRECTA_RECHAZO, .05)); return
         PUNTOS.update(prefiltros=(ex, ey - .05, ez - .13), prefiltro1=(ex - .135, ey - .05, ez - .13), prefiltro2=(ex, ey - .05, ez - .13), prefiltro3=(ex + .135, ey - .05, ez - .13), membrana=(ex - .02, ey - .03, ez + .115), postfiltro=(ex - .02, ey - .03, ez + .178), deposito=(tx, -.45, .27), desague=(ex - .275, ey + .08, ez - .02), desague_pared=(ex - .29, -.044, .24), mueble=(0, -.59, .49))
         te = (.105, -.38, .697)
         CAMINOS.update(deposito=curva([(ex + .16, ey, ez + .178), (ex + .20, ey, ez + .178), (tx - .12, -.36, .70), (tx - .09, -.34, .54), (tx - .01, -.32, .512)], .06), grifo=curva([te, (.105, -.37, .775), (gx, gy, .80), (gx, gy, .87)], .04), rechazo=curva([(ex - .125, ey, ez + .178), (ex - .24, ey, ez + .18), (ex - .28, ey + .1, ez - .05), (ex - .29, ey + .16, .24), (ex - .29, -.034, .24)], .05))
@@ -120,11 +120,13 @@ def del_grifo(Z=.90): return dict(grifo=(GOX, GOY, Z + .15), boca=cano(2 * GOR, 
 def osm_titulo():
     def ex(c, Z): pass
     cocina(False, ((-.06, -2.45, 1.30), (-.38, -.25, 1.10), 58), ex); PUNTOS.update(del_grifo())
+def directa_titulo(): cocina('directa', ((-.02, -2.55, .86), (-.47, -.25, .56), 43)); PUNTOS.update(del_grifo())
+def directa_cambio(): cocina('cambio', ((.34, -1.95, .66), (-.03, -.35, .345), 62)); PUNTOS.update(cartucho=(.075, -.45, .20), hueco=(-.220, -.503, .351))
 def osm_filtros():
     filtros_usados(); cam = bpy.context.scene.camera; bpy.data.objects.remove(cam); camara((.12, -1.22, .36), (.02, 0, .112), 62)
 
 ESCENAS = {'descalcificador-partes': partes, 'descalcificador-titulo': titulo_descalc, 'descalcificador-grifo': cal_grifo, 'descalcificador-grifo-limpio': lambda: cal_grifo(0), 'descalcificador-lavadora': cal_lavadora, 'descalcificador-sal-baja': sal(-.115), 'descalcificador-sal-llena': sal(.085),
-           'descalcificador-revision': revision, 'osmosis-titulo': osm_titulo, 'osmosis-cerrada': osm(False), 'osmosis-abierta': osm(True), 'osmosis-directa': osm('directa'), 'osmosis-filtros': osm_filtros}
+           'descalcificador-revision': revision, 'osmosis-titulo': osm_titulo, 'osmosis-cerrada': osm(False), 'osmosis-abierta': osm(True), 'osmosis-directa': osm('directa'), 'directa-titulo': directa_titulo, 'directa-cambio': directa_cambio, 'osmosis-filtros': osm_filtros}
 if __name__ == '__main__':
     os.makedirs(SALIDA, exist_ok=True); ancho, muestras, hilos = map(int, sys.argv[1:4])
     for nombre in sys.argv[4:] or ESCENAS:
@@ -132,6 +134,8 @@ if __name__ == '__main__':
             PUNTOS.clear(); CAMINOS.clear(); limpiar(); t = time.time(); ESCENAS[nombre]()
             s = bpy.context.scene; s.render.resolution_x, s.render.resolution_y = 1920, 1080; bpy.context.view_layer.update()
             json.dump({'puntos': {k: en_pantalla(p) for k, p in PUNTOS.items()}, 'caminos': {k: [en_pantalla(p) for p in ps] for k, ps in CAMINOS.items()}}, open(os.path.join(SALIDA, nombre + '.json'), 'w'), indent=1)
-            renderizar(os.path.join(SALIDA, nombre + '.png'), ancho, muestras, hilos, proporcion=9 / 16); print('OK', nombre, round(time.time() - t, 1), flush=True)
+            
+            if muestras: renderizar(os.path.join(SALIDA, nombre + '.png'), ancho, muestras, hilos, proporcion=9 / 16)   # con 0 muestras, solo los puntos
+            print('OK', nombre, round(time.time() - t, 1), flush=True)
         except Exception as x:
             import traceback; print('FALLO', nombre, repr(x), traceback.format_exc().splitlines()[-4:], flush=True)

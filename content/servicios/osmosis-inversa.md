@@ -44,9 +44,11 @@ La ósmosis **no sustituye al descalcificador**: trata solo el agua de un grifo.
 ## Tipos de equipo
 
 - **Compactos de 5 etapas con depósito:** los más habituales en viviendas.
-- **De flujo directo (sin depósito):** ocupan menos y producen al momento; suelen llevar bomba.
+- **De [flujo directo](/osmosis-inversa/flujo-directo/) (sin depósito):** ocupan menos y filtran al momento. Llevan bomba, así que necesitan un enchufe.
 - **Con bomba:** necesarios cuando la presión de red es baja (por debajo de unos 3 bar).
 - **Industriales y para hostelería:** mayor producción diaria, para restaurantes, hoteles, bares o pequeñas industrias.
+
+¿No sabes cuál va mejor en tu cocina? Compara [flujo directo y con depósito](/guias/osmosis-flujo-directo-o-deposito/).
 
 ## Empresas de ósmosis en tu ciudad
 

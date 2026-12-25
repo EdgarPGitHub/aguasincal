@@ -1,0 +1,74 @@
+{
+  "titulo": "Cómo funciona una ósmosis de flujo directo",
+  "descripcion": "Vídeo de menos de un minuto: qué es una ósmosis de flujo directo, por qué no lleva depósito, para qué necesita un enchufe y cómo se cambian los filtros.",
+  "ruta": "/videos/como-funciona-la-osmosis-de-flujo-directo/",
+  "seo_title": "Ósmosis de flujo directo: cómo funciona, en vídeo",
+  "relacionadas": [
+    "/osmosis-inversa/flujo-directo/",
+    "/guias/osmosis-flujo-directo-o-deposito/",
+    "/osmosis-inversa/",
+    "/guias/cada-cuanto-cambiar-filtros-osmosis/"
+  ],
+  "servicio_form": "osmosis-inversa",
+  "motor": "voicestudio",
+  "voz": "86517ca8",
+  "voz_nombre": "Narrador AguaSinCal (5 Madrid)",
+  "muestra": "var/videos/voces/narrador-5-sereno.wav",
+  "muestra_texto": "Primero, el agua pasa por los prefiltros. El descalcificador se instala justo donde entra el agua en casa. Es un solo equipo, debajo del fregadero.",
+  "creditos": "Animación: AguaSinCal. Voz sintética: VoxCPM2 (Apache-2.0).",
+  "poster": "equipo",
+  "velocidad": 0.92,
+  "pausa_frases": 0.7,
+  "escenas": [
+    {
+      "id": "intro",
+      "frases": [
+        "Así funciona la ósmosis de flujo directo."
+      ]
+    },
+    {
+      "id": "equipo",
+      "frases": [
+        "Es un solo equipo, debajo del fregadero.",
+        "No lleva depósito, así que ocupa menos."
+      ]
+    },
+    {
+      "id": "agua",
+      "frases": [
+        "Al abrir el grifo, una bomba empuja el agua.",
+        "Por eso, necesita un enchufe."
+      ]
+    },
+    {
+      "id": "membrana",
+      "frases": [
+        "El agua pasa por los filtros y por la membrana.",
+        "La cal se queda atrás, y se va por el desagüe."
+      ]
+    },
+    {
+      "id": "vaso",
+      "frases": [
+        "En unos segundos, tienes un vaso lleno.",
+        "Y no se agota."
+      ]
+    },
+    {
+      "id": "filtros",
+      "frases": [
+        "Los filtros se cambian en un momento.",
+        "Y muchos equipos avisan cuando toca."
+      ]
+    },
+    {
+      "id": "cierre",
+      "frases": [
+        {
+          "texto": "Pide presupuesto a empresas de tu zona en AguaSinCal.es.",
+          "voz": "Pide presupuesto a empresas de tu zona en aguasincal punto es."
+        }
+      ]
+    }
+  ]
+}

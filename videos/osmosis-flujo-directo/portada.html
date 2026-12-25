@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Portada: cómo funciona una ósmosis de flujo directo</title>
+<style>
+  @font-face { font-family: Inter; src: local("Inter"), url("../../var/videos/fuentes/InterVariable.ttf"); font-weight: 100 900; }
+  html, body { margin: 0; background: #f3f7fb; overflow: hidden; }
+  svg { display: block; font-family: Inter, "DejaVu Sans", sans-serif; }
+</style>
+</head>
+<body>
+<!-- Miniatura del vídeo (scripts/video-portada.js). Abajo a la izquierda se deja hueco para el botón «Ver el vídeo» de la web. -->
+<svg id="lienzo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+</svg>
+<script src="../motor.js"></script>
+<script src="../piezas.js"></script>
+<script>
+'use strict';
+var C = M.C, el = M.el, P = window.Piezas, g = document.getElementById('lienzo'), az = M.azar(11);
+P.fondo(g);
+var titulo = { ancla: 'start', size: 78, peso: 800, color: C.marca };
+P.texto(g, 70, 170, 'Ósmosis de', titulo);
+P.texto(g, 70, 270, 'flujo directo', Object.assign({}, titulo, { color: C.acento }));
+P.texto(g, 72, 350, 'Cómo funciona', Object.assign({}, titulo, { size: 46, peso: 600, color: C.tinta2 }));
+
+/* El equipo bajo el fregadero (python ilustraciones/video.py 1600 12 4 directa-titulo) */
+P.foto(g, '../../ilustraciones/out/video/directa-titulo.png', { x: 690, y: 130, w: 530, h: 420, radio: 44 }).camara(1.32, 0.67, 0.6);
+el('rect', { x: 690, y: 130, width: 530, height: 420, rx: 44, fill: 'none', stroke: C.marca, 'stroke-width': 10 }, g);
+P.pastilla(g, 815, 618, 'Sin depósito', { size: 34, fondo: '#fff', borde: C.acento, color: C.acento, visible: true });
+P.pastilla(g, 1095, 618, 'Más compacta', { size: 34, fondo: '#fff', borde: C.acento, color: C.acento, visible: true });
+document.querySelectorAll('rect[rx="999"]').forEach(function (r) { r.setAttribute('rx', r.getAttribute('height') / 2); });
+</script>
+</body>
+</html>

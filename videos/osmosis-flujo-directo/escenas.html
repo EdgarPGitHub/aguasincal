@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cómo funciona una ósmosis de flujo directo (escenas)</title>
+<style>
+  /* Inter instalada en el sistema o, si no, en var/videos/fuentes/ (rsms/inter, OFL) */
+  @font-face { font-family: Inter; src: local("Inter"), url("../../var/videos/fuentes/InterVariable.ttf"); font-weight: 100 900; }
+  html, body { margin: 0; background: #f3f7fb; overflow: hidden; }
+  svg { display: block; font-family: Inter, "DejaVu Sans", sans-serif; }
+</style>
+</head>
+<body>
+<svg id="lienzo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+</svg>
+<script src="../motor.js"></script>
+<script src="../piezas.js"></script>
+<script>
+'use strict';
+var C = M.C, el = M.el, set = M.set, p = M.p, P = window.Piezas;
+var fondo = P.fondo, texto = P.texto, ion = P.ion, poner = P.poner, gota = P.gota, pastilla = P.pastilla, check = P.check, tubo = P.tubo;
+/* Escenas 3D: python ilustraciones/video.py 1920 48 0 (no van en el repositorio) */
+function foto(g, nombre, o) { var f = P.foto(g, '../../ilustraciones/out/video/' + nombre + '.png', o); f.pt = function (k) { return f.en(window.PUNTOS[nombre].puntos[k]); }; return f; }
+/* Agua que cae del grifo de ósmosis al vaso, sobre la foto */
+function chorroDe(ft, nombre) {
+  var q = window.PUNTOS[nombre].puntos;
+  return el('line', { x1: q.boca[0] * 1280, y1: q.boca[1] * 720 + 1, x2: q.boca[0] * 1280, y2: q.agua_vaso[1] * 720, stroke: '#7cc4ec', 'stroke-width': 4.5, 'stroke-linecap': 'round', opacity: 0 }, ft.capa);
+}
+var LLENA = { size: 34, fondo: C.marca, borde: C.marca, color: '#fff' };
+
+/* 1. Título */
+M.escena('intro', function (g, o) {
+  var ft = foto(g, 'directa-titulo'), titulo = P.portada(g, 'Ósmosis de', 'flujo directo', 'Cómo funciona, en menos de un minuto');
+  return function (t) { ft.camara(1.04 + 0.04 * t / o.d, 0.52, 0.55); titulo(t); };
+});
+
+/* 2. Un solo equipo bajo el fregadero, sin depósito */
+M.escena('equipo', function (g, o) {
+  var f = o.f, cerrada = foto(g, 'osmosis-cerrada'), ft = foto(g, 'osmosis-directa');
+  var sEquipo = P.senal(g, 'Un solo equipo'), etSin = pastilla(g, 1010, 300, 'Sin depósito', LLENA), sSitio = P.senal(g, 'Queda sitio libre');
+  return function (t) {
+    var abre = p(t, f[0].i + 0.35, 0.7), z = 1 + 0.10 * p(t, 0, o.d, M.lineal), a;
+    [cerrada, ft].forEach(function (x) { x.camara(z, 0.5, 0.7); });
+    cerrada.opacidad(abre < 1 ? 1 : 0); ft.opacidad(Math.max(0.001, abre));
+    a = ft.pt('panel'); sEquipo.poner(a[0], a[1], 190, 300, p(t, f[0].i + 1.0, 0.4) * (1 - p(t, f[1].i + 0.9, 0.3)));
+    etSin.setAttribute('opacity', p(t, f[1].i + 0.2, 0.4).toFixed(3));
+    a = ft.pt('hueco'); sSitio.poner(a[0] + 40, a[1] - 20, 1060, 420, p(t, f[1].i + 0.55 * (f[1].f - f[1].i), 0.4));
+  };
+});
+
+/* 3. La bomba empuja el agua: entra de la red y sale por el grifo */
+M.escena('agua', function (g, o) {
+  var f = o.f, ft = foto(g, 'osmosis-directa'), cam = window.PUNTOS['osmosis-directa'];
+  var entra = P.corriente(ft.capa, cam.caminos.entrada.slice().reverse(), { color: '#5f9fc4' }), sale = P.corriente(ft.capa, cam.caminos.grifo), chorro = chorroDe(ft, 'osmosis-directa');
+  var onda = [0, 1].map(function () { return el('circle', { fill: 'none', stroke: C.acento, 'stroke-width': 5, opacity: 0 }, ft.capa); }), bomba = cam.puntos.bomba;
+  var sBomba = P.senal(g, 'Bomba'), sEnchufe = P.senal(g, 'Necesita enchufe', { color: '#fff', fondo: C.marca });
+  return function (t) {
+    var cerca = p(t, f[1].i - 0.35, 0.9), a;
+    ft.camara(M.mezcla(1.12, 1.55, cerca), M.mezcla(0.5, 0.52, cerca), M.mezcla(0.42, 0.72, cerca));
+    chorro.setAttribute('opacity', p(t, f[0].i + 0.9, 0.25).toFixed(3));
+    entra.ver(p(t, f[0].i + 0.3, 0.8)); entra.fluir(t); sale.ver(p(t, f[0].i + 0.5, 0.8)); sale.fluir(t);
+    var on = p(t, f[0].i + 0.9, 0.4) * (1 - cerca);
+    onda.forEach(function (e, i) { var q = (t * 0.8 + i / 2) % 1; set(e, { cx: bomba[0] * 1280, cy: bomba[1] * 720, r: 12 + 44 * q, opacity: (on * (1 - q) * 0.9).toFixed(3) }); });
+    a = ft.pt('bomba'); sBomba.poner(a[0], a[1], 1010, 470, p(t, f[0].i + 0.95, 0.4) * (1 - p(t, f[1].i - 0.45, 0.3)));
+    a = ft.pt('enchufe'); sEnchufe.poner(a[0], a[1], 1040, 250, p(t, f[1].i + 0.35, 0.4));
+  };
+});
+
+/* 4. Dentro: el agua cruza la membrana y la cal se va por el tubo del desagüe */
+M.escena('membrana', function (g, o) {
+  var f = o.f, az = M.azar(23), ft = foto(g, 'osmosis-directa'), cam = window.PUNTOS['osmosis-directa'], k;
+  var rechazo = P.corriente(ft.capa, cam.caminos.rechazo, { color: '#c8452f' }), sDesague = P.senal(g, 'La cal, al desagüe');
+  var l = P.lupa(g, 905, 335, 235), et = pastilla(g, 905, 618, 'Dentro: filtros y membrana', { size: 28 });
+  el('rect', { x: 0, y: -240, width: 240, height: 480, fill: '#eef8fe' }, l.g);
+  for (k = -14; k < 15; k++) { el('line', { x1: 0, y1: k * 17, x2: 0, y2: k * 17 + 11, stroke: C.marca, 'stroke-width': 13 }, l.g); }
+  var aguas = [], sales = [];
+  for (k = 0; k < 34; k++) { aguas.push({ e: el('circle', { r: 7, fill: '#4fa8dc' }, l.g), y: -205 + 410 * ((k + az()) / 34), ph: az(), v: 0.8 + az() * 0.4, f1: az() * 6 }); }
+  for (k = 0; k < 12; k++) { sales.push({ e: ion(l.g, k % 3 === 2 ? 'Mg' : 'Ca', 20), x: -44 - (k % 3) * 52 - az() * 14, y: -150 + 300 * ((k + 0.5) / 12), f1: az() * 6, k: az() }); }
+  return function (t) {
+    var va = p(t, f[1].i + 0.15, 0.6), a;
+    ft.camara(M.mezcla(1.25, 1.3, t / o.d), 0.36, 0.72);
+    a = ft.pt('membrana'); l.abrir(p(t, f[0].i + 0.1, 0.8, M.salida), a[0], a[1]);
+    et.setAttribute('opacity', (p(t, f[0].i + 0.9, 0.4) * (1 - va)).toFixed(3));
+    aguas.forEach(function (n) { var q = (t * 0.32 * n.v + n.ph) % 1; poner(n.e, -245 + 490 * q, n.y + 6 * Math.cos(t * 1.1 + n.f1)); });
+    sales.forEach(function (n, i) {
+      var baja = p(t, f[1].i + 0.5 + n.k * 1.4, 1.0);
+      poner(n.e, n.x + 6 * Math.sin(t * 1.4 + n.f1) - 30 * baja, M.mezcla(n.y + 6 * Math.cos(t + n.f1), 270, baja));
+    });
+    rechazo.ver(p(t, f[1].i + 0.5, 0.9)); rechazo.fluir(t);
+    a = ft.en(cam.caminos.rechazo[Math.floor(cam.caminos.rechazo.length * 0.62)]); sDesague.poner(a[0], a[1], 200, 590, p(t, f[1].i + 0.7, 0.4));
+  };
+});
+
+/* 5. El vaso se llena en segundos y el agua no se acaba */
+M.escena('vaso', function (g, o) {
+  var f = o.f, ft = foto(g, 'osmosis-directa'), cam = window.PUNTOS['osmosis-directa'], sale = P.corriente(ft.capa, cam.caminos.grifo), chorro = chorroDe(ft, 'osmosis-directa');
+  var sVaso = P.senal(g, 'Un vaso en unos segundos', { color: '#fff', fondo: C.marca }), et = pastilla(g, 960, 378, 'No se agota', { size: 30 });
+  return function (t) {
+    var a; ft.camara(M.mezcla(1.75, 1.95, t / o.d), 0.5, 0.1);
+    sale.ver(1); sale.fluir(t); chorro.setAttribute('opacity', 1);
+    a = ft.pt('agua_vaso'); sVaso.poner(a[0], a[1] + 14, 960, 300, p(t, f[0].i + 0.6, 0.4));
+    et.setAttribute('opacity', p(t, f[1].i + 0.15, 0.4).toFixed(3));
+  };
+});
+
+/* 6. Cambio de filtros: salen por delante y el equipo avisa */
+M.escena('filtros', function (g, o) {
+  var f = o.f, ft = foto(g, 'directa-cambio'), sFiltro = P.senal(g, 'Se saca por delante'), sAviso = P.senal(g, 'Avisa cuando toca', { color: '#fff', fondo: C.marca });
+  return function (t) {
+    var a; ft.camara(1.04 + 0.07 * t / o.d, 0.45, 0.5);
+    a = ft.en([0.61, 0.83]); sFiltro.poner(a[0], a[1], 1060, 420, p(t, f[0].i + 0.5, 0.4));
+    a = ft.en([0.276, 0.292]); sAviso.poner(a[0], a[1], 720, 90, p(t, f[1].i + 0.4, 0.4));
+  };
+});
+
+/* 7. Cierre: la marca */
+M.escena('cierre', function (g, o) {
+  var ft = foto(g, 'directa-titulo'), firma = P.firma(g, 'Presupuesto gratis de', 'empresas de tu zona');
+  return function (t) { ft.camara(1.04 + 0.05 * t / o.d, 0.52, 0.55); firma(t, 0.2); };
+});
+
+/* Marca discreta en la esquina mientras se explica */
+window.encima = function (g) { window.marcaEsquina = P.marca(g); };
+window.encimaPintar = function (t, l) {
+  var e = l.escenas;
+  var o = p(t, e[1].inicio + 0.3, 0.5) * (1 - p(t, e[e.length - 1].inicio, 0.4));
+  window.marcaEsquina.setAttribute('opacity', o.toFixed(3));
+};
+</script>
+</body>
+</html>
