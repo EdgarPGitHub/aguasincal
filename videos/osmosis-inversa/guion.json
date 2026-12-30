@@ -13,8 +13,8 @@
   "motor": "voicestudio",
   "voz": "86517ca8",
   "voz_nombre": "Narrador AguaSinCal (5 Madrid)",
-  "muestra": "var/videos/voces/narrador-5-espana-es.wav",
-  "muestra_texto": "Si tienes cal en los grifos, esto te interesa. Te explicamos cómo funciona un descalcificador, y cuánto cuesta mantenerlo. ¿Y cómo se quita la cal? Es más sencillo de lo que parece.",
+  "muestra": "var/videos/voces/narrador-5-sereno.wav",
+  "muestra_texto": "Primero, el agua pasa por los prefiltros. El descalcificador se instala justo donde entra el agua en casa. Es un solo equipo, debajo del fregadero.",
   "creditos": "Animación: AguaSinCal. Voz sintética: VoxCPM2 (Apache-2.0).",
   "poster": "membrana",
   "escenas": [

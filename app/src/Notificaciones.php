@@ -62,7 +62,10 @@ final class Notificaciones
         return $this->enviarAProfesional($lead, $profesional);
     }
 
-    /** Envío del lead al profesional, a todos sus emails. Copia oculta y respuestas, al buzón de leads del titular. */
+    /**
+     * Envío del lead al profesional, a todos sus emails, con copia oculta al buzón de leads del titular.
+     * Al pulsar «Responder», escribe directamente al cliente; si no dejó email, al buzón de leads.
+     */
     public function enviarAProfesional(array $lead, array $profesional): bool
     {
         $asunto = sprintf(
@@ -72,9 +75,9 @@ final class Notificaciones
             $lead['municipio'] !== '' ? $lead['municipio'] : $this->app->provincias()->nombre($lead['provincia']),
             $lead['cp'],
         );
-        $texto = $this->app->twig()->render('correo/profesional.txt.twig', ['lead' => $lead, 'profesional' => $profesional] + $this->comun());
         $buzon = (string) ($this->app->local('leads_copia', '') ?: $this->app->local('leads_email', ''));
-        return $this->correo->enviar(Profesionales::emails($profesional), $asunto, $texto, $buzon, $buzon);
+        $texto = $this->app->twig()->render('correo/profesional.txt.twig', ['lead' => $lead, 'profesional' => $profesional, 'buzon' => $buzon] + $this->comun());
+        return $this->correo->enviar(Profesionales::emails($profesional), $asunto, $texto, $lead['email'] ?: $buzon, $buzon);
     }
 
     /** Confirmación al cliente, solo si dejó email. */

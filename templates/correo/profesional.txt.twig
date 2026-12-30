@@ -17,7 +17,13 @@ Zona:       {{ lead.municipio ?: '-' }} · CP {{ lead.cp }} · {{ provincias[lea
 {% endif %}
 Mensaje:    {{ lead.mensaje ?: '-' }}
 
-Si el contacto no es válido (teléfono erróneo, duplicado, fuera de zona…), responde a este email con el motivo.
+{% if lead.email %}
+Si respondes a este email, tu respuesta le llega directamente al cliente.
+{% else %}
+El cliente no ha dejado email: contacta por teléfono.
+{% endif %}
+
+Si el contacto no es válido (teléfono erróneo, duplicado, fuera de zona…), escríbenos a {{ buzon }} con el motivo.
 
 Recuerda: estos datos se te ceden solo para preparar el presupuesto de esta solicitud.
 

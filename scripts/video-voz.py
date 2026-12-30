@@ -118,14 +118,22 @@ def main() -> None:
         t += FINAL - entre_frases
         escenas.append({"id": escena["id"], "inicio": round(inicio, 3), "fin": round(t, 3), "frases": frases})
 
+    tope = float(np.median([volumen(audio, sr) for _, audio in pistas])) + 1
     total = np.zeros(int(t * sr) + sr, dtype=np.float32)
     for inicio, audio in pistas:
         i = int(inicio * sr)
-        total[i:i + len(audio)] += audio
+        total[i:i + len(audio)] += audio * 10 ** (min(0, tope - volumen(audio, sr)) / 20)  # las que suenan más fuerte, se bajan
     sf.write(os.path.join(trabajo, "voz.wav"), total[: int(t * sr)], sr)
     linea = {"duracion": round(t, 3), "escenas": escenas}
     json.dump(linea, open(os.path.join(trabajo, "linea.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"{nombre}: {t:.1f} s, {sum(len(e['frases']) for e in escenas)} frases → {trabajo}")
+
+
+def volumen(audio: np.ndarray, sr: int) -> float:
+    """Volumen de una frase en dB, sin contar los silencios. Igualar solo el pico deja unas frases más fuertes que otras."""
+    tramo = sr // 50
+    energia = (audio[: len(audio) // tramo * tramo].reshape(-1, tramo) ** 2).mean(axis=1)
+    return float(10 * np.log10(energia[energia > energia.max() * 10 ** -2.5].mean() + 1e-12))
 
 
 def clave_frase(ajustes: dict, dicho: str) -> str:

@@ -94,7 +94,8 @@ Caudal: GPD × 3,785 / 1.440 = litros por minuto. Coincide con lo que declaran l
 - Confirmado el 25-12-2026 en fichas y manuales (enlaces al final de la página): entre 55 y 110 W en marcha; entrada de 1 a 4 bar;
   cerca de 2 litros filtrados por 1 al desagüe (Philips, Ionfilter, Bbagua); filtro anual y membrana cada 2 o 3 años.
 - **Dureza máxima de entrada: 15 °fH** en los manuales de Philips AUT4030 e Ionfilter Strym. Casi nadie lo cuenta. Con nuestros
-  datos, la superan 360 de los 435 municipios catalanes con dato (83 %). Hay que recalcularlo cuando se actualice el SINAC.
+  datos, la superaban 360 de los 435 municipios catalanes con dato (83 %) el 25-dic. En la página, «más de 8 de cada 10» y sin cifras de
+  ciudades: cambian con cada actualización del SINAC (Barcelona pasó de 26 a 30 °fH el 28-dic).
 - Sin dato fiable, y así se dice en la página o no se dice: ruido, consumo en reposo, cuánto suben las sales del primer vaso.
 
 ## Orden

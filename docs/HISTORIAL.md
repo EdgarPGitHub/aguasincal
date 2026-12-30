@@ -56,7 +56,7 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
 ## Pendiente, en este orden
 
 1. ~~Las 4 destacadas propias~~ Hecho el 24-dic: publicadas, destacadas y verificadas; SAT, de suplente en `08,17,25,43`.
-2. ~~Cobertura y solicitudes de prueba~~ Hecho el 24-dic: Aqura (Mollet del Vallès, publicada sin destacar) atiende 08, 17, 25, 43 y 29 en todos los servicios menos comunidades. Envío automático a sus buzones (campos en la ficha del panel), con copia oculta y respuestas en leads@aguasincal.es. Panel → Facturación: leads enviados por mes y empresa, confirmar o anular, total sin IVA y descarga para Excel.
+2. ~~Cobertura y solicitudes de prueba~~ Hecho el 24-dic: Aqura (Mollet del Vallès, publicada sin destacar) atiende 08, 17, 25, 43 y 29 en todos los servicios menos comunidades. Envío automático a sus buzones (campos en la ficha del panel), con copia oculta a leads@aguasincal.es. Desde el 30-dic, al responder escriben directamente al cliente (si no dejó email, a leads@). Panel → Facturación: leads enviados por mes y empresa, confirmar o anular, total sin IVA y descarga para Excel.
 3. ~~Vídeos~~ Hechos el 25-dic los dos, con escenas 3D y la voz nueva. Publicados.
    Sección de ósmosis de flujo directo (`docs/plan-flujo-directo.md`): hecha el 25-dic con página, guía, esquema y vídeo de 41 s.
    Falta pedir la indexación y mirar los resultados a las ocho semanas.
@@ -164,7 +164,7 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
   - **Voz serena (25-dic, pedido por Edgar):** la voz sonaba demasiado expresiva, sobre todo al decir el dominio. La voz copia el
     tono de la muestra, y la original es animada. Desde el vídeo de flujo directo se usa `var/videos/voces/narrador-5-sereno.wav`:
     la misma voz, hecha con tres frases tranquilas de los vídeos. `video-voz.py` mide cuánto sube y baja el tono en cada frase y
-    repite las que pasan de 14 semitonos. Los otros dos vídeos siguen con la muestra original.
+    repite las que pasan de 14 semitonos. Aprobada por Edgar; el 30-dic se rehicieron con ella los otros dos vídeos. El programa baja además las frases que suenan más fuertes que el resto.
   - **No usar** OmniVoice (motor por defecto de VoiceStudio): licencia CC-BY-NC, no comercial. No aceptar licencias de
     modelos sin preguntar a Edgar. Su voz clonada (perfiles «Edgar…») existe, pero no la quiere para narrar.
   - Antes: Piper, voz `es_ES-sharvard-medium` (ajustes «D», CC BY 3.0), descartada por poco natural; también Kokoro y

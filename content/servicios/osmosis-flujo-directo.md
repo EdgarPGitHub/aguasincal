@@ -9,7 +9,7 @@ entradilla: "Filtra el agua al abrir el grifo, sin depósito. Ocupa menos y no s
 ruta: /osmosis-inversa/flujo-directo/
 estado: publicado
 video: osmosis-flujo-directo
-actualizado: 2026-12-25
+actualizado: 2026-12-30
 ---
 
 ## Qué es una ósmosis de flujo directo
@@ -56,7 +56,7 @@ Gasta muy poco: la bomba solo funciona mientras sale agua. Para 8 litros al día
 
 Es lo que menos se cuenta. Philips e Ionfilter, por ejemplo, ponen en sus manuales una **dureza máxima de 15 °fH**. Por encima, avisan de que los filtros duran menos y el equipo rinde peor.
 
-En Cataluña, **más de 8 de cada 10 municipios con datos** superan esa cifra. En Barcelona hay unos 26 °fH, y en L'Hospitalet, unos 40.
+En Cataluña, **más de 8 de cada 10 municipios con datos** superan esa cifra. Entre ellos, [Barcelona y L'Hospitalet](/dureza-agua/barcelona/).
 
 No quiere decir que no puedas ponerla. Quiere decir que conviene hacer una de estas dos cosas:
 

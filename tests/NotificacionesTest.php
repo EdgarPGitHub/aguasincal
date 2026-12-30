@@ -33,7 +33,7 @@ final class NotificacionesTest extends TestCase
         $this->assertSame('enviar_email', $datosToken['a']);
     }
 
-    public function testEnvioAlProfesionalConRespuestaAlTitular(): void
+    public function testAlResponderElProfesionalEscribeAlCliente(): void
     {
         $app = $this->app();
         $proId = $this->profesional($app);
@@ -43,9 +43,19 @@ final class NotificacionesTest extends TestCase
         $this->assertTrue($app->notificaciones()->enviarAProfesional($lead, $app->profesionales()->obtener($proId)));
         $correo = (string) file_get_contents($this->correos()[0]);
         $this->assertStringContainsString('To: pro@ejemplo.test', $correo);
-        $this->assertStringContainsString('Reply-To: titular@ejemplo.test', $correo);
+        $this->assertStringContainsString("Reply-To: titular@ejemplo.test\r\n", $correo, 'Sin email del cliente, la respuesta llega al titular');
+        $this->assertStringContainsString('no ha dejado email: contacta por teléfono', $correo);
         $this->assertStringContainsString('Personas:   4', $correo);
         $this->assertStringContainsString('612345678', $app->notificaciones()->textoWhatsapp($lead));
+
+        $lead = $leads->obtener($leads->crear(['email' => 'ana@cliente.test'] + $datos, ['modo' => 'activo', 'profesional' => ['id' => $proId]], []));
+        $this->assertTrue($app->notificaciones()->enviarAProfesional($lead, $app->profesionales()->obtener($proId)));
+        $correo = implode('', array_filter(array_map('file_get_contents', $this->correos()), fn ($c) => str_contains($c, 'ana@cliente.test')));
+        $this->assertStringContainsString("To: pro@ejemplo.test\r\n", $correo);
+        $this->assertStringContainsString("Reply-To: ana@cliente.test\r\n", $correo);
+        $this->assertStringContainsString("Bcc: titular@ejemplo.test\r\n", $correo);
+        $this->assertStringContainsString('tu respuesta le llega directamente al cliente', $correo);
+        $this->assertStringContainsString('escríbenos a titular@ejemplo.test con el motivo', $correo);
     }
 
     public function testEnvioAutomaticoATodosSusEmailsConCopiaAlTitular(): void
