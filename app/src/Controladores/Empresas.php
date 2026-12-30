@@ -21,6 +21,9 @@ use AguaSinCal\Http;
  */
 final class Empresas
 {
+    /** Habitantes desde los que bastan los datos del agua para ofrecer a Google el listado de un municipio. */
+    private const HABITANTES_INDEXABLE = 10000;
+
     public const MAX_ALTAS_IP_DIA = 3;
     private const MAX_ENVIOS_HORA = 30;
     public const CADUCIDAD_ENLACE_EDICION = 3 * 86400;
@@ -483,12 +486,12 @@ final class Empresas
 
     /**
      * Solo se ofrecen a Google las páginas de municipio con empresas suficientes y algo propio que contar: una sede allí,
-     * los datos de su agua o búsquedas reales (config/listados.php). Las demás serían la misma lista con otro nombre.
+     * los datos de su agua si no es un pueblo pequeño, o búsquedas reales (config/listados.php). Las demás serían la misma lista con otro nombre.
      */
     private function indexable(array $m, array $empresas, bool $conAgua): bool
     {
         return Directorio::locales($empresas) >= Directorio::MIN_INDEXABLE
-            && ($conAgua || in_array($m['ine'], $this->app->config('listados')['sitemap_municipios'], true)
+            && (($conAgua && $m['poblacion'] >= self::HABITANTES_INDEXABLE) || in_array($m['ine'], $this->app->config('listados')['sitemap_municipios'], true)
                 || array_filter($empresas, fn ($e) => $e['base']['ine'] === $m['ine']) !== []);
     }
 

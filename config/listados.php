@@ -15,6 +15,9 @@ return [
             '08279', // Terrassa
             '08187', // Sabadell
             '08015', // Badalona
+            '17079', // Girona: 90 búsquedas al mes de «osmosis girona»
+            '43123', // Reus: 40
+            '43148', // Tarragona: 20
         ],
     ],
 
@@ -39,6 +42,7 @@ return [
     /** Poblaciones enlazadas desde la portada: con búsquedas reales (30-dic-2026) y al menos 3 empresas. */
     'portada' => [
         'Barcelona' => ['08019', '08101', '08015', '08279', '08187', '08121', '08205', '08184', '08301', '08077', '08169', '08114'],
+        'Girona y Tarragona' => ['17079', '17155', '17023', '17095', '43123', '43148', '43038', '43905'],
         'Valencia y Alicante' => ['46250', '46190', '46244', '46102', '03014', '03065'],
         'Málaga' => ['29054', '29070', '29069'],
     ],
