@@ -75,7 +75,9 @@ subir() {
         echo "$AJUSTES; $CONECTAR"
         sed 's#^\./##' "$TRABAJO/cambiados-$nombre" | xargs -r -n1 dirname | sort -u | { grep -v '^\.$' || true; } \
           | while read -r d; do echo "mkdir -p -f \"$destino/$d\""; done
-        sed 's#^\./##' "$TRABAJO/cambiados-$nombre" | while read -r f; do echo "put \"$origen/$f\" -o \"$destino/$f\""; done
+        # Primero los cambios de la base de datos: el código nuevo no puede llegar antes que la columna que usa.
+        { grep '^\./migrations/' "$TRABAJO/cambiados-$nombre" || true; grep -v '^\./migrations/' "$TRABAJO/cambiados-$nombre" || true; } \
+          | sed 's#^\./##' | while read -r f; do echo "put \"$origen/$f\" -o \"$destino/$f\""; done
         sed 's#^\./##' "$TRABAJO/borrados-$nombre" | while read -r f; do echo "rm -f \"$destino/$f\""; done
       } > "$TRABAJO/ordenes-$nombre"
       timeout 1200 lftp -f "$TRABAJO/ordenes-$nombre" < /dev/null

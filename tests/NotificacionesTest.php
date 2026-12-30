@@ -33,6 +33,48 @@ final class NotificacionesTest extends TestCase
         $this->assertSame('enviar_email', $datosToken['a']);
     }
 
+    public function testSiElCorreoFallaLaSolicitudSeReintentaSola(): void
+    {
+        $malo = ['correo' => ['transporte' => 'smtp', 'host' => '127.0.0.1', 'puerto' => 1, 'usuario' => 'x@ejemplo.test', 'clave' => 'x']];
+        $this->tmp = sys_get_temp_dir() . '/aguasincal-test-' . bin2hex(random_bytes(4));
+        mkdir($this->tmp);
+        $db = ['db' => ['dsn' => 'sqlite:' . $this->tmp . '/p.sqlite']];
+        $app = $this->app($malo + $db);
+        $pro = $this->profesional($app, ['envio_automatico' => 1]);
+        $leads = $app->leads();
+        [$datos] = $leads->validarPaso2(['servicio' => 'descalcificadores', 'tipo' => 'particular', 'cp' => '08201', 'nombre' => 'Ana', 'telefono' => '612345678', 'email' => 'ana@cliente.test', 'mensaje' => 'Quiero un descalcificador', 'acepto' => '1']);
+        $id = $leads->crear($datos, ['modo' => 'activo', 'profesional' => ['id' => $pro]], []);
+        $antes = ini_set('error_log', $this->tmp . '/errores.txt');
+        $this->assertFalse($app->entregas()->procesar($id, false, time()));
+        ini_set('error_log', (string) $antes);
+        $this->assertNull($leads->obtener($id)['avisado']);
+        $this->assertSame('nuevo', $leads->obtener($id)['estado']);
+
+        $app = $this->app($db); // el correo vuelve a funcionar
+        $this->assertSame(0, $app->entregas()->reintentar(time()), 'Todavía puede seguir en marcha el primer envío');
+        $this->assertSame(1, $app->entregas()->reintentar(time() + 700));
+        $this->assertSame('enviado', $app->leads()->obtener($id)['estado']);
+        $todo = implode("\n", array_map('file_get_contents', $this->correos()));
+        foreach (['pro@ejemplo.test', 'titular@ejemplo.test', 'ana@cliente.test'] as $para) {
+            $this->assertStringContainsString("To: $para\r\n", $todo);
+        }
+        $this->assertSame(0, $app->entregas()->reintentar(time() + 1400), 'No se repite');
+        $this->assertCount(3, $this->correos());
+    }
+
+    public function testLasConfirmacionesAUnMismoEmailTienenLimite(): void
+    {
+        $app = $this->app();
+        $leads = $app->leads();
+        [$datos] = $leads->validarPaso2(['servicio' => 'descalcificadores', 'tipo' => 'particular', 'cp' => '08201', 'nombre' => 'Ana', 'telefono' => '612345678', 'email' => 'ana@cliente.test', 'mensaje' => 'Quiero un descalcificador', 'acepto' => '1']);
+        for ($i = 0; $i < 5; $i++) {
+            $this->assertTrue($app->entregas()->procesar($leads->crear($datos, ['modo' => 'espera', 'profesional' => null], []), false, time()));
+        }
+        $para = fn (string $e) => count(array_filter($this->correos(), fn ($f) => str_contains((string) file_get_contents($f), "To: $e\r\n")));
+        $this->assertSame(\AguaSinCal\Entregas::MAX_CONFIRMACIONES, $para('ana@cliente.test'));
+        $this->assertSame(5, $para('titular@ejemplo.test'), 'Las solicitudes llegan todas');
+    }
+
     public function testAlResponderElProfesionalEscribeAlCliente(): void
     {
         $app = $this->app();

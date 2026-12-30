@@ -134,7 +134,7 @@ final class Panel
                 $secreto = $_SESSION['pendiente']['secreto'] ??= $auth->nuevoSecreto();
                 $error = '';
                 if (Http::esPost() && $this->csrfValido()) {
-                    if ($auth->verificarCodigo($secreto, (string) ($_POST['codigo'] ?? ''), $ipHash, $ahora)) {
+                    if ($auth->verificarCodigo($secreto, (string) ($_POST['codigo'] ?? ''), $ipHash, $ahora, (int) $usuario['id'])) {
                         $auth->activarTotp((int) $usuario['id'], $secreto);
                         $this->entrar($usuario);
                     }
@@ -148,7 +148,7 @@ final class Panel
             }
             $error = '';
             if (Http::esPost() && $this->csrfValido()) {
-                if ($auth->verificarCodigo($usuario['totp_secreto'], (string) ($_POST['codigo'] ?? ''), $ipHash, $ahora)) {
+                if ($auth->verificarCodigo($usuario['totp_secreto'], (string) ($_POST['codigo'] ?? ''), $ipHash, $ahora, (int) $usuario['id'])) {
                     $this->entrar($usuario);
                 }
                 $error = 'Código incorrecto o demasiados intentos.';

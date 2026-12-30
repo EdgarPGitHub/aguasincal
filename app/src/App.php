@@ -215,6 +215,11 @@ final class App
         return new Esperas($this);
     }
 
+    public function entregas(): Entregas
+    {
+        return new Entregas($this);
+    }
+
     public function leads(): Leads
     {
         return new Leads($this->db(), $this->provincias(), $this->servicios());

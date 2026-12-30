@@ -42,15 +42,24 @@ final class Db
             if (in_array($version, $hechas, true)) {
                 continue;
             }
-            $pdo->beginTransaction();
+            // Justo después de publicar pueden llegar dos visitas a la vez: la segunda espera y ve que ya está hecha.
+            $pdo->exec('BEGIN IMMEDIATE');
             try {
-                $pdo->exec((string) file_get_contents($fichero));
-                $st = $pdo->prepare('INSERT INTO migraciones (version, aplicada) VALUES (?, ?)');
-                $st->execute([$version, gmdate('c')]);
-                $pdo->commit();
+                $ya = $pdo->prepare('SELECT 1 FROM migraciones WHERE version = ?');
+                $ya->execute([$version]);
+                $hecha = $ya->fetchColumn() !== false;
+                $ya->closeCursor();
+                if (!$hecha) {
+                    $pdo->exec((string) file_get_contents($fichero));
+                    $pdo->prepare('INSERT INTO migraciones (version, aplicada) VALUES (?, ?)')->execute([$version, gmdate('c')]);
+                }
+                $pdo->exec('COMMIT');
             } catch (\Throwable $e) {
-                $pdo->rollBack();
+                $pdo->exec('ROLLBACK');
                 throw $e;
+            }
+            if ($hecha) {
+                continue;
             }
             $aplicadas[] = $version;
         }

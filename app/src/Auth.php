@@ -88,16 +88,21 @@ final class Auth
         return [$usuario, ''];
     }
 
-    public function verificarCodigo(string $secreto, string $codigo, string $ipHash, int $ahora): bool
+    public function verificarCodigo(string $secreto, string $codigo, string $ipHash, int $ahora, int $usuarioId = 0): bool
     {
-        $clave = 'totp:ip:' . $ipHash;
-        if ($this->limitador->superado($clave, self::MAX_INTENTOS, self::VENTANA, $ahora)) {
-            return false;
+        // También por usuario: cambiando de conexión no se consiguen más intentos.
+        $claves = ['totp:ip:' . $ipHash, 'totp:usuario:' . $usuarioId];
+        foreach ($claves as $clave) {
+            if ($this->limitador->superado($clave, self::MAX_INTENTOS, self::VENTANA, $ahora)) {
+                return false;
+            }
         }
         $codigo = preg_replace('/\D+/', '', $codigo);
         $ok = $secreto !== '' && strlen($codigo) === 6 && $this->tfa->verifyCode($secreto, $codigo, 1, $ahora);
         if (!$ok) {
-            $this->limitador->registrar($clave, $ahora);
+            foreach ($claves as $clave) {
+                $this->limitador->registrar($clave, $ahora);
+            }
         }
         return $ok;
     }

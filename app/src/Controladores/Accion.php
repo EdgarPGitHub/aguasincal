@@ -108,6 +108,9 @@ final class Accion
         }
         $notificaciones = $this->app->notificaciones();
         if ($accion === 'enviar_email') {
+            if ($lead['enviado']) {
+                return ['hecho' => 'Lead #' . $lead['id'] . ' ya estaba enviado a ' . $profesional['nombre_comercial'] . '. Para volver a enviarlo, entra en el panel.'];
+            }
             if ($profesional['email'] === '' || !$notificaciones->enviarAProfesional($lead, $profesional)) {
                 return ['error' => 'No se ha podido enviar el email al profesional. Revisa su email en el panel.'];
             }

@@ -79,6 +79,41 @@ final class LeadsTest extends TestCase
         }
     }
 
+    public function testLaMismaSolicitudNoSeGuardaDosVeces(): void
+    {
+        $leads = $this->app()->leads();
+        $espera = ['modo' => 'espera', 'profesional' => null];
+        [$datos] = $leads->validarPaso2($this->paso2());
+        $this->assertNotNull($leads->crearUnaVez($datos, $espera, []));
+        $this->assertNull($leads->crearUnaVez($datos, $espera, []), 'Doble clic');
+        $this->assertNotNull($leads->crearUnaVez(['mensaje' => 'También una ósmosis'] + $datos, $espera, []), 'Cuenta algo distinto');
+        $this->assertSame(2, $leads->contar([]));
+    }
+
+    public function testElNombreNoLlevaEnlaces(): void
+    {
+        $leads = $this->app()->leads();
+        foreach (['Gana dinero en www.malo.example', 'https://malo.example', 'malo.com', 'ana@malo.example'] as $mal) {
+            $this->assertArrayHasKey('nombre', $leads->validarPaso2($this->paso2(['nombre' => $mal]))[1], $mal);
+        }
+        foreach (['Ana Mª Pérez-Ruiz', 'J. García', 'Bar El Racó, S.L.', "Joan d'Or"] as $bien) {
+            $this->assertArrayNotHasKey('nombre', $leads->validarPaso2($this->paso2(['nombre' => $bien]))[1], $bien);
+        }
+    }
+
+    public function testElMesVaEnHoraEspanola(): void
+    {
+        $app = $this->app();
+        $leads = $app->leads();
+        [$datos] = $leads->validarPaso2($this->paso2());
+        $id = $leads->crear($datos, ['modo' => 'espera', 'profesional' => null], []);
+        $app->db()->exec("UPDATE leads SET creado = '2026-06-30T22:30:00Z' WHERE id = $id"); // 1 de julio, 0:30
+        $this->assertSame(1, $leads->resumenMes('2026-07')['espera']);
+        $this->assertSame(0, $leads->resumenMes('2026-06')['espera']);
+        $this->assertSame(1, $leads->contar(['mes' => '2026-07']));
+        $this->assertSame(0, $leads->contar(['mes' => '2026-06']));
+    }
+
     public function testElEmailEsObligatorio(): void
     {
         $leads = $this->app()->leads();

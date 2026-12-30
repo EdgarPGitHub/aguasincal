@@ -34,6 +34,11 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
   (el panel enseña la clave y un enlace para el móvil); en el servidor quedan PHPMailer, Twig (con tres auxiliares) y TwoFactorAuth.
   PHPMailer 7.5.3, CommonMark 2.12.2 y nette/utils 4.1.7. La acción setup-php va fijada a una versión exacta. El 17-dic: acciones de GitHub a checkout v7, upload-artifact v7 y download-artifact v8;
   PHPMailer 7.5.0 (avisos de seguridad en versiones < 7.4.0) y CommonMark 2.10.10. Tras fusionar, subir también a `main`.
+- **Revisión del 30-dic (seguridad, errores, fiabilidad y velocidad):** los correos de una solicitud salen después de contestar al
+  navegador y, si falla el servidor de correo, se reintentan cada 10 minutos durante 3 días (`Entregas`, columna `leads.avisado`);
+  la misma solicitud enviada dos veces en una hora se guarda una; máximo 3 confirmaciones al día al mismo email; nombre sin enlaces;
+  intentos del código del panel también por usuario; tareas diarias independientes y un correo al titular si hay errores nuevos en
+  `logs/php-error.log`; cambios de la base de datos protegidos frente a visitas simultáneas y subidos antes que el código.
 - Batería de pruebas del 24-nov: sin fallos críticos ni importantes; corregidos los menores (redirecciones en un salto,
   405, sin X-Powered-By, robots, títulos). Pendientes menores: og:image, HSTS con includeSubDomains (revisar antes
   que todos los subdominios del hosting van por HTTPS), registro CAA en el DNS y token del formulario de un solo uso.

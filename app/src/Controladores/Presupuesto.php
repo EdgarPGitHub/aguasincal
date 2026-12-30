@@ -102,7 +102,7 @@ final class Presupuesto
         // Casilla opcional: solo cuenta si la otra empresa sigue siendo la que se le enseñó.
         $respaldo = $cobertura['sin_confirmar'] && $cobertura['alternativa'] !== null
             && (string) ($in['respaldo'] ?? '') === (string) $cobertura['alternativa']['id'] ? (int) $cobertura['alternativa']['id'] : null;
-        $id = $leads->crear($datos, $cobertura, $meta + [
+        $id = $leads->crearUnaVez($datos, $cobertura, $meta + [
             'respaldo_id' => $respaldo,
             'nota' => $cobertura['cambio'] ? 'Venía de la ficha de ' . $cobertura['elegida']['nombre_comercial'] . ', que no ha confirmado su email, y prefirió esta empresa.' : '',
             'consentimiento_version' => $version . ($respaldo !== null ? '-r' . $respaldo : ''),
@@ -111,14 +111,12 @@ final class Presupuesto
         ]);
         $limitador->registrar($claveLimite, $ahora);
 
-        $lead = $leads->obtener($id);
-        $notificaciones = $this->app->notificaciones();
-        if ($notificaciones->enviarAlLlegar($lead, $cobertura['profesional'], $cobertura['empresa'])) {
-            $leads->marcarEnviado($id, (int) $cobertura['profesional']['id']);
-            $lead = $leads->obtener($id);
+        if ($id !== null) {
+            // Los correos salen cuando el navegador ya tiene su respuesta (la envía bootstrap.php, que va antes).
+            ignore_user_abort(true);
+            $elegida = $cobertura['empresa'];
+            register_shutdown_function(fn () => $this->app->entregas()->procesar($id, $elegida, $ahora));
         }
-        $notificaciones->avisarTitular($lead, $ahora);
-        $notificaciones->confirmarCliente($lead, $cobertura['profesional']);
 
         Http::redirigir('/presupuesto/?ok=1&m=' . ($cobertura['sin_confirmar'] ? 'aviso' : ($cobertura['empresa'] ? 'empresa' : $cobertura['modo'])));
     }

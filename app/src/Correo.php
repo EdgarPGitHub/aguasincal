@@ -42,6 +42,9 @@ final class Correo
         };
         try {
             $mail->isSMTP();
+            // Por defecto espera 5 minutos si el servidor de correo no contesta.
+            $mail->Timeout = 15;
+            $mail->getSMTPInstance()->Timelimit = 30;
             $mail->Host = (string) $this->conf['host'];
             $mail->Port = (int) ($this->conf['puerto'] ?? 465);
             $mail->SMTPAuth = true;

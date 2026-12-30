@@ -24,6 +24,10 @@ final class Http
     public static function ipHash(string $clave): string
     {
         $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
+        // En IPv6 cada conexión tiene millones de direcciones: cuenta el bloque (/64), no cada una.
+        if (str_contains($ip, ':') && ($bin = @inet_pton($ip)) !== false) {
+            $ip = bin2hex(substr($bin, 0, 8));
+        }
         return substr(hash_hmac('sha256', $ip . '|' . gmdate('Y-m-d'), $clave), 0, 32);
     }
 

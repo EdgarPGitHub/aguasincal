@@ -50,7 +50,9 @@ if (PHP_SAPI !== 'cli') {
         } elseif (function_exists('litespeed_finish_request')) {
             litespeed_finish_request();
         }
-        (new \AguaSinCal\Mantenimiento($app))->siToca(time());
+        $tareas = new \AguaSinCal\Mantenimiento($app);
+        $tareas->siToca(time());
+        $tareas->reintentarSiToca(time());
     });
 }
 

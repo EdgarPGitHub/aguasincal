@@ -37,6 +37,17 @@ final class SeguridadTest extends TestCase
         $this->assertStringStartsWith('otpauth://totp/admin%40ejemplo.test?secret=' . $clave . '&issuer=AguaSinCal', $enlace);
     }
 
+    public function testLosIntentosDelCodigoCuentanPorUsuarioAunqueCambieLaConexion(): void
+    {
+        $auth = $this->app()->auth();
+        $clave = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+        for ($i = 0; $i < \AguaSinCal\Auth::MAX_INTENTOS; $i++) {
+            $this->assertFalse($auth->verificarCodigo($clave, '000000', 'ip' . $i, 59, 7));
+        }
+        $this->assertFalse($auth->verificarCodigo($clave, '287082', 'otra', 59, 7), 'Bloqueado aunque el código sea bueno');
+        $this->assertTrue($auth->verificarCodigo($clave, '287082', 'otra', 59, 8), 'Los demás usuarios pueden entrar');
+    }
+
     public function testGuardarConLaSesionCaducadaAvisaYNoCuentaComoIntento(): void
     {
         $app = $this->app(['panel_ruta' => 'g']);

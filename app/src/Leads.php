@@ -90,6 +90,9 @@ final class Leads
 
         if (mb_strlen($datos['nombre']) < 2) {
             $errores['nombre'] = 'Indica tu nombre.';
+        } elseif (preg_match('~://|www\.|@|\.(com|net|org|es|info|io|ru)\b~i', $datos['nombre'])) {
+            // El nombre sale en el correo de confirmación: con un enlace serviría para mandar publicidad a otros.
+            $errores['nombre'] = 'Escribe solo tu nombre, sin enlaces ni emails.';
         }
         if ($datos['telefono'] === null) {
             $errores['telefono'] = 'Escribe un teléfono válido (9 cifras).';
@@ -130,10 +133,10 @@ final class Leads
 
         $st = $this->db->prepare('INSERT INTO leads (creado, actualizado, origen, servicio, modalidad, tipo_cliente, cp, provincia,
                 municipio, personas, mensaje, nombre, telefono, email, modo, profesional_id, estado, notas,
-                consentimiento_version, pagina_origen, referrer, utm, ip_hash, espera_empresa, respaldo_id)
+                consentimiento_version, pagina_origen, referrer, utm, ip_hash, espera_empresa, respaldo_id, avisado)
             VALUES (:creado, :actualizado, :origen, :servicio, :modalidad, :tipo_cliente, :cp, :provincia,
                 :municipio, :personas, :mensaje, :nombre, :telefono, :email, :modo, :profesional_id, :estado, :notas,
-                :consentimiento_version, :pagina_origen, :referrer, :utm, :ip_hash, :espera_empresa, :respaldo_id)');
+                :consentimiento_version, :pagina_origen, :referrer, :utm, :ip_hash, :espera_empresa, :respaldo_id, :avisado)');
         $st->execute([
             'creado' => $ahora,
             'actualizado' => $ahora,
@@ -160,8 +163,45 @@ final class Leads
             'ip_hash' => $meta['ip_hash'] ?? '',
             'espera_empresa' => empty($cobertura['sin_confirmar']) ? '' : 'esperando',
             'respaldo_id' => $meta['respaldo_id'] ?? null,
+            // Las que apunta el titular en el panel no necesitan aviso.
+            'avisado' => ($meta['origen'] ?? 'web') === 'web' ? null : $ahora,
         ]);
         return (int) $this->db->lastInsertId();
+    }
+
+    /**
+     * Guarda la solicitud del formulario, o devuelve null si es la misma que ya se guardó hace menos de una hora
+     * (doble clic, página recargada): así la empresa no la recibe ni la paga dos veces.
+     */
+    public function crearUnaVez(array $datos, array $cobertura, array $meta): ?int
+    {
+        // Reserva la escritura antes de mirar: dos envíos a la vez no pueden pasar los dos.
+        $this->db->exec('BEGIN IMMEDIATE');
+        try {
+            $st = $this->db->prepare('SELECT 1 FROM leads WHERE telefono = ? AND servicio = ? AND cp = ? AND email = ? AND mensaje = ? AND creado >= ? LIMIT 1');
+            $st->execute([$datos['telefono'], $datos['servicio'], $datos['cp'], $datos['email'], $datos['mensaje'], gmdate('Y-m-d\TH:i:s\Z', time() - 3600)]);
+            $repetida = $st->fetchColumn() !== false;
+            $st->closeCursor();
+            $id = $repetida ? null : $this->crear($datos, $cobertura, $meta);
+            $this->db->exec('COMMIT');
+            return $id;
+        } catch (\Throwable $e) {
+            $this->db->exec('ROLLBACK');
+            throw $e;
+        }
+    }
+
+    public function marcarAvisado(int $id): void
+    {
+        $this->db->prepare('UPDATE leads SET avisado = ? WHERE id = ?')->execute([Db::ahora(), $id]);
+    }
+
+    /** Solicitudes recibidas entre esos dos momentos de las que no ha salido el aviso. @return list<int> */
+    public function sinAvisar(int $desde, int $hasta): array
+    {
+        $st = $this->db->prepare('SELECT id FROM leads WHERE avisado IS NULL AND anonimizado IS NULL AND creado >= ? AND creado <= ? ORDER BY id LIMIT 20');
+        $st->execute([gmdate('Y-m-d\TH:i:s\Z', $desde), gmdate('Y-m-d\TH:i:s\Z', $hasta)]);
+        return array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
     }
 
     public function obtener(int $id): ?array
@@ -194,8 +234,8 @@ final class Leads
     /** Recuento por estado del mes (AAAA-MM). @return array<string,int> */
     public function resumenMes(string $mes): array
     {
-        $st = $this->db->prepare('SELECT estado, COUNT(*) AS n FROM leads WHERE substr(creado, 1, 7) = ? GROUP BY estado');
-        $st->execute([$mes]);
+        $st = $this->db->prepare('SELECT estado, COUNT(*) AS n FROM leads WHERE creado >= ? AND creado < ? GROUP BY estado');
+        $st->execute(self::rangoMes($mes));
         $resumen = array_fill_keys(array_keys(self::ESTADOS), 0);
         foreach ($st as $fila) {
             $resumen[$fila['estado']] = (int) $fila['n'];
@@ -398,9 +438,9 @@ final class Leads
                 $params[] = (string) $filtros[$campo];
             }
         }
-        if (!empty($filtros['mes']) && preg_match('/^\d{4}-\d{2}$/', (string) $filtros['mes'])) {
-            $cond[] = 'substr(l.creado, 1, 7) = ?';
-            $params[] = $filtros['mes'];
+        if (!empty($filtros['mes']) && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', (string) $filtros['mes'])) {
+            $cond[] = 'l.creado >= ? AND l.creado < ?';
+            array_push($params, ...self::rangoMes((string) $filtros['mes']));
         }
         if (!empty($filtros['q'])) {
             $cond[] = '(l.nombre LIKE ? OR l.telefono LIKE ? OR l.email LIKE ? OR l.cp LIKE ?)';
