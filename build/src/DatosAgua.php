@@ -220,7 +220,9 @@ final class DatosAgua
      * Dureza total en mg/L de CaCO3 de una red, con comprobación de coherencia.
      * Si hay calcio, se contrasta con la dureza calculada (2,497·Ca + 4,118·Mg): algunas empresas publican la
      * dureza en °fH aunque la etiqueten en mg/L (se multiplica por 10) y otras cargan valores que no cuadran
-     * (se usa el dato más reciente; a igual fecha, el calculado). Se descartan muestras de hace más de 5 años.
+     * (se usa el dato más reciente; a igual fecha, el calculado). También manda el calculado si se aparta más de un 25 % y es
+     * al menos medio año posterior. Sin magnesio, el cálculo se queda corto: solo sirve de mínimo. Se descartan muestras de
+     * hace más de 5 años.
      * @return array{mg: float, fecha: string, calculada: bool}|null
      */
     public static function durezaMgL(array $p, ?string $consultado = null): ?array
@@ -233,9 +235,13 @@ final class DatosAgua
             $mg = round(2.497 * $p['calcio'][0] + 4.118 * ($p['magnesio'][0] ?? 0));
             $calculada = ['mg' => $mg, 'fecha' => (string) $p['calcio'][2], 'calculada' => true];
         }
+        $conMagnesio = isset($p['magnesio']);
         $elegida = match (true) {
             $directa === null => $calculada,
             $calculada === null => $directa,
+            !$conMagnesio && $directa['mg'] >= 0.9 * $calculada['mg'] && $directa['mg'] <= 4 * $calculada['mg'] => $directa,
+            $conMagnesio && abs($directa['mg'] - $calculada['mg']) > 0.25 * $calculada['mg'] && $directa['mg'] >= 0.6 * $calculada['mg']
+                && $calculada['fecha'] >= date('Y-m-d', strtotime($directa['fecha'] . ' +6 months')) => $calculada,
             $directa['mg'] >= 0.6 * $calculada['mg'] && $directa['mg'] <= 1.6 * $calculada['mg'] => $directa,
             $directa['mg'] * 10 >= 0.6 * $calculada['mg'] && $directa['mg'] * 10 <= 1.6 * $calculada['mg'] => ['mg' => $directa['mg'] * 10] + $directa,
             $directa['fecha'] > $calculada['fecha'] => $directa,

@@ -15,7 +15,7 @@ La dureza depende de la **roca por la que pasa el agua** antes de llegar al grif
 - **Este y sur:** hay mucha roca caliza. El agua disuelve calcio y magnesio al atravesarla y llega más dura.
 - **Oeste y noroeste:** domina el granito, que casi no aporta cal. Por eso el agua de Galicia es de las más blandas.
 
-También influye **de dónde se coge**. Una ciudad que se abastece de un embalse de montaña puede tener agua blanda, y el pueblo de al lado, con pozos, muy dura.
+También influye **de dónde se coge**. Una ciudad que se abastece de un embalse de montaña puede tener agua blanda, y el pueblo de al lado, con pozos, muy dura. Se ve bien en nuestro estudio de [los municipios con el agua más dura de Girona y Tarragona](/estudios/agua-dura-girona-tarragona/).
 
 ## Cómo leer el mapa
 

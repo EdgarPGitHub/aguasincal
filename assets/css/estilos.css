@@ -463,6 +463,14 @@ input[type="checkbox"] { width: 20px; height: 20px; flex: none; margin: 2px 0 0;
 .mapa a:hover circle { stroke: var(--tinta); stroke-width: 3; }
 .leyenda-mapa { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; margin: 10px 0 0; font-size: .9rem; }
 @media (min-width: 641px) { .leyenda-mapa--movil { display: none; } }
+.tabla-separada { margin: 28px 0 12px; }
+.reparto { margin: 0 0 1rem; }
+.reparto__nombre { margin: 12px 0 4px; font-weight: 700; }
+.reparto__barra { display: block; width: 100%; height: 34px; border-radius: 6px; }
+.reparto--blanda { fill: #5db3e6; }
+.reparto--media { fill: #1f86c4; }
+.reparto--dura { fill: #0b5a94; }
+.reparto--muy-dura { fill: #0b2947; }
 .punto-mapa { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 7px; background: #d3dbe4; }
 .punto-mapa--blanda { background: #5db3e6; }
 .punto-mapa--media { background: #1f86c4; }

@@ -31,6 +31,24 @@ final class DatosAguaTest extends TestCase
         $this->assertSame(498.0, DatosAgua::durezaMgL($p, '2026-11-12')['mg'], 'Si la dureza es más reciente, manda ella');
     }
 
+    public function testSinMagnesioElCalculoSoloSirveDeMinimo(): void
+    {
+        // Caso real (Almoster): con 85 mg/L de calcio y sin magnesio saldrían 212 mg/L, pero la dureza medida es 356.
+        $p = ['dureza' => [356, 'mg/L', '2026-03-30'], 'calcio' => [85, 'mg/L', '2026-03-30']];
+        $this->assertSame(356.0, DatosAgua::durezaMgL($p, '2026-12-30')['mg']);
+        $p['dureza'][0] = 25;
+        $this->assertSame(250.0, DatosAgua::durezaMgL($p, '2026-12-30')['mg'], 'Los grados franceses se siguen corrigiendo');
+    }
+
+    public function testUnAnalisisMedioAnoPosteriorQueSeApartaManda(): void
+    {
+        // Caso real (Porqueres).
+        $p = ['dureza' => [1135, 'mg/L', '2025-09-30'], 'calcio' => [235, 'mg/L', '2026-11-09'], 'magnesio' => [59, 'mg/L', '2026-11-09']];
+        $this->assertSame(830.0, DatosAgua::durezaMgL($p, '2026-12-30')['mg']);
+        $p['dureza'][2] = '2026-10-05';
+        $this->assertSame(1135.0, DatosAgua::durezaMgL($p, '2026-12-30')['mg'], 'Con fechas parecidas, manda la medida directa');
+    }
+
     public function testSeDescartanMuestrasDeMasDeCincoAnos(): void
     {
         $this->assertNull(DatosAgua::durezaMgL(['dureza' => [200, 'mg/L', '2004-10-06']], '2026-11-12'));

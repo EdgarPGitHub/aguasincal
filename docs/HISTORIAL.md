@@ -41,6 +41,10 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
   `logs/php-error.log`; cambios de la base de datos protegidos frente a visitas simultáneas y subidos antes que el código.
 - **Ataques probados el 30-dic contra la web real** (inyecciones, archivos internos, enlaces falsificados, robots): ninguno funciona.
   Añadido: cada formulario sirve una vez, mensajes sin enlaces y freno si llegan más de 20 solicitudes en una hora (`Entregas`).
+- **Estudio para la prensa (30-dic):** `/estudios/agua-dura-girona-tarragona/`, con los datos fijados en `data/estudios/` para que
+  las cifras citadas no cambien. Para otra provincia: `scripts/estudio.php`, una página en `content/paginas/` (clave «estudio») y
+  `scripts/estudio-imagen.js`. Las notas de prensa y los medios están solo en local (`var/prensa/`); cada envío lo aprueba Edgar.
+  Al prepararlo se corrigió la dureza de 10 municipios (análisis más nuevos que no se usaban, o cálculos sin magnesio).
 - Batería de pruebas del 24-nov: sin fallos críticos ni importantes; corregidos los menores (redirecciones en un salto,
   405, sin X-Powered-By, robots, títulos). Pendientes menores: og:image, HSTS con includeSubDomains (revisar antes
   que todos los subdominios del hosting van por HTTPS), registro CAA en el DNS y token del formulario de un solo uso.

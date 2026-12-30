@@ -22,6 +22,7 @@ final class Imagenes
         'osmosis-hosteleria' => 'Barra de bar con cafetera, una taza de café y un grifo de agua filtrada',
         'calculadora-descalcificador' => 'Tres descalcificadores de distinto tamaño',
         'dureza-agua' => 'Vaso de agua con tiras para medir la dureza y su carta de colores',
+        'agua-dura-girona-tarragona' => 'Mapas de la dureza del agua por municipio en Girona y en Tarragona',
         'dureza-blanda' => 'Grifo de cocina limpio, sin restos de cal',
         'dureza-media' => 'Grifo de cocina con algunas gotas secas de cal',
         'dureza-dura' => 'Grifo de cocina con manchas de cal',

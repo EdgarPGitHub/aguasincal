@@ -25,6 +25,8 @@
     </section>
     {% endif %}
 
+    {% if estudio ?? null %}<p>Hemos comparado los datos en un estudio: <a href="{{ estudio.ruta }}">{{ estudio.titulo }}</a>.</p>{% endif %}
+
     <section class="bloque">
       <h2>Dureza del agua por municipio</h2>
       <p class="nota">Pulsa en las cabeceras para ordenar. Datos oficiales del SINAC; la fecha indica la última muestra publicada.</p>

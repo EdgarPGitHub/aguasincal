@@ -1,0 +1,70 @@
+{% extends 'base.twig' %}
+{% macro grado(m) %}<td>{{ m.dureza_fh|num(1) }}{% if m.max_fh - m.min_fh >= 5 %} <small>({{ m.min_fh|num }}–{{ m.max_fh|num }} según la zona)</small>{% endif %}</td>{% endmacro %}
+{% macro nombre(m) %}{% if m.ruta %}<a href="{{ m.ruta }}">{{ m.nombre }}</a>{% else %}{{ m.nombre }}{% endif %}{% endmacro %}
+{% block contenido %}
+<div class="contenedor contenedor--estrecho">
+  <header class="cabecera-pagina">
+    <h1>{{ pagina.titulo }}</h1>
+    <p class="entradilla">{{ pagina.entradilla }}</p>
+    <p class="nota">Análisis oficiales del SINAC consultados hasta el {{ consultado|fecha }}.</p>
+  </header>
+
+  <div class="resumen-provincia rejilla rejilla--2">
+    {% for p in provincias_estudio %}
+    <div class="dato"><span class="dato__valor">{{ p.pct_duras|num }} %</span><span class="dato__nombre">de los habitantes de {{ p.nombre }} tiene agua dura o muy dura</span></div>
+    {% endfor %}
+  </div>
+
+  <section class="bloque">
+    <h2>Cuánta gente tiene cada tipo de agua</h2>
+    <figure class="reparto">
+      {% for p in provincias_estudio %}
+      <p class="reparto__nombre">{{ p.nombre }}</p>
+      <svg class="reparto__barra" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">{% set x = 0 %}{% for t in p.tramos %}{% if t.pct > 0 %}<rect class="reparto--{{ t.clave }}" x="{{ x|round(2) }}" y="0" width="{{ max(0.1, t.pct - 0.4)|round(2) }}" height="10"/>{% set x = x + t.pct %}{% endif %}{% endfor %}</svg>
+      {% endfor %}
+      <figcaption><ul class="leyenda-mapa">{% for t in mapa_tramos %}<li><span class="punto-mapa punto-mapa--{{ t[0] }}"></span>{{ t[1] }}</li>{% endfor %}</ul></figcaption>
+    </figure>
+    <div class="tabla-scroll"><table>
+      <thead><tr><th scope="col">Dureza</th>{% for p in provincias_estudio %}<th scope="col">Habitantes de {{ p.nombre }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for i, t in mapa_tramos %}<tr><th scope="row">{{ t[1] }}</th>{% for p in provincias_estudio %}{% set f = p.tramos[i] %}<td>{{ f.pct|num }} % <small>({{ f.municipios }} municipio{{ f.municipios == 1 ? '' : 's' }})</small></td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="nota">Grados franceses (°fH). {% for p in provincias_estudio %}{{ p.nombre }}: {{ p.con_datos }} municipios con datos, donde vive el {{ p.cobertura|num }} % de la población. {% endfor %}</p>
+  </section>
+
+  {% for p in provincias_estudio %}
+  <section class="bloque">
+    <h2>{{ p.nombre }}: dónde hay más cal y dónde menos</h2>
+    <figure class="mapa">{{ p.mapa_svg|raw }}
+      <figcaption><ul class="leyenda-mapa">{% for t in mapa_tramos %}<li><span class="punto-mapa punto-mapa--{{ t[0] }}"></span>{{ t[1] }}</li>{% endfor %}<li><span class="punto-mapa"></span>Sin datos recientes</li></ul></figcaption>
+    </figure>
+    <div class="rejilla rejilla--2">
+      {% for lista in [{titulo: 'Agua más dura', filas: p.mas_duras}, {titulo: 'Agua menos dura', filas: p.menos_duras}] %}
+      <div class="tabla-scroll"><table>
+        <caption>{{ lista.titulo }}</caption>
+        <thead><tr><th scope="col">Municipio</th><th scope="col">Dureza (°fH)</th></tr></thead>
+        <tbody>{% for m in lista.filas %}<tr><th scope="row">{{ _self.nombre(m) }}</th>{{ _self.grado(m) }}</tr>{% endfor %}</tbody>
+      </table></div>
+      {% endfor %}
+    </div>
+    <div class="tabla-scroll tabla-separada"><table>
+      <caption>Los municipios más poblados</caption>
+      <thead><tr><th scope="col">Municipio</th><th scope="col">Dureza (°fH)</th><th scope="col">Clasificación</th></tr></thead>
+      <tbody>{% for m in p.ciudades %}<tr><th scope="row">{{ _self.nombre(m) }}</th>{{ _self.grado(m) }}<td><span class="punto-mapa punto-mapa--{{ dureza(m.dureza_fh).clave }}"></span>{{ dureza(m.dureza_fh).nombre }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <p><a href="{{ p.ruta }}">Todos los municipios de {{ p.nombre }}</a></p>
+  </section>
+  {% endfor %}
+
+  <div class="prosa">{{ contenido_html|raw }}</div>
+
+  <section class="bloque">
+    <h2>Para medios de comunicación</h2>
+    <p>Puedes usar estos datos, los mapas y la imagen si citas la fuente: «SINAC (Ministerio de Sanidad), elaborado por <a href="{{ pagina.ruta }}">AguaSinCal</a>».</p>
+    <ul>
+      <li><a href="{{ csv }}" download>Datos de todos los municipios (CSV)</a></li>
+      {% if imagen_prensa %}<li><a href="{{ imagen_prensa }}" download>Imagen con los dos mapas (JPG)</a></li>{% endif %}
+      <li>¿Necesitas los datos de otra comarca o tienes dudas? {% if site.email_publico %}Escríbenos a {{ site.email_publico|email_protegido }}.{% else %}Usa el <a href="/contacto/">formulario de contacto</a>.{% endif %}</li>
+    </ul>
+  </section>
+</div>
+{% endblock %}

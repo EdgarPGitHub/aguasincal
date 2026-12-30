@@ -423,6 +423,10 @@ final class Generador
             if (in_array($clave, ['dureza-hub', 'mapa-dureza'], true)) {
                 continue; // la usa registrarPaginasDureza()
             }
+            if ($clave === 'estudio') {
+                $this->registrarEstudio($doc);
+                continue;
+            }
             if ($clave === 'home') {
                 $pagina = $this->paginaDesdeDoc($doc, []);
                 $pagina['subtitulo'] = $fm['subtitulo'] ?? '';
@@ -548,6 +552,12 @@ final class Generador
                 $hub = $doc;
             }
         }
+        $estudios = []; // provincia => página del estudio que la incluye
+        foreach ($this->docs['paginas'] as $doc) {
+            foreach (($doc['fm']['clave'] ?? '') === 'estudio' ? explode(',', (string) ($doc['fm']['provincias'] ?? '')) : [] as $codigo) {
+                $estudios[$codigo] = ['ruta' => $doc['fm']['ruta'], 'titulo' => $doc['fm']['titulo']];
+            }
+        }
         $migasHub = [['nombre' => 'Dureza del agua', 'ruta' => '/dureza-agua/']];
         $provinciasDatos = [];
         $indice = [];
@@ -592,6 +602,7 @@ final class Generador
                 'mapa_tramos' => Mapa::tramos(),
                 'resumen' => ['media_fh' => $media, 'pct_duras' => $municipios ? round($duras / count($municipios) * 100) : 0],
                 'provincia_nombre' => $prov['nombre'],
+                'estudio' => $estudios[$codigo] ?? null,
                 'cubierta' => $cubierta,
             ], $indexableProv, 'dureza-provincia', $municipios ? max(array_column($municipios, 'fecha')) : null);
 
@@ -691,6 +702,78 @@ final class Generador
     }
 
     private string $mapaEspana = '';
+
+    /** @var array<string, string> archivos de datos que se publican con los estudios: ruta => contenido */
+    private array $archivosEstudios = [];
+
+    /**
+     * Estudio para la prensa con los datos fijados por scripts/estudio.php: las cifras no cambian aunque cambie el SINAC.
+     * Solo cuentan los municipios de 1.000 habitantes o más (`POBLACION_MINIMA`) con análisis de los 24 meses anteriores.
+     */
+    private function registrarEstudio(array $doc): void
+    {
+        $fm = $doc['fm'];
+        $nombre = (string) ($fm['estudio'] ?? '');
+        $datos = json_decode((string) @file_get_contents($this->app->raiz . "/data/estudios/$nombre.json"), true);
+        if (!is_array($datos)) {
+            $this->informe->error("{$doc['archivo']}: falta data/estudios/$nombre.json (php scripts/estudio.php).");
+            return;
+        }
+        $csv = fopen('php://temp', 'r+');
+        fputcsv($csv, ['codigo_ine', 'municipio', 'provincia', 'habitantes', 'dureza_fh', 'dureza_minima_fh', 'dureza_maxima_fh', 'clasificacion', 'fecha_muestra'], ',', '"', '');
+        $limite = date('Y-m-d', strtotime($datos['consultado'] . ' -' . self::MESES_MAX_MUESTRA . ' months'));
+        $provincias = [];
+        foreach ($datos['provincias'] as $codigo) {
+            $todos = array_map(
+                fn ($m) => ($m['poblacion'] >= self::POBLACION_MINIMA && (string) $m['fecha'] >= $limite ? $m : ['dureza_fh' => null] + $m)
+                    + ['ruta' => $this->paginasMunicipio[$m['ine']] ?? null],
+                array_values(array_filter($datos['municipios'], fn ($m) => $m['provincia'] === $codigo)),
+            );
+            $con = array_values(array_filter($todos, fn ($m) => $m['dureza_fh'] !== null));
+            usort($con, fn ($a, $b) => $b['dureza_fh'] <=> $a['dureza_fh']);
+            $habitantes = max(1, array_sum(array_column($con, 'poblacion')));
+            $tramos = [];
+            foreach (Mapa::tramos() as [$clave]) {
+                $suyos = array_filter($con, fn ($m) => Agua::categoria($m['dureza_fh'])['clave'] === $clave);
+                $tramos[] = ['clave' => $clave, 'municipios' => count($suyos), 'pct' => array_sum(array_column($suyos, 'poblacion')) / $habitantes * 100];
+            }
+            $ciudades = $con;
+            usort($ciudades, fn ($a, $b) => $b['poblacion'] <=> $a['poblacion']);
+            $prov = $this->provincias[$codigo];
+            $provincias[] = [
+                'nombre' => $prov['nombre'],
+                'ruta' => '/dureza-agua/' . $prov['slug'] . '/',
+                'con_datos' => count($con),
+                'cobertura' => $habitantes / max(1, array_sum(array_column($todos, 'poblacion'))) * 100,
+                'pct_duras' => array_sum(array_map(fn ($t) => in_array($t['clave'], ['dura', 'muy-dura'], true) ? $t['pct'] : 0, $tramos)),
+                'tramos' => $tramos,
+                'mas_duras' => array_slice($con, 0, 10),
+                'menos_duras' => array_slice(array_reverse($con), 0, 10),
+                'ciudades' => array_slice($ciudades, 0, 10),
+                'mapa_svg' => Mapa::provincia($todos),
+            ];
+            foreach ($con as $m) {
+                fputcsv($csv, [$m['ine'], $m['nombre'], $prov['nombre'], $m['poblacion'], $m['dureza_fh'], $m['min_fh'], $m['max_fh'],
+                    Agua::categoria($m['dureza_fh'])['nombre'], $m['fecha']], ',', '"', '');
+            }
+        }
+        rewind($csv);
+        $this->archivosEstudios["/datos/estudio-$nombre.csv"] = "# {$fm['titulo']}. Datos del SINAC (Ministerio de Sanidad) consultados hasta el {$datos['consultado']}, elaborado por AguaSinCal ({$this->site['url']}{$fm['ruta']}). Uso libre citando la fuente.\n"
+            . stream_get_contents($csv);
+        $partes = array_map(fn ($p) => sprintf('En %s, el %d %% de los habitantes tiene agua dura o muy dura', $p['nombre'], round($p['pct_duras'])), $provincias);
+        $pagina = $this->paginaDesdeDoc($doc, [['nombre' => 'Dureza del agua', 'ruta' => '/dureza-agua/'], ['nombre' => $fm['titulo_corto'] ?? $fm['titulo'], 'ruta' => $fm['ruta']]]);
+        $pagina['entradilla'] = ($fm['entradilla'] ?? '') ?: implode('. ', $partes) . '.';
+        $pagina['og_type'] = 'article';
+        $this->registrar($fm['ruta'], 'pages/estudio-dureza.twig', [
+            'pagina' => $pagina,
+            'contenido_html' => $doc['html'],
+            'consultado' => $datos['consultado'],
+            'provincias_estudio' => $provincias,
+            'mapa_tramos' => Mapa::tramos(),
+            'csv' => "/datos/estudio-$nombre.csv",
+            'imagen_prensa' => is_file($this->app->raiz . "/assets/img/$nombre-prensa.jpg") ? "/assets/img/$nombre-prensa.jpg" : '',
+        ], $fm['indexable'], 'dureza-mapa', $fm['actualizado'] ?? null);
+    }
 
     private function entradillaMunicipio(array $m, ?float $mediaProvincia, int $posicion, int $total, string $provincia): string
     {
@@ -962,6 +1045,9 @@ final class Generador
         file_put_contents($salida . '/datos/dureza-agua-municipios.csv', $this->csvAbierto());
         if ($this->mapaEspana !== '') {
             file_put_contents($salida . '/datos/mapa-dureza-agua.svg', $this->mapaEspana);
+        }
+        foreach ($this->archivosEstudios as $ruta => $contenido) {
+            file_put_contents($salida . $ruta, $contenido);
         }
         file_put_contents($salida . '/datos/agua-beber.json', json_encode($this->aguaParaBeber(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         file_put_contents($salida . '/llms.txt', $this->llmsTxt());

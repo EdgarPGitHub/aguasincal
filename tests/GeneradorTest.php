@@ -39,6 +39,17 @@ final class GeneradorTest extends TestCase
         $this->assertStringContainsString('Poblet de Test', $provincia, 'Aparece en la tabla de la provincia');
     }
 
+    /** Las cifras que cita la prensa no pueden cambiar aunque se actualicen los datos del SINAC. */
+    public function testElEstudioUsaSusDatosFijados(): void
+    {
+        $html = (string) file_get_contents(self::$salida . '/estudios/agua-dura-girona-tarragona/index.html');
+        $this->assertMatchesRegularExpression('~21 %</span><span class="dato__nombre">de los habitantes de Girona~', $html);
+        $this->assertMatchesRegularExpression('~88 %</span><span class="dato__nombre">de los habitantes de Tarragona~', $html);
+        $csv = (string) file_get_contents(self::$salida . '/datos/estudio-agua-dura-girona-tarragona.csv');
+        $this->assertStringContainsString('17137,Porqueres,Girona,4811,82.7', $csv);
+        $this->assertStringNotContainsString('Banyoles', $csv, 'Análisis de hace más de 24 meses');
+    }
+
     public function testPaginasNoIndexablesNoEstanEnElSitemap(): void
     {
         // Provincia de una zona de trabajo sin municipios con datos: existe (se enlaza) pero no se indexa.
