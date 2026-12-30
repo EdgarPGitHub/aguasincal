@@ -177,6 +177,11 @@ jobs:
             done
             echo "$1 → $codigo (esperado $2)"
             [[ "$codigo" =~ ^($2)$ ]] && return 0
+            # El antirrobots del hosting a veces frena a GitHub con una página de espera: la web está bien, así que solo se avisa.
+            if grep -qi '<title>One moment, please' /tmp/respuesta; then
+              echo "::warning::$1 no se ha podido comprobar: el antirrobots del hosting ha frenado a GitHub."
+              return 0
+            fi
             # Solo el tamaño y el título: el registro es público.
             echo "::error::$1 devolvió $codigo ($(wc -c < /tmp/respuesta) bytes, título: $(grep -oiE '<title>[^<]{0,80}' /tmp/respuesta | head -1 | cut -c8-)). $3"
             exit 1
