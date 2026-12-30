@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace AguaSinCal;
 
 use PDO;
-use RobThree\Auth\Providers\Qr\BaconQrCodeProvider;
 use RobThree\Auth\TwoFactorAuth;
 use Twig\Environment;
 
@@ -253,7 +252,7 @@ final class App
 
     public function auth(): Auth
     {
-        $tfa = new TwoFactorAuth(new BaconQrCodeProvider(borderWidth: 2, format: 'svg'), 'AguaSinCal');
+        $tfa = new TwoFactorAuth(new SinQr(), 'AguaSinCal');
         return new Auth($this->db(), $this->limitador(), $tfa);
     }
 

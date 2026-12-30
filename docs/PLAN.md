@@ -81,7 +81,7 @@ Dependencias: solo librerías mantenidas vía Composer.
 - `phpmailer/phpmailer` (SMTP)
 - Una librería de TOTP mantenida para el 2FA
 
-Dependabot y `composer audit` en CI.
+Dependabot cada semana y `composer audit` cada día (`seguridad.yml`).
 
 ### Base de datos SQLite (6 tablas)
 
@@ -92,7 +92,7 @@ Dependabot y `composer audit` en CI.
 - **`leads`:** contenido:
   - Servicio, modalidad (compra o alquiler) y tipo de cliente (particular, empresa, hostelería, comunidad).
   - CP y provincia. La provincia sale de los 2 primeros dígitos del CP.
-  - Municipio, personas, mensaje, nombre, teléfono y email (opcional).
+  - Nombre, teléfono, email y qué necesita (mínimo 3 palabras), obligatorios desde el 30-12-2026. Municipio y personas, opcionales.
   - Modo en el momento del alta y profesional.
   - Estado: `nuevo`, `espera`, `enviado`, `válido`, `inválido` (con motivo).
   - Versión del texto de consentimiento, página de origen, referrer y UTM/gclid.

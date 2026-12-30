@@ -1,0 +1,36 @@
+# Vigila cada día si se ha publicado un fallo de seguridad en alguna librería de la web.
+# Si lo hay, la ejecución sale en rojo y GitHub avisa por email. No cambia ni publica nada.
+# Las actualizaciones las propone Dependabot (.github/dependabot.yml).
+name: Seguridad de las librerías
+
+on:
+  schedule:
+    - cron: '41 5 * * *'
+  push:
+    paths: [composer.lock, .github/workflows/seguridad.yml]
+  pull_request:
+    paths: [composer.lock]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  auditar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Composer ya viene en la máquina de GitHub: no hace falta instalar nada de terceros. Se reintenta por si falla la red.
+      - name: Librerías del servidor (urgente si falla)
+        run: |
+          for i in 1 2 3; do composer audit --locked --no-dev --no-interaction && exit 0; sleep 15; done
+          echo "::error::Hay un aviso en una librería que está en el servidor: actualizarla cuanto antes."
+          exit 1
+
+      - name: Librerías de pruebas y generación (no están en el servidor)
+        if: always()
+        run: |
+          for i in 1 2 3; do composer audit --locked --no-interaction && exit 0; sleep 15; done
+          echo "::error::Hay un aviso en alguna librería. Si el paso anterior está en verde, no afecta al servidor."
+          exit 1

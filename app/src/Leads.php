@@ -35,6 +35,7 @@ final class Leads
     private const PRECIO_EMPRESA = '(SELECT NULLIF(p.precio_lead, 0) FROM profesionales p WHERE p.id = leads.profesional_id)';
 
     public const MODALIDADES = ['compra' => 'Compra', 'alquiler' => 'Alquiler'];
+    public const MIN_PALABRAS = 3;
 
     public function __construct(
         private readonly PDO $db,
@@ -94,8 +95,15 @@ final class Leads
             $errores['telefono'] = 'Escribe un teléfono válido (9 cifras).';
             $datos['telefono'] = trim((string) ($in['telefono'] ?? ''));
         }
-        if ($datos['email'] !== '' && !filter_var($datos['email'], FILTER_VALIDATE_EMAIL)) {
-            $errores['email'] = 'El email no es válido (puedes dejarlo vacío).';
+        if (!filter_var($datos['email'], FILTER_VALIDATE_EMAIL)) {
+            $errores['email'] = $datos['email'] === '' ? 'Indica tu email: lo necesitamos para responderte.' : 'Revisa el email: parece que falta o sobra algo.';
+        }
+        // Sin saber qué quiere, la empresa no puede preparar el presupuesto. «aa aa aa» cuenta como una palabra.
+        preg_match_all('/[\p{L}\p{N}]+/u', mb_strtolower($datos['mensaje']), $palabras);
+        if (count(array_unique($palabras[0])) < self::MIN_PALABRAS) {
+            $errores['mensaje'] = $datos['mensaje'] === ''
+                ? 'Cuéntanos qué necesitas: con una frase corta basta.'
+                : 'Cuéntanos un poco más, al menos ' . self::MIN_PALABRAS . ' palabras.';
         }
         if ($datos['modalidad'] !== '' && !in_array($datos['modalidad'], $servicio['modalidades'] ?? [], true)) {
             $datos['modalidad'] = '';

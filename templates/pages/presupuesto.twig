@@ -7,13 +7,13 @@
     <h1>¡Solicitud recibida!</h1>
     {% if modo == 'aviso' %}
       <p class="entradilla">Vamos a avisar a la empresa que has elegido. Le diremos que tiene un cliente interesado, sin darle tus datos.</p>
-      <p>Los recibirá en cuanto confirme su correo. Si nos dejaste tu email, te hemos enviado una confirmación.</p>
+      <p>Los recibirá en cuanto confirme su correo. Te hemos enviado una confirmación por email.</p>
     {% elseif modo == 'empresa' %}
       <p class="entradilla">Hemos recibido tu solicitud y se la haremos llegar a la empresa que has elegido. Normalmente contestan en uno o dos días laborables.</p>
-      <p>Si nos dejaste tu email, te hemos enviado una confirmación.</p>
+      <p>Te hemos enviado una confirmación por email.</p>
     {% elseif modo == 'activo' %}
       <p class="entradilla">Te llamará un profesional verificado de tu zona, normalmente en menos de 24 horas laborables.</p>
-      <p>Si nos dejaste tu email, te hemos enviado una confirmación.</p>
+      <p>Te hemos enviado una confirmación por email.</p>
     {% else %}
       <p class="entradilla">Hemos guardado tus datos. Ahora mismo no tenemos un profesional verificado en tu zona para este servicio.</p>
       <p>En cuanto lo tengamos te avisaremos y, solo si nos lo confirmas, le pasaremos tu solicitud. Gracias por la paciencia.</p>
@@ -101,9 +101,9 @@
       <p class="aviso aviso--espera">Todavía no tenemos un profesional verificado en tu zona para este servicio. Si quieres, déjanos tus datos y te avisaremos en cuanto lo tengamos. No se los pasaremos a nadie sin preguntarte antes.</p>
     {% endif %}
   </header>
-  {% if errores.general is defined %}<p class="aviso aviso--error" role="alert">{{ errores.general }}</p>{% endif %}
+  {% if errores %}<p class="aviso aviso--error" role="alert">{{ errores.general ?? ('Falta algo para poder enviarla. ' ~ errores|first) }}</p>{% endif %}
   <div class="tarjeta">
-  <form class="form-paso2" action="/presupuesto/" method="post" novalidate>
+  <form class="form-paso2" action="/presupuesto/" method="post">
     <input type="hidden" name="servicio" value="{{ datos.servicio }}">
     <input type="hidden" name="tipo" value="{{ datos.tipo_cliente }}">
     <input type="hidden" name="cp" value="{{ datos.cp }}">
@@ -127,8 +127,8 @@
         <input name="telefono" type="tel" autocomplete="tel" required maxlength="20" value="{{ datos.telefono ?? '' }}">
         {% if errores.telefono is defined %}<em class="error">{{ errores.telefono }}</em>{% endif %}
       </label>
-      <label class="campo{{ errores.email is defined ? ' campo--error' }}"><span>Email <small>(opcional)</small></span>
-        <input name="email" type="email" autocomplete="email" maxlength="120" value="{{ datos.email ?? '' }}">
+      <label class="campo{{ errores.email is defined ? ' campo--error' }}"><span>Email</span>
+        <input name="email" type="email" autocomplete="email" required maxlength="120" value="{{ datos.email ?? '' }}">
         {% if errores.email is defined %}<em class="error">{{ errores.email }}</em>{% endif %}
       </label>
       <label class="campo"><span>Municipio <small>(opcional)</small></span>
@@ -148,11 +148,12 @@
       </label>
       {% endif %}
     </div>
-    <label class="campo"><span>Cuéntanos algo más <small>(opcional)</small></span>
-      <textarea name="mensaje" rows="3" maxlength="1000" placeholder="Por ejemplo: tengo un descalcificador que pierde agua, o busco una fuente para una oficina de 20 personas.">{{ datos.mensaje ?? '' }}</textarea>
+    <label class="campo{{ errores.mensaje is defined ? ' campo--error' }}"><span>Cuéntanos qué necesitas</span>
+      <textarea name="mensaje" rows="3" required minlength="8" maxlength="1000" placeholder="Por ejemplo: tengo un descalcificador que pierde agua, o busco una fuente para una oficina de 20 personas.">{{ datos.mensaje ?? '' }}</textarea>
+      {% if errores.mensaje is defined %}<em class="error">{{ errores.mensaje }}</em>{% endif %}
     </label>
     <label class="consentimiento{{ errores.acepto is defined ? ' campo--error' }}">
-      <input type="checkbox" name="acepto" value="1" required>
+      <input type="checkbox" name="acepto" value="1" required{{ acepto_marcado ? ' checked' }}>
       <span>{{ consentimiento }} <a href="/privacidad/" target="_blank" rel="noopener">Política de privacidad</a>.</span>
     </label>
     {% if errores.acepto is defined %}<em class="error">{{ errores.acepto }}</em>{% endif %}
@@ -163,7 +164,7 @@
     </label>
     {% endif %}
     <button class="boton boton--ancho" type="submit">{{ sin_confirmar ? 'Avisar a la empresa' : modo == 'activo' ? 'Enviar y recibir presupuesto' : 'Avisadme cuando haya profesional' }}</button>
-    <p class="form-paso1__nota">Te llamaremos solo para esta solicitud. Sin publicidad.</p>
+    <p class="form-paso1__nota">Solo usaremos tu teléfono y tu email para esta solicitud. Sin publicidad.</p>
   </form>
   </div>
 {% endif %}

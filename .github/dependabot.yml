@@ -1,11 +1,24 @@
+# Actualizaciones de librerías cada semana, en una sola propuesta por grupo. Las versiones recién salidas esperan
+# unos días, por si alguna se publica con un problema. Los avisos de seguridad los vigila .github/workflows/seguridad.yml.
 version: 2
 updates:
   - package-ecosystem: composer
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
+    cooldown:
+      default-days: 5
+    groups:
+      librerias:
+        patterns: ['*']
+        update-types: [minor, patch]
     open-pull-requests-limit: 5
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
+    cooldown:
+      default-days: 5
+    groups:
+      acciones:
+        patterns: ['*']

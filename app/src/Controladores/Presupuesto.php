@@ -174,6 +174,7 @@ final class Presupuesto
                 'ruta_otras' => $base ? '/empresas/' . $this->app->provincias()->slug($base['provincia']) . '/' . $base['slug'] . '/' : '/empresas/',
             ]);
         }
+        $version = Consentimiento::version($cobertura['consentimiento'], $cobertura['profesional']);
         return $this->render('paso2', [
             'datos' => $datos,
             'errores' => $errores,
@@ -185,9 +186,11 @@ final class Presupuesto
             'alternativa' => $cobertura['alternativa'],
             'texto_respaldo' => $cobertura['sin_confirmar'] && $cobertura['alternativa'] !== null ? Consentimiento::textoRespaldo($cobertura['profesional'], $cobertura['alternativa']) : '',
             'respaldo_marcado' => (string) ($_POST['respaldo'] ?? '') !== '',
+            // Si falla otro campo, no se le hace marcar otra vez la casilla que ya marcó con este mismo texto.
+            'acepto_marcado' => !empty($_POST['acepto']) && ($_POST['consentimiento_version'] ?? '') === $version,
             'provincia_nombre' => $this->app->provincias()->nombre($datos['provincia']),
             'consentimiento' => Consentimiento::texto($cobertura['consentimiento'], $cobertura['profesional'], $nombreSitio),
-            'consentimiento_version' => Consentimiento::version($cobertura['consentimiento'], $cobertura['profesional']),
+            'consentimiento_version' => $version,
             'empresa_no_disponible' => $meta['empresa'] !== '' && !$cobertura['empresa'],
             'token' => $this->app->tokenFormulario()->emitir($ahora),
         ]);

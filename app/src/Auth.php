@@ -107,10 +107,10 @@ final class Auth
         return $this->tfa->createSecret();
     }
 
-    /** Imagen QR (data URI SVG generado localmente, sin servicios externos). */
-    public function qrDataUri(string $email, string $secreto): string
+    /** Enlace que abre la aplicación de autenticación del móvil con la clave ya puesta. */
+    public function enlaceApp(string $email, string $secreto): string
     {
-        return $this->tfa->getQRCodeImageAsDataUri($email, $secreto, 220);
+        return $this->tfa->getQRText($email, $secreto);
     }
 
     public function activarTotp(int $id, string $secreto): void

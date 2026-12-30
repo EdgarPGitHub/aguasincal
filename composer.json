@@ -7,7 +7,6 @@
         "php": ">=8.2",
         "ext-mbstring": "*",
         "ext-pdo": "*",
-        "bacon/bacon-qr-code": "^3.1",
         "phpmailer/phpmailer": "^7.1",
         "robthree/twofactorauth": "^3.0",
         "twig/twig": "^3.30"

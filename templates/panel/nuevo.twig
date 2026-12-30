@@ -16,10 +16,10 @@
     <label class="campo"><span>Municipio</span><input name="municipio" value="{{ datos.municipio }}"></label>
     <label class="campo{{ errores.nombre is defined ? ' campo--error' }}"><span>Nombre</span><input name="nombre" value="{{ datos.nombre }}">{% if errores.nombre is defined %}<em class="error">{{ errores.nombre }}</em>{% endif %}</label>
     <label class="campo{{ errores.telefono is defined ? ' campo--error' }}"><span>Teléfono</span><input name="telefono" value="{{ datos.telefono }}">{% if errores.telefono is defined %}<em class="error">{{ errores.telefono }}</em>{% endif %}</label>
-    <label class="campo"><span>Email</span><input name="email" type="email" value="{{ datos.email }}"></label>
+    <label class="campo{{ errores.email is defined ? ' campo--error' }}"><span>Email</span><input name="email" type="email" required value="{{ datos.email }}">{% if errores.email is defined %}<em class="error">{{ errores.email }}</em>{% endif %}</label>
     <label class="campo"><span>Personas</span><input name="personas" type="number" min="1" max="50" value="{{ datos.personas }}"></label>
   </div>
-  <label class="campo"><span>Detalles</span><textarea name="mensaje" rows="3">{{ datos.mensaje }}</textarea></label>
+  <label class="campo{{ errores.mensaje is defined ? ' campo--error' }}"><span>Qué necesita</span><textarea name="mensaje" rows="3" required>{{ datos.mensaje }}</textarea>{% if errores.mensaje is defined %}<em class="error">{{ errores.mensaje }}</em>{% endif %}</label>
   <button class="boton" type="submit">Guardar lead</button>
 </form>
 {% endblock %}

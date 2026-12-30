@@ -28,8 +28,11 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
   Google no usa IndexNow: allí la indexación se pide a mano en Search Console (la lleva otra conversación de Edgar).
 - **Bing Webmaster Tools** (cuenta de Google de Edgar, la misma de sus otras webs): el sitio ya estaba
   verificado; sitemap enviado el 17-dic. Allí se ven los avisos de IndexNow (797 páginas el 14-dic).
-- **Dependencias:** Dependabot abre PR contra `claude/bold-turing-l5nm4x`; el CI pasa `composer audit` y falla si hay
-  avisos de seguridad. El 17-dic: acciones de GitHub a checkout v7, upload-artifact v7 y download-artifact v8;
+- **Dependencias:** Dependabot abre cada semana una PR contra `claude/bold-turing-l5nm4x` con las versiones que llevan al menos
+  5 días publicadas. `seguridad.yml` pasa `composer audit` cada día: si falla, GitHub avisa por email; el primer paso es lo que
+  está en el servidor (urgente) y el segundo, lo que solo se usa para probar y generar. El 30-dic: fuera la librería de QR
+  (el panel enseña la clave y un enlace para el móvil); en el servidor quedan PHPMailer, Twig (con tres auxiliares) y TwoFactorAuth.
+  PHPMailer 7.5.3, CommonMark 2.12.2 y nette/utils 4.1.7. La acción setup-php va fijada a una versión exacta. El 17-dic: acciones de GitHub a checkout v7, upload-artifact v7 y download-artifact v8;
   PHPMailer 7.5.0 (avisos de seguridad en versiones < 7.4.0) y CommonMark 2.10.10. Tras fusionar, subir también a `main`.
 - Batería de pruebas del 24-nov: sin fallos críticos ni importantes; corregidos los menores (redirecciones en un salto,
   405, sin X-Powered-By, robots, títulos). Pendientes menores: og:image, HSTS con includeSubDomains (revisar antes
@@ -56,7 +59,7 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
 ## Pendiente, en este orden
 
 1. ~~Las 4 destacadas propias~~ Hecho el 24-dic: publicadas, destacadas y verificadas; SAT, de suplente en `08,17,25,43`.
-2. ~~Cobertura y solicitudes de prueba~~ Hecho el 24-dic: Aqura (Mollet del Vallès, publicada sin destacar) atiende 08, 17, 25, 43 y 29 en todos los servicios menos comunidades. Envío automático a sus buzones (campos en la ficha del panel), con copia oculta a leads@aguasincal.es. Desde el 30-dic, al responder escriben directamente al cliente (si no dejó email, a leads@). Panel → Facturación: leads enviados por mes y empresa, confirmar o anular, total sin IVA y descarga para Excel.
+2. ~~Cobertura y solicitudes de prueba~~ Hecho el 24-dic: Aqura (Mollet del Vallès, publicada sin destacar) atiende 08, 17, 25, 43 y 29 en todos los servicios menos comunidades. Envío automático a sus buzones (campos en la ficha del panel), con copia oculta a leads@aguasincal.es. Desde el 30-dic, al responder escriben directamente al cliente (si no dejó email, a leads@). El email y explicar qué necesita (mínimo 3 palabras) son obligatorios desde ese día, también al dar de alta una solicitud a mano en el panel. Panel → Facturación: leads enviados por mes y empresa, confirmar o anular, total sin IVA y descarga para Excel.
 3. ~~Vídeos~~ Hechos el 25-dic los dos, con escenas 3D y la voz nueva. Publicados.
    Sección de ósmosis de flujo directo (`docs/plan-flujo-directo.md`): hecha el 25-dic con página, guía, esquema y vídeo de 41 s.
    Falta pedir la indexación y mirar los resultados a las ocho semanas.

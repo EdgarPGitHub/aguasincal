@@ -141,7 +141,7 @@ final class Panel
                     $error = 'El código no es correcto. Revisa la hora del móvil y vuelve a probar.';
                 }
                 return $this->render('panel/alta-2fa.twig', [
-                    'qr' => $auth->qrDataUri($usuario['email'], $secreto),
+                    'enlace_app' => $auth->enlaceApp($usuario['email'], $secreto),
                     'secreto' => $secreto,
                     'error' => $error,
                 ]);

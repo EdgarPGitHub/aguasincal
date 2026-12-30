@@ -123,7 +123,7 @@ En unos 3 minutos aparece un ✓ verde y la web está en https://aguasincal.es (
 ### 6. Primer acceso al panel
 
 1. Entra en `https://aguasincal.es/<PANEL_RUTA>/` con `ADMIN_EMAIL` y `ADMIN_CLAVE`.
-2. La primera vez te pide la verificación en dos pasos: escanea el QR con Google Authenticator (o similar) y escribe el código.
+2. La primera vez te pide la verificación en dos pasos: en Google Authenticator (o similar) añade una cuenta con la clave que ves y escribe el código.
 3. En **Empresas**, da de alta a tu profesional (y tus marcas, si quieres que salgan en el directorio). Para que tenga ficha pública: municipio, servicios y «Ficha pública: Publicada».
 4. En **Cobertura**, activa las provincias 08, 17, 25, 43 y 29 para sus servicios.
 5. Las altas que hagan otras empresas desde la web te llegan por email con dos botones: **Publicar** o **Descartar**. Para destacar una ficha (sale la primera y muestra teléfono y web), pon la fecha en «Destacada hasta»: al pasar la fecha deja de estar destacada sola.

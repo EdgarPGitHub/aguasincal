@@ -4,7 +4,7 @@ descripcion: "Cómo trata AguaSinCal los datos de quien pide presupuesto: finali
 ruta: /privacidad/
 estado: publicado
 indexable: false
-actualizado: 2026-12-24
+actualizado: 2026-12-30
 ---
 
 ## Responsable del tratamiento
@@ -15,7 +15,7 @@ actualizado: 2026-12-24
 
 ## Qué datos tratamos
 
-Cuando pides presupuesto: servicio, código postal, municipio (opcional), tipo de cliente, nombre, teléfono, email (opcional), número de personas y el mensaje que escribas. También guardamos la página desde la que hiciste la solicitud y una huella cifrada de tu conexión, que cambia cada día, para evitar abusos. No usamos cookies de análisis ni de publicidad.
+Cuando pides presupuesto: servicio, código postal, municipio (opcional), tipo de cliente, nombre, teléfono, email, número de personas (opcional) y lo que nos cuentes que necesitas. También guardamos la página desde la que hiciste la solicitud y una huella cifrada de tu conexión, que cambia cada día, para evitar abusos. No usamos cookies de análisis ni de publicidad.
 
 ## Para qué y con qué base legal
 

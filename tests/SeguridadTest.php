@@ -25,6 +25,18 @@ final class SeguridadTest extends TestCase
         $this->assertNull((new Firma(str_repeat('b', 40)))->verificar($token, 1000), 'Otra clave');
     }
 
+    /** Clave y códigos del ejemplo oficial (RFC 6238): los que daría cualquier aplicación de autenticación. */
+    public function testVerificacionEnDosPasos(): void
+    {
+        $auth = $this->app()->auth();
+        $clave = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+        $this->assertTrue($auth->verificarCodigo($clave, '287 082', 'ip', 59));
+        $this->assertTrue($auth->verificarCodigo($clave, '005924', 'ip', 1234567890));
+        $this->assertFalse($auth->verificarCodigo($clave, '287082', 'ip', 1234567890));
+        $enlace = $auth->enlaceApp('admin@ejemplo.test', $clave);
+        $this->assertStringStartsWith('otpauth://totp/admin%40ejemplo.test?secret=' . $clave . '&issuer=AguaSinCal', $enlace);
+    }
+
     public function testGuardarConLaSesionCaducadaAvisaYNoCuentaComoIntento(): void
     {
         $app = $this->app(['panel_ruta' => 'g']);

@@ -1,4 +1,5 @@
 # Comprobaciones en cada push y pull request: sintaxis, tests y generación de la web con sus controles SEO.
+# Los avisos de seguridad de las librerías van aparte, en seguridad.yml.
 name: CI
 
 on:
@@ -17,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: ${{ matrix.php }}
           extensions: pdo_sqlite, mbstring
@@ -25,9 +26,6 @@ jobs:
 
       - name: Instalar dependencias
         run: composer install --no-interaction --no-progress --prefer-dist
-
-      - name: Auditoría de dependencias
-        run: composer audit --no-interaction
 
       - name: Sintaxis PHP y shell
         run: |

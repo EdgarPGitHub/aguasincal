@@ -15,7 +15,8 @@ final class LeadsTest extends TestCase
     {
         return $extra + [
             'servicio' => 'descalcificadores', 'tipo' => 'particular', 'cp' => '08201',
-            'nombre' => 'Ana', 'telefono' => '612 345 678', 'acepto' => '1',
+            'nombre' => 'Ana', 'telefono' => '612 345 678', 'email' => 'ana@ejemplo.test',
+            'mensaje' => 'Quiero un descalcificador', 'acepto' => '1',
         ];
     }
 
@@ -63,6 +64,29 @@ final class LeadsTest extends TestCase
         [, $errores] = $this->app()->leads()->validarPaso2($this->paso2(['acepto' => '', 'nombre' => 'A']));
         $this->assertArrayHasKey('acepto', $errores);
         $this->assertArrayHasKey('nombre', $errores);
+    }
+
+    public function testHayQueExplicarQueSeNecesita(): void
+    {
+        $leads = $this->app()->leads();
+        $error = fn (string $m) => $leads->validarPaso2($this->paso2(['mensaje' => $m]))[1]['mensaje'] ?? null;
+        $this->assertStringContainsString('con una frase corta basta', $error("  \n "));
+        foreach (['Precio', 'hola, precio', 'aa aa aa aa', '... - !!'] as $corto) {
+            $this->assertStringContainsString('al menos 3 palabras', $error($corto), $corto);
+        }
+        foreach (['Quiero una ósmosis', 'Fuente para 20 personas', "Pierde agua.\n¿Reparáis?"] as $bien) {
+            $this->assertNull($error($bien), $bien);
+        }
+    }
+
+    public function testElEmailEsObligatorio(): void
+    {
+        $leads = $this->app()->leads();
+        $this->assertStringContainsString('Indica tu email', $leads->validarPaso2($this->paso2(['email' => ' ']))[1]['email']);
+        $this->assertStringContainsString('Revisa el email', $leads->validarPaso2($this->paso2(['email' => 'ana@ejemplo']))[1]['email']);
+        [$datos, $errores] = $leads->validarPaso2($this->paso2(['email' => 'Ana@Ejemplo.test ']));
+        $this->assertSame([], $errores);
+        $this->assertSame('ana@ejemplo.test', $datos['email']);
     }
 
     public function testLasComunidadesSeEnrutanComoServicioPropio(): void

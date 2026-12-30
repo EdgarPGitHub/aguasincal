@@ -5,11 +5,11 @@
   <h1>Activa la verificación en dos pasos</h1>
   <ol>
     <li>Instala en el móvil Google Authenticator, Microsoft Authenticator o Authy.</li>
-    <li>Escanea este código QR (o escribe la clave a mano).</li>
+    <li>En la aplicación, añade una cuenta con la opción «Introducir clave» y escribe esta clave.</li>
     <li>Escribe el código de 6 cifras que te muestra la aplicación.</li>
   </ol>
-  <p class="qr"><img src="{{ qr }}" alt="Código QR para la aplicación de autenticación" width="220" height="220"></p>
-  <p>Clave manual: <code class="clave-manual">{{ secreto }}</code></p>
+  <p>Clave: <code class="clave-manual">{{ secreto }}</code></p>
+  <p>¿Estás en el móvil? <a href="{{ enlace_app }}">Añádela con un toque</a>.</p>
   {% if error %}<p class="aviso aviso--error" role="alert">{{ error }}</p>{% endif %}
   <form method="post" action="{{ base }}?r=alta-2fa">
     <input type="hidden" name="csrf" value="{{ csrf }}">
