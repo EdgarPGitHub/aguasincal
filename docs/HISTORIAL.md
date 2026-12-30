@@ -39,6 +39,8 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
   la misma solicitud enviada dos veces en una hora se guarda una; máximo 3 confirmaciones al día al mismo email; nombre sin enlaces;
   intentos del código del panel también por usuario; tareas diarias independientes y un correo al titular si hay errores nuevos en
   `logs/php-error.log`; cambios de la base de datos protegidos frente a visitas simultáneas y subidos antes que el código.
+- **Ataques probados el 30-dic contra la web real** (inyecciones, archivos internos, enlaces falsificados, robots): ninguno funciona.
+  Añadido: cada formulario sirve una vez, mensajes sin enlaces y freno si llegan más de 20 solicitudes en una hora (`Entregas`).
 - Batería de pruebas del 24-nov: sin fallos críticos ni importantes; corregidos los menores (redirecciones en un salto,
   405, sin X-Powered-By, robots, títulos). Pendientes menores: og:image, HSTS con includeSubDomains (revisar antes
   que todos los subdominios del hosting van por HTTPS), registro CAA en el DNS y token del formulario de un solo uso.
@@ -64,7 +66,7 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
 ## Pendiente, en este orden
 
 1. ~~Las 4 destacadas propias~~ Hecho el 24-dic: publicadas, destacadas y verificadas; SAT, de suplente en `08,17,25,43`.
-2. ~~Cobertura y solicitudes de prueba~~ Hecho el 24-dic: Aqura (Mollet del Vallès, publicada sin destacar) atiende 08, 17, 25, 43 y 29 en todos los servicios menos comunidades. Envío automático a sus buzones (campos en la ficha del panel), con copia oculta a leads@aguasincal.es. Desde el 30-dic, al responder escriben directamente al cliente (si no dejó email, a leads@). El email y explicar qué necesita (mínimo 3 palabras) son obligatorios desde ese día, también al dar de alta una solicitud a mano en el panel. Panel → Facturación: leads enviados por mes y empresa, confirmar o anular, total sin IVA y descarga para Excel.
+2. ~~Cobertura y solicitudes de prueba~~ Hecho el 24-dic: hay empresa asignada en 08, 17, 25, 43 y 29 para todos los servicios menos comunidades. Envío automático a sus buzones (campos en la ficha del panel), con copia oculta a leads@aguasincal.es. Desde el 30-dic, al responder escriben directamente al cliente (si no dejó email, a leads@). El email y explicar qué necesita (mínimo 3 palabras) son obligatorios desde ese día, también al dar de alta una solicitud a mano en el panel. Panel → Facturación: leads enviados por mes y empresa, confirmar o anular, total sin IVA y descarga para Excel.
 3. ~~Vídeos~~ Hechos el 25-dic los dos, con escenas 3D y la voz nueva. Publicados.
    Sección de ósmosis de flujo directo (`docs/plan-flujo-directo.md`): hecha el 25-dic con página, guía, esquema y vídeo de 41 s.
    Falta pedir la indexación y mirar los resultados a las ocho semanas.
@@ -215,8 +217,7 @@ DataForSEO: saldo ~47 $ el 13-nov. En la nube la credencial la ponía el entorno
   nadie ha tocado; las editadas por la empresa o en el panel no se pisan.
 - Para cargarlas: revisar la propuesta, copiar las elegidas a `data/empresas.csv` y publicar (se importan solas, sin
   pisar los cambios que haga luego cada empresa). Sin descripción la ficha sale en los listados pero no se indexa.
-- Ojo: satdescalcificadores.es, aqura.es, descalcificadoresterrassa.es y descalcificadoresprom.es son **la misma
-  empresa** (Aqura, Mollet del Vallès): detectar duplicados por teléfono o razón social.
+- Ojo: hay webs distintas de una misma empresa: detectar duplicados por teléfono o razón social.
 
 ## Lecciones técnicas
 

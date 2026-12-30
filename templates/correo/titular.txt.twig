@@ -1,6 +1,8 @@
 {% autoescape false %}
 NUEVO LEAD #{{ lead.id }} · {{ lead.espera_empresa == 'esperando' ? 'AVISAR A LA EMPRESA' : lead.modo != 'activo' ? 'LISTA DE ESPERA' : (lead.enviado ? 'ENVIADO' : 'ZONA ACTIVA') }}
-
+{% if freno %}
+OJO: están llegando muchas solicitudes seguidas, quizá de un robot. Esta no se ha enviado a nadie: compruébala antes de enviarla.
+{% endif %}
 Servicio:   {{ servicios[lead.servicio].formulario ?? lead.servicio }}{% if lead.modalidad %} ({{ modalidades[lead.modalidad] ?? lead.modalidad }}){% endif %}
 
 Cliente:    {{ tipos_cliente[lead.tipo_cliente] ?? lead.tipo_cliente }}

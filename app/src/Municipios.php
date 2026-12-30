@@ -9,7 +9,7 @@ namespace AguaSinCal;
  */
 final class Municipios
 {
-    /** @var array<string, array{ine: string, nombre: string, slug: string, provincia: string, poblacion: int, lat: ?float, lon: ?float}>|null */
+    /** @var array<string, array{ine: string, nombre: string, slug: string, provincia: string, poblacion: int, lat: ?float, lon: ?float, busca: string}>|null */
     private ?array $todos = null;
 
     public function __construct(private readonly string $archivo, private readonly ?string $dirCache = null)
@@ -25,7 +25,7 @@ final class Municipios
         if (!is_file($this->archivo)) {
             return $this->todos = [];
         }
-        $cache = $this->dirCache ? $this->dirCache . '/municipios-' . filemtime($this->archivo) . '.php' : null;
+        $cache = $this->dirCache ? $this->dirCache . '/municipios-v2-' . filemtime($this->archivo) . '.php' : null;
         if ($cache && is_file($cache)) {
             return $this->todos = require $cache;
         }
@@ -45,6 +45,7 @@ final class Municipios
                 'poblacion' => (int) $m['poblacion'],
                 'lat' => $m['lat'] !== '' ? (float) $m['lat'] : null,
                 'lon' => $m['lon'] !== '' ? (float) $m['lon'] : null,
+                'busca' => self::normalizar($m['nombre']),
             ];
         }
         fclose($f);
@@ -55,7 +56,7 @@ final class Municipios
             $temporal = $cache . '.' . bin2hex(random_bytes(4));
             file_put_contents($temporal, '<?php return ' . var_export($todos, true) . ';');
             rename($temporal, $cache);
-            // Cada despliegue cambia la fecha del CSV: se borran las cachés anteriores.
+            // Si cambia el CSV (o lo que se guarda, con v3, v4…), se borran las cachés anteriores.
             foreach (glob($this->dirCache . '/municipios-*.php') ?: [] as $viejo) {
                 if ($viejo !== $cache) {
                     @unlink($viejo);
@@ -96,8 +97,12 @@ final class Municipios
             if ($provincia !== null && $m['provincia'] !== $provincia) {
                 continue;
             }
+            // Descarta casi todos sin más cálculo: cualquier coincidencia está dentro del nombre completo.
+            if (!str_contains($m['busca'], $q)) {
+                continue;
+            }
             // El nombre completo ("Alacant/Alicante") también vale: es el que se rellena al editar una ficha.
-            $nivel = self::normalizar($m['nombre']) === $q ? 0 : null;
+            $nivel = $m['busca'] === $q ? 0 : null;
             foreach (explode('/', $m['nombre']) as $variante) {
                 $n = self::normalizar($variante);
                 $sinArticulo = (string) preg_replace("/^(el|la|los|las|l'|els|les|a|o|es|sa|ses) ?/", '', $n);

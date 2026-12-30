@@ -8,6 +8,7 @@ use AguaSinCal\Consentimiento;
 use AguaSinCal\Directorio;
 use AguaSinCal\Http;
 use AguaSinCal\Leads;
+use AguaSinCal\TokenFormulario;
 
 /**
  * /presupuesto/ — formulario en 2 pasos.
@@ -79,6 +80,14 @@ final class Presupuesto
         $ipHash = Http::ipHash($this->app->clave());
         $limitador = $this->app->limitador();
         $claveLimite = 'lead:ip:' . $ipHash;
+        // Cada formulario sirve una vez: un robot no puede pedir uno y usarlo para mil envíos. Un doble clic no es un error.
+        $claveToken = 'token:' . hash('sha256', (string) ($in['token'] ?? ''));
+        if (!$errores && $limitador->superado($claveToken, 1, TokenFormulario::MAX_SEGUNDOS, $ahora)) {
+            if ($leads->repetida($datos)) {
+                Http::redirigir('/presupuesto/?ok=1&m=' . $this->modoGracias($this->resolver($datos, $meta)));
+            }
+            $errores['general'] = 'Este formulario ya se había enviado. Revisa los datos y vuelve a enviarlo.';
+        }
         if (!$errores && $limitador->superado($claveLimite, self::MAX_LEADS_IP_HORA, 3600, $ahora)) {
             $errores['general'] = 'Hemos recibido varias solicitudes desde tu conexión. Si necesitas algo más, escríbenos.';
         }
@@ -110,6 +119,7 @@ final class Presupuesto
             'origen' => 'web',
         ]);
         $limitador->registrar($claveLimite, $ahora);
+        $limitador->registrar($claveToken, $ahora);
 
         if ($id !== null) {
             // Los correos salen cuando el navegador ya tiene su respuesta (la envía bootstrap.php, que va antes).
@@ -118,7 +128,13 @@ final class Presupuesto
             register_shutdown_function(fn () => $this->app->entregas()->procesar($id, $elegida, $ahora));
         }
 
-        Http::redirigir('/presupuesto/?ok=1&m=' . ($cobertura['sin_confirmar'] ? 'aviso' : ($cobertura['empresa'] ? 'empresa' : $cobertura['modo'])));
+        Http::redirigir('/presupuesto/?ok=1&m=' . $this->modoGracias($cobertura));
+    }
+
+    /** Qué mensaje de confirmación le toca. */
+    private function modoGracias(array $cobertura): string
+    {
+        return $cobertura['sin_confirmar'] ? 'aviso' : ($cobertura['empresa'] ? 'empresa' : $cobertura['modo']);
     }
 
     /**

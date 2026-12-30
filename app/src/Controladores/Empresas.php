@@ -22,6 +22,7 @@ use AguaSinCal\Http;
 final class Empresas
 {
     public const MAX_ALTAS_IP_DIA = 3;
+    private const MAX_ENVIOS_HORA = 30;
     public const CADUCIDAD_ENLACE_EDICION = 3 * 86400;
     private const CAMPO_TRAMPA = 'sitio_web_2';
 
@@ -242,6 +243,7 @@ final class Empresas
                 $this->app->limitador()->registrar($claveEmail, $ahora);
                 $id = $this->directorio->alta($datos);
                 $this->app->limitador()->registrar('alta-empresa:' . Http::ipHash($this->app->clave()), $ahora);
+                $this->app->limitador()->registrar('alta-empresa:todas', $ahora);
                 $empresa = $this->directorio->porId($id);
                 $avisos = $this->app->notificaciones();
                 $avisos->enlaceEdicionEmpresa($empresa, $ahora, true);
@@ -280,6 +282,7 @@ final class Empresas
             }
             if (!$errores) {
                 $this->app->limitador()->registrar('acceso-empresa:' . Http::ipHash($this->app->clave()), $ahora);
+                $this->app->limitador()->registrar('acceso-empresa:todas', $ahora);
                 $this->app->limitador()->registrar($claveEmail, $ahora);
                 $avisos = $this->app->notificaciones();
                 $suyas = $this->directorio->porEmail($email);
@@ -440,6 +443,10 @@ final class Empresas
         }
         if ($this->app->limitador()->superado($accion . ':' . Http::ipHash($this->app->clave()), $maximo, $ventana, $ahora)) {
             return ['general' => 'Hemos recibido varias solicitudes desde tu conexión. Inténtalo más tarde o escríbenos.'];
+        }
+        // Entre todas las conexiones: cada envío manda correos, y un ataque repartido podría agotar los del alojamiento.
+        if ($this->app->limitador()->superado($accion . ':todas', self::MAX_ENVIOS_HORA, 3600, $ahora)) {
+            return ['general' => 'Ahora mismo hay demasiadas solicitudes. Inténtalo dentro de un rato o escríbenos.'];
         }
         return [];
     }

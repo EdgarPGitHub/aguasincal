@@ -36,6 +36,7 @@ final class Leads
 
     public const MODALIDADES = ['compra' => 'Compra', 'alquiler' => 'Alquiler'];
     public const MIN_PALABRAS = 3;
+    private const ENLACE = '~://|\bwww\.|<a\s~i';
 
     public function __construct(
         private readonly PDO $db,
@@ -107,6 +108,12 @@ final class Leads
             $errores['mensaje'] = $datos['mensaje'] === ''
                 ? 'Cuéntanos qué necesitas: con una frase corta basta.'
                 : 'Cuéntanos un poco más, al menos ' . self::MIN_PALABRAS . ' palabras.';
+        } elseif (preg_match(self::ENLACE, $datos['mensaje'])) {
+            // Casi todo el spam de formularios lleva enlaces, y a la empresa le llegarían en un correo nuestro.
+            $errores['mensaje'] = 'Escríbelo sin enlaces, por favor.';
+        }
+        if (preg_match(self::ENLACE, $datos['municipio'])) {
+            $datos['municipio'] = ''; // sale en el asunto de los correos
         }
         if ($datos['modalidad'] !== '' && !in_array($datos['modalidad'], $servicio['modalidades'] ?? [], true)) {
             $datos['modalidad'] = '';
@@ -178,17 +185,31 @@ final class Leads
         // Reserva la escritura antes de mirar: dos envíos a la vez no pueden pasar los dos.
         $this->db->exec('BEGIN IMMEDIATE');
         try {
-            $st = $this->db->prepare('SELECT 1 FROM leads WHERE telefono = ? AND servicio = ? AND cp = ? AND email = ? AND mensaje = ? AND creado >= ? LIMIT 1');
-            $st->execute([$datos['telefono'], $datos['servicio'], $datos['cp'], $datos['email'], $datos['mensaje'], gmdate('Y-m-d\TH:i:s\Z', time() - 3600)]);
-            $repetida = $st->fetchColumn() !== false;
-            $st->closeCursor();
-            $id = $repetida ? null : $this->crear($datos, $cobertura, $meta);
+            $id = $this->repetida($datos) ? null : $this->crear($datos, $cobertura, $meta);
             $this->db->exec('COMMIT');
             return $id;
         } catch (\Throwable $e) {
             $this->db->exec('ROLLBACK');
             throw $e;
         }
+    }
+
+    /** ¿Se ha guardado esta misma solicitud hace menos de una hora? */
+    public function repetida(array $datos): bool
+    {
+        $st = $this->db->prepare('SELECT 1 FROM leads WHERE telefono = ? AND servicio = ? AND cp = ? AND email = ? AND mensaje = ? AND creado >= ? LIMIT 1');
+        $st->execute([$datos['telefono'], $datos['servicio'], $datos['cp'], $datos['email'], $datos['mensaje'], gmdate('Y-m-d\TH:i:s\Z', time() - 3600)]);
+        $si = $st->fetchColumn() !== false;
+        $st->closeCursor();
+        return $si;
+    }
+
+    /** Solicitudes del formulario recibidas desde ese momento. */
+    public function recibidasDesde(int $desde): int
+    {
+        $st = $this->db->prepare("SELECT COUNT(*) FROM leads WHERE origen = 'web' AND creado >= ?");
+        $st->execute([gmdate('Y-m-d\TH:i:s\Z', $desde)]);
+        return (int) $st->fetchColumn();
     }
 
     public function marcarAvisado(int $id): void

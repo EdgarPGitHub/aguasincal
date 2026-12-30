@@ -75,6 +75,33 @@ final class NotificacionesTest extends TestCase
         $this->assertSame(5, $para('titular@ejemplo.test'), 'Las solicitudes llegan todas');
     }
 
+    public function testConMuchasSolicitudesSeguidasSoloAvisaAlTitular(): void
+    {
+        $app = $this->app();
+        $pro = $this->profesional($app, ['envio_automatico' => 1]);
+        $leads = $app->leads();
+        [$datos] = $leads->validarPaso2(['servicio' => 'descalcificadores', 'tipo' => 'particular', 'cp' => '08201', 'nombre' => 'Ana', 'telefono' => '612345678', 'email' => 'ana@cliente.test', 'mensaje' => 'Quiero un descalcificador', 'acepto' => '1']);
+        $crear = fn (int $i) => $leads->crear(['email' => "c$i@cliente.test"] + $datos, ['modo' => 'activo', 'profesional' => ['id' => $pro]], []);
+        for ($i = 1; $i < \AguaSinCal\Entregas::FRENO_HORA; $i++) {
+            $crear($i);
+        }
+        $this->assertTrue($app->entregas()->procesar($id = $crear(20), false, time()));
+        $this->assertSame('enviado', $leads->obtener($id)['estado'], 'Hasta el límite, todo normal');
+        $antes = count($this->correos());
+        $this->assertTrue($app->entregas()->procesar($id = $crear(21), false, time()));
+        $this->assertSame('nuevo', $leads->obtener($id)['estado']);
+        $this->assertCount($antes + 1, $this->correos(), 'Solo el aviso al titular');
+        $this->assertStringContainsString('muchas solicitudes seguidas', implode('', array_map('file_get_contents', $this->correos())));
+
+        for ($i = 22; $i <= \AguaSinCal\Entregas::MAX_AVISOS_HORA + 1; $i++) {
+            $id = $crear($i);
+        }
+        $log = ini_set('error_log', $this->tmp . '/errores.txt');
+        $this->assertFalse($app->entregas()->procesar($id, false, time()));
+        ini_set('error_log', (string) $log);
+        $this->assertNull($leads->obtener($id)['avisado'], 'Espera al reintento');
+    }
+
     public function testAlResponderElProfesionalEscribeAlCliente(): void
     {
         $app = $this->app();

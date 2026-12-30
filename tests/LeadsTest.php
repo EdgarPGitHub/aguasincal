@@ -101,6 +101,16 @@ final class LeadsTest extends TestCase
         }
     }
 
+    public function testSinEnlacesEnElMensajeNiEnElMunicipio(): void
+    {
+        $leads = $this->app()->leads();
+        foreach (['Mira esto en https://malo.example', 'Gana dinero en www.malo.example', '<a href=x>pincha aquí</a>'] as $mal) {
+            $this->assertStringContainsString('sin enlaces', $leads->validarPaso2($this->paso2(['mensaje' => $mal]))[1]['mensaje'] ?? '', $mal);
+        }
+        $this->assertSame([], $leads->validarPaso2($this->paso2(['mensaje' => 'Vi vuestra web aguasincal.es y quiero una ósmosis']))[1]);
+        $this->assertSame('', $leads->validarPaso2($this->paso2(['municipio' => 'www.malo.example']))[0]['municipio']);
+    }
+
     public function testElMesVaEnHoraEspanola(): void
     {
         $app = $this->app();

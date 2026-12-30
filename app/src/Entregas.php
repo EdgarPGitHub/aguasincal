@@ -16,6 +16,13 @@ final class Entregas
     /** Confirmaciones al mismo email en 24 horas: que nadie use el formulario para llenarle el buzón a otro. */
     public const MAX_CONFIRMACIONES = 3;
 
+    /**
+     * Freno contra un ataque: con más solicitudes en una hora, dejan de salir solas a las empresas y a los clientes, y el
+     * titular decide cuáles envía. Con muchas más, sus avisos también esperan, para no agotar el correo del alojamiento.
+     */
+    public const FRENO_HORA = 20;
+    public const MAX_AVISOS_HORA = 60;
+
     public function __construct(private readonly App $app)
     {
     }
@@ -30,19 +37,25 @@ final class Entregas
             if ($lead === null || $lead['avisado'] !== null || $lead['anonimizado'] !== null) {
                 return false;
             }
+            $ultimaHora = $leads->recibidasDesde($ahora - 3600);
+            if ($ultimaHora > self::MAX_AVISOS_HORA) {
+                error_log('[leads] ' . $ultimaHora . ' solicitudes en una hora: el aviso de la #' . $id . ' espera.');
+                return false;
+            }
+            $freno = $ultimaHora > self::FRENO_HORA;
             $empresa = $lead['profesional_id'] ? $this->app->directorio()->porId((int) $lead['profesional_id']) : null;
-            if (!$lead['enviado'] && $lead['espera_empresa'] === '' && $avisos->enviarAlLlegar($lead, $empresa, $elegida)) {
+            if (!$freno && !$lead['enviado'] && $lead['espera_empresa'] === '' && $avisos->enviarAlLlegar($lead, $empresa, $elegida)) {
                 $leads->marcarEnviado($id, (int) $empresa['id']);
                 $lead = $leads->obtener($id);
             }
-            if (!$avisos->avisarTitular($lead, $ahora)) {
+            if (!$avisos->avisarTitular($lead, $ahora, $freno)) {
                 error_log('[leads] No ha salido el aviso de la solicitud #' . $id . '; se reintentará.');
                 return false;
             }
             // Antes de escribir al cliente: si eso falla, no se repite lo que ya ha salido.
             $leads->marcarAvisado($id);
             $clave = 'confirmacion:' . hash('sha256', $lead['email']);
-            if (!$this->app->limitador()->superado($clave, self::MAX_CONFIRMACIONES, 86400, $ahora)) {
+            if (!$freno && !$this->app->limitador()->superado($clave, self::MAX_CONFIRMACIONES, 86400, $ahora)) {
                 $this->app->limitador()->registrar($clave, $ahora);
                 $avisos->confirmarCliente($lead, $empresa);
             }

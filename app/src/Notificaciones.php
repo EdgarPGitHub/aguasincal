@@ -13,7 +13,7 @@ final class Notificaciones
     }
 
     /** Aviso al titular con enlaces de acción firmados. */
-    public function avisarTitular(array $lead, int $ahora): bool
+    public function avisarTitular(array $lead, int $ahora, bool $freno = false): bool
     {
         $para = (string) $this->app->local('leads_email', '');
         if ($para === '') {
@@ -45,7 +45,7 @@ final class Notificaciones
             ? $this->app->directorio()->destacadaDeZona($lead['municipio'], $lead['provincia'], date('Y-m-d', $ahora),
                 Leads::servicioEfectivo($lead['servicio'], $lead['tipo_cliente']))
             : null;
-        $texto = $this->app->twig()->render('correo/titular.txt.twig', ['lead' => $lead, 'enlaces' => $enlaces, 'zona' => $zona] + $this->comun());
+        $texto = $this->app->twig()->render('correo/titular.txt.twig', ['lead' => $lead, 'enlaces' => $enlaces, 'zona' => $zona, 'freno' => $freno] + $this->comun());
         return $this->correo->enviar($para, $asunto, $texto);
     }
 
