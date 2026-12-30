@@ -26,6 +26,20 @@ return [
     'sitemap_municipios' => [
         '08120', // Matadepera
         '08126', // Montgat
+        '08270', // Sitges
+        '08076', // Esparreguera
+        '08046', // Cardedeu
+        '08115', // Martorelles
+        '03093', // Novelda
+        '46078', // Burjassot
+        '46223', // Sedaví
         '43038', // Cambrils
+    ],
+
+    /** Poblaciones enlazadas desde la portada: con búsquedas reales (30-dic-2026) y al menos 3 empresas. */
+    'portada' => [
+        'Barcelona' => ['08019', '08101', '08015', '08279', '08187', '08121', '08205', '08184', '08301', '08077', '08169', '08114'],
+        'Valencia y Alicante' => ['46250', '46190', '46244', '46102', '03014', '03065'],
+        'Málaga' => ['29054', '29070', '29069'],
     ],
 ];

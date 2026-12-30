@@ -48,6 +48,8 @@ final class Generador
     private array $videos = [];
     /** @var array<string, array>|null esquemas con partes numeradas (data/esquemas.json) */
     private ?array $esquemas = null;
+    /** @var list<array{0: array, 1: int}>|null sede y radio de cada empresa de data/empresas.csv */
+    private ?array $sedesEmpresas = null;
     private string $version;
     private Informe $informe;
 
@@ -424,6 +426,7 @@ final class Generador
             if ($clave === 'home') {
                 $pagina = $this->paginaDesdeDoc($doc, []);
                 $pagina['subtitulo'] = $fm['subtitulo'] ?? '';
+                $pagina['antetitulo'] = $fm['antetitulo'] ?? '';
                 $pagina['schema'] = [$this->schemaOrganizacion(), [
                     '@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => $this->site['nombre'],
                     'url' => $this->site['url'] . '/', 'inLanguage' => 'es-ES',
@@ -435,6 +438,7 @@ final class Generador
                         'ruta' => $d['fm']['ruta'], 'nombre' => $d['fm']['nombre_corto'] ?? $d['fm']['titulo'], 'resumen' => $d['fm']['resumen'] ?? $d['fm']['descripcion'],
                     ], array_filter($this->docs['servicios'], fn ($d) => !empty($d['fm']['resumen'])))),
                     'guias_destacadas' => $this->enlacesGuias(fn ($g) => !empty($g['fm']['destacada'])),
+                    'poblaciones' => $this->poblacionesPortada(),
                     'cubierta' => true,
                 ], $fm['indexable'], 'home', $fm['actualizado'] ?? null);
                 continue;
@@ -454,6 +458,45 @@ final class Generador
                 'contenido_html' => $doc['html'],
             ], $fm['indexable'], 'pagina', $fm['actualizado'] ?? null);
         }
+    }
+
+    /** Enlaces de la portada a las empresas de cada población (config/listados.php). @return array<string, list<array{nombre: string, ruta: string}>> */
+    private function poblacionesPortada(): array
+    {
+        $grupos = [];
+        foreach ($this->app->config('listados')['portada'] as $nombre => $ines) {
+            foreach ($ines as $ine) {
+                $m = $this->app->municipios()->obtener($ine);
+                if ($m !== null) {
+                    $grupos[$nombre][] = ['nombre' => $m['nombre'], 'ruta' => '/empresas/' . $this->app->provincias()->slug($m['provincia']) . '/' . $m['slug'] . '/'];
+                }
+            }
+        }
+        return $grupos;
+    }
+
+    /** ¿Trabaja en el municipio alguna empresa de data/empresas.csv? Si no, su página estaría vacía y no la destacamos. */
+    private function tieneEmpresas(string $ine): bool
+    {
+        if ($this->sedesEmpresas === null) {
+            $this->sedesEmpresas = [];
+            $f = @fopen($this->app->raiz . '/data/empresas.csv', 'r');
+            $cab = $f ? fgetcsv($f, 0, ';', '"', '') : [];
+            while ($f && ($fila = fgetcsv($f, 0, ';', '"', '')) !== false) {
+                $e = count($fila) === count($cab) ? array_combine($cab, $fila) : [];
+                $sede = $e && ($e['retirada'] ?? '') !== '1' ? $this->app->municipios()->obtener($e['municipio_ine']) : null;
+                if ($sede !== null) {
+                    $this->sedesEmpresas[] = [$sede, (int) ($e['radio_km'] ?: 25)];
+                }
+            }
+        }
+        $m = $this->app->municipios()->obtener($ine);
+        foreach ($m !== null ? $this->sedesEmpresas : [] as [$sede, $radio]) {
+            if ($sede['ine'] === $ine || \AguaSinCal\Municipios::distanciaKm($m, $sede) <= $radio) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private function registrarPaginasDureza(): void
@@ -589,6 +632,7 @@ final class Generador
                     'provincia_nombre' => $prov['nombre'],
                     'faq' => $this->preguntasMunicipio($m),
                     'ruta_empresas' => '/empresas/' . $prov['slug'] . '/' . $m['slug'] . '/',
+                    'con_empresas' => $this->tieneEmpresas((string) $m['ine']),
                     'con_osmosis' => in_array((string) $m['ine'], $this->app->config('listados')['servicio_municipio']['osmosis-inversa'] ?? [], true),
                     'cubierta' => $cubierta,
                 ], true, 'dureza-municipio', $m['fecha']);
@@ -952,10 +996,9 @@ final class Generador
             return $n === 0 ? null : ($v[intdiv($n - 1, 2)] + $v[intdiv($n, 2)]) / 2;
         };
         $municipios = [];
-        foreach ($this->app->config('listados')['servicio_municipio']['osmosis-inversa'] ?? [] as $ine) {
-            $m = $this->agua->municipio($ine);
-            if ($m !== null && count($de($m)) === count($claves)) {
-                $municipios[$ine] = ['valores' => array_map(fn ($v) => round($v, 2), $de($m)), 'min_fh' => $m['min_fh'] ?? null, 'max_fh' => $m['max_fh'] ?? null,
+        foreach ($this->agua->municipios() as $m) {
+            if (count($de($m)) === count($claves)) {
+                $municipios[$m['ine']] = ['valores' => array_map(fn ($v) => round($v, 2), $de($m)), 'min_fh' => $m['min_fh'] ?? null, 'max_fh' => $m['max_fh'] ?? null,
                     'apta' => $m['agua']['control']['apta'] ?? null, 'consultado' => $m['agua']['consultado'] ?? null];
             }
         }

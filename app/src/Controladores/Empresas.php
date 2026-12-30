@@ -27,6 +27,7 @@ final class Empresas
     private const CAMPO_TRAMPA = 'sitio_web_2';
 
     private Directorio $directorio;
+    private ?array $durezas = null;
 
     public function __construct(private readonly App $app)
     {
@@ -73,17 +74,23 @@ final class Empresas
         $servicio = isset($this->app->servicios()[$servicio]) ? $servicio : '';
         $filtro = $servicio !== '' ? '?servicio=' . $servicio : '';
         $resultados = [];
+        $parecidos = false;
         if ($q !== '') {
             $resultados = $this->app->municipios()->buscar($q, null, 12);
+            if ($resultados === []) {
+                $resultados = $this->app->municipios()->parecidos($q);
+                $parecidos = $resultados !== [];
+            }
             // Solo se salta la lista si no hay duda (hay municipios con el mismo nombre en provincias distintas).
             $exactos = array_values(array_filter($resultados, fn ($m) => \AguaSinCal\Municipios::normalizar($m['nombre']) === \AguaSinCal\Municipios::normalizar($q)));
-            if (count($resultados) === 1 || count($exactos) === 1) {
+            if (!$parecidos && (count($resultados) === 1 || count($exactos) === 1)) {
                 Http::redirigir($this->rutaMunicipio(count($resultados) === 1 ? $resultados[0] : $exactos[0]) . $filtro);
             }
         }
         return $this->render('pages/empresas.twig', [
             'pagina' => $this->pagina('Empresas de tratamiento de agua', '/empresas/', 'Directorio de empresas de descalcificadores, ósmosis inversa, filtros y fuentes de agua. Busca las que trabajan en tu municipio y pide presupuesto.', $q === '' && $servicio === '', [['nombre' => 'Empresas', 'ruta' => '/empresas/']]),
             'q' => $q,
+            'parecidos' => $parecidos,
             'servicio' => $servicio,
             'resultados' => array_map(fn ($m) => $m + ['ruta' => $this->rutaMunicipio($m) . $filtro], $resultados),
             'bases' => array_map(fn ($lista) => array_map(fn ($b) => $b + ['ruta' => $this->rutaMunicipio($b['m']) . $filtro], $lista), $this->directorio->bases()),
@@ -111,18 +118,22 @@ final class Empresas
             Http::redirigir($ruta); // nadie de aquí tiene apuntado ese servicio: mejor todas que una página vacía
         }
         $prov = $this->app->provincias()->nombre($m['provincia']);
-        $indexable = $servicio === null && Directorio::locales($empresas) >= Directorio::MIN_INDEXABLE;
+        $dureza = $this->durezaPublicada($m);
+        $indexable = $servicio === null && $this->indexable($m, $empresas, $dureza !== null);
         $migas = [['nombre' => 'Empresas', 'ruta' => '/empresas/'], ['nombre' => $m['nombre'], 'ruta' => $ruta]];
         $pagina = $this->pagina(
             sprintf('Empresas de %s en %s', $servicio !== null ? mb_strtolower($this->app->servicios()[$servicio]['nombre']) : self::queOfrecen($todas), $m['nombre']),
             $ruta,
-            sprintf('Empresas de descalcificadores, ósmosis y filtros de agua que trabajan en %s (%s), por servicio y cercanía. Pide presupuesto gratis.', $m['nombre'], $prov),
+            sprintf('%s de descalcificadores, ósmosis y filtros que trabajan en %s (%s). Compara, mira qué equipo encaja con tu agua y pide presupuesto gratis.', count($empresas) > 1 ? count($empresas) . ' empresas' : 'Empresas', $m['nombre'], $prov),
             $indexable,
             $migas,
         );
         $pagina['entradilla'] = $empresas
-            ? sprintf('%d %s en %s o alrededores.%s Primero las destacadas y después las más cercanas.', count($empresas), count($empresas) === 1 ? 'empresa trabaja' : 'empresas trabajan', $m['nombre'], $servicio === null ? ' Están agrupadas por lo que hacen.' : '')
+            ? sprintf('%d %s en %s%s.', count($empresas), count($empresas) === 1 ? 'empresa trabaja' : 'empresas trabajan', $m['nombre'], self::sedes($empresas, $m))
             : sprintf('Todavía no tenemos empresas en %s. Déjanos tu solicitud y buscaremos un profesional de la zona.', $m['nombre']);
+        if (count($empresas) > 1) {
+            $pagina['schema'][] = $this->schemaLista($empresas);
+        }
         return $this->render('pages/empresas-municipio.twig', [
             'pagina' => $pagina,
             'm' => $m,
@@ -132,7 +143,9 @@ final class Empresas
             'por_servicio' => array_filter(array_map(fn ($c) => Directorio::conServicio($todas, $c), array_combine($claves = array_keys($this->app->servicios()), $claves))),
             'rutas_servicio' => $rutas,
             'servicio' => $servicio,
-            'dureza' => $this->durezaPublicada($m),
+            'cal' => $dureza,
+            'agua' => $this->aguaParaBeber($m),
+            'cerca' => $this->poblacionesCercanas($m),
         ]);
     }
 
@@ -158,12 +171,8 @@ final class Empresas
             true,
             [['nombre' => 'Empresas', 'ruta' => '/empresas/'], ['nombre' => $m['nombre'], 'ruta' => $general], ['nombre' => $this->app->servicios()[$servicio]['nombre'], 'ruta' => $ruta]],
         );
-        $aqui = count(array_filter($empresas, fn ($e) => $e['base']['ine'] === $m['ine']));
-        $pagina['entradilla'] = sprintf('%d empresas de %s trabajan en %s%s.', count($empresas), $nombre, $m['nombre'], match (true) {
-            $aqui === 0 => ' desde municipios cercanos',
-            $aqui === count($empresas) => '',
-            default => sprintf(': %d %s aquí su sede y las demás están cerca', $aqui, $aqui === 1 ? 'tiene' : 'tienen'),
-        });
+        $pagina['entradilla'] = sprintf('%d empresas de %s trabajan en %s%s.', count($empresas), $nombre, $m['nombre'], self::sedes($empresas, $m));
+        $pagina['schema'][] = $this->schemaLista($empresas);
         $otras = array_filter(array_map(fn ($ine) => $this->app->municipios()->obtener($ine), $this->app->config('listados')['servicio_municipio'][$servicio]), fn ($o) => $o !== null && $o['ine'] !== $m['ine']);
         return $this->render('pages/empresas-servicio.twig', [
             'pagina' => $pagina,
@@ -410,7 +419,7 @@ final class Empresas
         }
         foreach ($municipios as $m) {
             $lista = $this->directorio->para($m, $hoy, null, $publicadas);
-            if (Directorio::locales($lista) >= Directorio::MIN_INDEXABLE) {
+            if ($this->indexable($m, $lista, $this->durezaPublicada($m) !== null)) {
                 $urls[] = [$this->rutaMunicipio($m), null];
                 foreach ($this->rutasServicio($m, $lista) as $ruta) {
                     $urls[] = [$ruta, null];
@@ -472,16 +481,73 @@ final class Empresas
         ]);
     }
 
+    /**
+     * Solo se ofrecen a Google las páginas de municipio con empresas suficientes y algo propio que contar: una sede allí,
+     * los datos de su agua o búsquedas reales (config/listados.php). Las demás serían la misma lista con otro nombre.
+     */
+    private function indexable(array $m, array $empresas, bool $conAgua): bool
+    {
+        return Directorio::locales($empresas) >= Directorio::MIN_INDEXABLE
+            && ($conAgua || in_array($m['ine'], $this->app->config('listados')['sitemap_municipios'], true)
+                || array_filter($empresas, fn ($e) => $e['base']['ine'] === $m['ine']) !== []);
+    }
+
+    /** « desde municipios cercanos», «: 3 tienen aquí su sede y las demás están cerca»… */
+    private static function sedes(array $empresas, array $m): string
+    {
+        $aqui = count(array_filter($empresas, fn ($e) => $e['base']['ine'] === $m['ine']));
+        return match (true) {
+            $aqui === 0 => ' desde municipios cercanos',
+            $aqui === count($empresas) => '',
+            default => sprintf(': %d %s aquí su sede y %s', $aqui, $aqui === 1 ? 'tiene' : 'tienen', count($empresas) - $aqui === 1 ? 'la otra está cerca' : 'las demás están cerca'),
+        };
+    }
+
+    private function schemaLista(array $empresas): array
+    {
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'ItemList',
+            'numberOfItems' => count($empresas),
+            'itemListElement' => array_map(fn ($i, $e) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $e['nombre_comercial'], 'url' => $this->app->url('/empresa/' . $e['slug'] . '/')], array_keys($empresas), $empresas),
+        ];
+    }
+
+    /** Hasta 8 poblaciones a menos de 30 km con empresas suficientes, para seguir buscando. @return list<array{nombre: string, ruta: string, n: int}> */
+    private function poblacionesCercanas(array $m): array
+    {
+        $cerca = [];
+        foreach ($this->app->municipios()->todos() as $o) {
+            if ($o['ine'] !== $m['ine'] && $o['poblacion'] >= 5000 && abs((float) $o['lat'] - (float) $m['lat']) < 0.3) {
+                $km = \AguaSinCal\Municipios::distanciaKm($m, $o);
+                if ($km <= 30) {
+                    $cerca[] = [$km, $o];
+                }
+            }
+        }
+        usort($cerca, fn ($a, $b) => $a[0] <=> $b[0]);
+        $publicadas = $this->directorio->publicadas();
+        $res = [];
+        foreach (array_slice($cerca, 0, 24) as [, $o]) {
+            $n = count($lista = $this->directorio->para($o, $this->hoy(), null, $publicadas));
+            if (Directorio::locales($lista) >= Directorio::MIN_INDEXABLE) {
+                $res[] = ['nombre' => $o['nombre'], 'ruta' => $this->rutaMunicipio($o), 'n' => $n];
+            }
+            if (count($res) === 8) {
+                break;
+            }
+        }
+        return $res;
+    }
+
     /** Dureza del municipio si tiene página de datos publicada (índice que genera la web estática). */
     private function durezaPublicada(array $m): ?array
     {
         $archivo = (defined('AGUASINCAL_PUBLICA') ? AGUASINCAL_PUBLICA : '') . '/datos/municipios.json';
-        if (!is_file($archivo)) {
-            return null;
-        }
+        $this->durezas ??= is_file($archivo) ? json_decode((string) file_get_contents($archivo), true) ?: [] : [];
         $nombre = $m['nombre'];
         $prov = $this->app->provincias()->nombre($m['provincia']);
-        foreach (json_decode((string) file_get_contents($archivo), true) ?: [] as $fila) {
+        foreach ($this->durezas as $fila) {
             if (($fila['n'] ?? '') === $nombre && ($fila['p'] ?? '') === $prov) {
                 return ['fh' => (float) $fila['f'], 'ruta' => (string) $fila['r']];
             }
@@ -489,7 +555,7 @@ final class Empresas
         return null;
     }
 
-    /** Análisis del agua para beber que deja la web estática (solo los municipios con página de ósmosis). */
+    /** Análisis del agua para beber que deja la web estática (los municipios con todos los datos). */
     private function aguaParaBeber(array $m): ?array
     {
         $archivo = (defined('AGUASINCAL_PUBLICA') ? AGUASINCAL_PUBLICA : '') . '/datos/agua-beber.json';

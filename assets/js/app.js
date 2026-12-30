@@ -63,15 +63,34 @@
     form.appendChild(input);
   }
 
-  /* Clics en Llamar / WhatsApp (recuento agregado, sin datos personales) */
-  document.addEventListener('click', function (ev) {
-    var enlace = ev.target.closest && ev.target.closest('[data-evento]');
-    if (!enlace || !navigator.sendBeacon) { return; }
+  /* Clics en Llamar / WhatsApp y en el buscador de empresas (recuento agregado, sin datos personales) */
+  function contar(tipo) {
+    if (!navigator.sendBeacon) { return; }
     var datos = new FormData();
-    datos.append('tipo', enlace.getAttribute('data-evento'));
+    datos.append('tipo', tipo);
     datos.append('pagina', location.pathname);
     navigator.sendBeacon('/api/evento.php', datos);
+  }
+  document.addEventListener('click', function (ev) {
+    var enlace = ev.target.closest && ev.target.closest('[data-evento]');
+    if (enlace) { contar(enlace.getAttribute('data-evento')); }
   });
+
+  /* Ventana «Encuentra empresas en tu zona». Solo se abre al pulsar; sin JavaScript, el enlace lleva a /empresas/ */
+  var ventana = document.getElementById('ventana-empresas');
+  if (ventana && ventana.showModal) {
+    document.addEventListener('click', function (ev) {
+      var enlace = ev.target.closest && ev.target.closest('[data-abrir-buscador]');
+      if (!enlace || ev.ctrlKey || ev.metaKey || ev.shiftKey) { return; }
+      ev.preventDefault();
+      ventana.showModal();
+      contar('buscador');
+      var poblacion = ventana.querySelector('input[type="search"]');
+      if (poblacion.value === '') { poblacion.focus(); } else { ventana.querySelector('.buscador .boton').focus(); }
+    });
+    ventana.addEventListener('click', function (ev) { if (ev.target === ventana) { ventana.close(); } });
+    window.addEventListener('pageshow', function (ev) { if (ev.persisted && ventana.open) { ventana.close(); } });
+  }
 
   /* Vídeos: miniatura con botón; el vídeo se descarga y arranca al pulsar */
   document.querySelectorAll('.video__boton').forEach(function (boton) {
@@ -124,12 +143,13 @@
   document.querySelectorAll('form[data-buscador]').forEach(function (form) {
     var input = form.querySelector('input[type="search"]');
     var lista = form.querySelector('.buscador__resultados');
+    var deEmpresas = form.getAttribute('data-buscador') === 'empresas';
     var actuales = [];
     var activo = -1;
     function pintar() {
       lista.innerHTML = '';
       if (!actuales.length) {
-        if (input.value.trim().length >= 2 && municipios) {
+        if (!deEmpresas && input.value.trim().length >= 2 && municipios) {
           var li = document.createElement('li');
           li.className = 'nota';
           li.textContent = 'Sin resultados. Prueba con otro nombre o consulta tu provincia.';
@@ -141,20 +161,30 @@
       actuales.forEach(function (m, i) {
         var li = document.createElement('li');
         var a = document.createElement('a');
-        a.href = m.r;
+        if (deEmpresas) {
+          a.href = '#';
+          a.addEventListener('click', function (ev) { ev.preventDefault(); irAEmpresas(m); });
+        } else { a.href = m.r; }
         a.setAttribute('role', 'option');
-        a.id = 'mun-' + i;
+        a.id = input.id + '-' + i;
         if (i === activo) { a.setAttribute('aria-selected', 'true'); }
         var nombre = document.createElement('span');
         nombre.textContent = m.n;
         var extra = document.createElement('small');
-        extra.textContent = (m.f !== null ? m.f.toLocaleString('es-ES', { maximumFractionDigits: 0 }) + ' °fH · ' : '') + m.p;
+        extra.textContent = (!deEmpresas && m.f !== null ? m.f.toLocaleString('es-ES', { maximumFractionDigits: 0 }) + ' °fH · ' : '') + m.p;
         a.appendChild(nombre);
         a.appendChild(extra);
         li.appendChild(a);
         lista.appendChild(li);
       });
       lista.hidden = false;
+    }
+    /* A las empresas de ese municipio, con el servicio elegido. Si no tiene página de agua propia, lo resuelve el servidor */
+    function irAEmpresas(m) {
+      var servicio = form.querySelector('select[name="servicio"]').value;
+      if (m.r.indexOf('#') === -1) {
+        location.href = m.r.replace('/dureza-agua/', '/empresas/') + (servicio ? '?servicio=' + encodeURIComponent(servicio) : '');
+      } else { input.value = m.n; form.submit(); }
     }
     input.addEventListener('focus', cargarMunicipios);
     input.addEventListener('input', function () {
@@ -171,6 +201,10 @@
       }
     });
     form.addEventListener('submit', function (ev) {
+      if (deEmpresas) {
+        if (activo >= 0 && actuales[activo]) { ev.preventDefault(); irAEmpresas(actuales[activo]); }
+        return;
+      }
       ev.preventDefault();
       cargarMunicipios().then(function () {
         var resultados = actuales.length ? actuales : buscar(input.value);
@@ -182,7 +216,7 @@
       if (!form.contains(ev.target)) { lista.hidden = true; }
     });
     // Búsqueda que llega por URL (?q=…), por ejemplo desde el formulario sin JavaScript de otra página.
-    if (params.get('q') && form.closest('main')) {
+    if (!deEmpresas && params.get('q') && form.closest('main')) {
       input.value = params.get('q');
       cargarMunicipios().then(function () { actuales = buscar(input.value); pintar(); });
     }

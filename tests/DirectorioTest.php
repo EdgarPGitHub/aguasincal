@@ -44,6 +44,11 @@ final class DirectorioTest extends TestCase
         $this->assertSame('29067', $m->buscar('Malaga')[0]['ine']);
         $this->assertSame('03014', $m->buscar('alicante')[0]['ine'], 'Nombres bilingües: vale cualquiera de las dos formas');
         $this->assertSame([], $m->buscar('x'));
+        foreach (['Esplugas' => '08077', 'Martorellas' => '08115', 'San Cugat' => '08205', 'Tarrasa' => '08279', 'Sardañola' => '08266', 'Lérida' => '25120', 'Villafranca del Panadés' => '08305'] as $escrito => $ine) {
+            $this->assertSame([], $m->buscar($escrito));
+            $this->assertSame($ine, $m->parecidos($escrito)[0]['ine'] ?? null, $escrito);
+        }
+        $this->assertSame([], $m->parecidos('xyzqwk'));
     }
 
     public function testValidaLaFichaYResuelveElMunicipio(): void
@@ -519,6 +524,23 @@ final class DirectorioTest extends TestCase
         $this->assertStringContainsString('Más empresas de ósmosis inversa en Girona</h2>', $html);
         $this->assertStringContainsString('<h1>Empresas de mantenimiento y reparación en Girona</h1>', $this->ver($app, '/empresas/girona/girona/?servicio=mantenimiento-reparacion'));
         $this->assertStringNotContainsString('?servicio=fuentes-agua-empresas', $html, 'Sin empresas de ese servicio, no se ofrece el filtro');
+    }
+
+    public function testUnaPoblacionSinNadaPropioNoSeOfreceAGoogle(): void
+    {
+        $app = $this->app();
+        foreach (['Uno', 'Dos', 'Tres'] as $nombre) {
+            $this->publicar($app, ['nombre_comercial' => $nombre, 'municipio' => 'Terrassa', 'servicios' => ['descalcificadores'], 'radio_km' => '10']);
+        }
+        $terrassa = $this->ver($app, '/empresas/barcelona/terrassa/');
+        $this->assertStringNotContainsString('noindex', $terrassa, 'Con sede allí');
+        $this->assertStringContainsString('3 empresas trabajan en Terrassa.', $terrassa);
+        $this->assertStringContainsString('"@type":"ItemList","numberOfItems":3', $terrassa);
+        $this->assertStringContainsString('<a href="/empresas/barcelona/rubi/">Rubí</a>', $terrassa, 'Poblaciones cercanas con empresas');
+        $rubi = $this->ver($app, '/empresas/barcelona/rubi/');
+        $this->assertStringContainsString('3 empresas trabajan en Rubí desde municipios cercanos.', $rubi);
+        $this->assertStringContainsString('noindex', $rubi, 'Sin sede, sin datos del agua y sin búsquedas: la misma lista con otro nombre');
+        $this->assertStringContainsString('¿Es alguna de estas?', $this->ver($app, '/empresas/?q=martorellas'));
     }
 
     public function testLaPaginaDeUnServicioSoloExisteEnElPilotoYConEmpresasSuficientes(): void

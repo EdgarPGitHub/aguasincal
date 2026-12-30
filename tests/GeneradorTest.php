@@ -52,11 +52,23 @@ final class GeneradorTest extends TestCase
         $this->assertStringContainsString('Equipo AguaSinCal', $guia);
     }
 
+    public function testElBuscadorDeEmpresasEstaEnTodasLasPaginas(): void
+    {
+        $portada = (string) file_get_contents(self::$salida . '/index.html');
+        $this->assertStringContainsString('id="portada-poblacion" name="q"', $portada);
+        $this->assertStringNotContainsString('class="boton flotante"', $portada, 'En la portada ya está el buscador');
+        $municipio = (string) file_get_contents(self::$salida . '/dureza-agua/barcelona/vilaprova-de-mar/index.html');
+        $this->assertStringContainsString('class="boton flotante" href="/empresas/"', $municipio, 'Sin JavaScript lleva al directorio');
+        $this->assertStringContainsString('id="ventana-poblacion" name="q" type="search" placeholder="P. ej. Sabadell" value="Vilaprova de Mar"', $municipio);
+        $this->assertStringNotContainsString('¿Quién lo instala en', $municipio, 'Sin empresas cerca no se promete una lista');
+    }
+
     public function testEsquemasConPartesNumeradas(): void
     {
         $guia = (string) file_get_contents(self::$salida . '/guias/descalcificador-no-gasta-sal/index.html');
         $this->assertSame(1, substr_count($guia, '<figure class="esquema">'));
-        $this->assertSame(6, substr_count($guia, '<circle '), 'Un número por parte');
+        $figura = explode('</figure>', explode('<figure class="esquema">', $guia)[1])[0];
+        $this->assertSame(6, substr_count($figura, '<circle '), 'Un número por parte');
         $this->assertSame(3, substr_count($guia, 'esquema__parte--suave'), 'Tres partes sin resaltar en la leyenda');
         $this->assertMatchesRegularExpression('#<img src="/assets/img/esquema-descalcificador\.webp\?v=[0-9a-f]+" alt="[^"]{40,}" width="\d+" height="\d+" loading="lazy"#', $guia);
         $servicio = (string) file_get_contents(self::$salida . '/osmosis-inversa/index.html');

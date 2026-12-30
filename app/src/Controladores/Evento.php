@@ -6,10 +6,10 @@ namespace AguaSinCal\Controladores;
 use AguaSinCal\App;
 use AguaSinCal\Http;
 
-/** /api/evento.php — cuenta clics en "Llamar" y "WhatsApp" por página y día. Sin cookies ni datos personales. */
+/** /api/evento.php — cuenta clics en "Llamar" y "WhatsApp", y las veces que se abre el buscador de empresas, por página y día. Sin cookies ni datos personales. */
 final class Evento
 {
-    public const TIPOS = ['llamar', 'whatsapp'];
+    public const TIPOS = ['llamar', 'whatsapp', 'buscador'];
 
     public function __construct(private readonly App $app)
     {

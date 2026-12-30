@@ -22,6 +22,17 @@
       <p class="nota">Fuente: <a href="https://sinac.sanidad.gob.es/CiudadanoWeb/ciudadano/informacionAbastecimientoActionEntrada.do" rel="noopener">SINAC, Ministerio de Sanidad</a>. Muestra más reciente: {{ m.fecha|fecha }}{% if m.agua.consultado %} · datos consultados el {{ m.agua.consultado|fecha }}{% endif %}. 1 °fH = 10 mg/L de carbonato cálcico.{% if m.zonas|filter(z => z.calculada)|length %} *Calculada con el calcio y el magnesio.{% endif %} <a href="/metodologia-datos/">Cómo calculamos esto</a>.</p>
     </section>
 
+    {% if con_empresas %}
+    <aside class="accesos" aria-label="Empresas de la zona">
+      <p class="accesos__titulo">¿Quién lo instala en {{ m.nombre }}?</p>
+      <p>Mira las empresas que trabajan allí, de más cerca a más lejos, y pide presupuesto a la que prefieras.</p>
+      <p class="accesos__botones">
+        <a class="boton" href="{{ ruta_empresas }}">Ver empresas en {{ m.nombre }}</a>
+        <a class="boton boton--sec" href="/presupuesto/?origen={{ pagina.ruta }}" rel="nofollow">Pedir presupuesto</a>
+      </p>
+    </aside>
+    {% endif %}
+
     {% if m.agua %}
     <section class="bloque">
       <h2>El agua de {{ m.nombre }} en cifras</h2>

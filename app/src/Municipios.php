@@ -9,6 +9,13 @@ namespace AguaSinCal;
  */
 final class Municipios
 {
+    /** Nombres en castellano que no se parecen lo bastante al oficial (normalizados). */
+    private const EN_CASTELLANO = [
+        'lerida' => 'lleida', 'gerona' => 'girona', 'ibiza' => 'eivissa', 'sardanola' => 'cerdanyola del valles', 'sardanola del valles' => 'cerdanyola del valles',
+        'villanueva y geltru' => 'vilanova i la geltru', 'san baudilio de llobregat' => 'sant boi de llobregat',
+        'san feliu de guixols' => 'sant feliu de guixols', 'seo de urgel' => 'la seu d\'urgell', 'la seo de urgel' => 'la seu d\'urgell',
+    ];
+
     /** @var array<string, array{ine: string, nombre: string, slug: string, provincia: string, poblacion: int, lat: ?float, lon: ?float, busca: string}>|null */
     private ?array $todos = null;
 
@@ -115,6 +122,41 @@ final class Municipios
             }
             if ($nivel !== null) {
                 $encontrados[] = [$nivel, -$m['poblacion'], $m];
+            }
+        }
+        usort($encontrados, fn ($a, $b) => [$a[0], $a[1]] <=> [$b[0], $b[1]]);
+        return array_map(fn ($e) => $e[2], array_slice($encontrados, 0, $max));
+    }
+
+    /**
+     * Para cuando buscar() no encuentra nada: nombres parecidos («Esplugas», «Martorellas», «San Cugat»), los más
+     * poblados primero a igualdad de parecido.
+     * @return list<array>
+     */
+    public function parecidos(string $texto, int $max = 6): array
+    {
+        $q = self::normalizar($texto);
+        $q = self::EN_CASTELLANO[$q] ?? $q;
+        $largo = strlen($q);
+        if ($largo < 4 || $largo > 60) {
+            return [];
+        }
+        $tolerancia = $largo < 6 ? 1 : ($largo < 14 ? 2 : 3);
+        $encontrados = [];
+        foreach ($this->todos() as $m) {
+            $mejor = 99;
+            foreach (array_unique([$m['busca'], ...array_map([self::class, 'normalizar'], explode('/', $m['nombre']))]) as $n) {
+                if (abs(strlen($n) - $largo) <= $tolerancia) {
+                    $mejor = min($mejor, levenshtein($q, $n));
+                }
+                // «san cugat» por «sant cugat del valles»: se compara con el principio del nombre, a igualdad de palabras.
+                $principio = implode(' ', array_slice(explode(' ', $n), 0, substr_count($q, ' ') + 1));
+                if ($principio !== $n && abs(strlen($principio) - $largo) <= $tolerancia) {
+                    $mejor = min($mejor, levenshtein($q, $principio));
+                }
+            }
+            if ($mejor <= $tolerancia) {
+                $encontrados[] = [$mejor, -$m['poblacion'], $m];
             }
         }
         usort($encontrados, fn ($a, $b) => [$a[0], $a[1]] <=> [$b[0], $b[1]]);

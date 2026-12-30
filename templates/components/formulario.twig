@@ -31,6 +31,6 @@
     </label>
   </div>
   <button class="boton boton--ancho" type="submit">Ver disponibilidad y pedir presupuesto</button>
-  <p class="form-paso1__nota">Gratis y sin compromiso. Solo te pediremos tu nombre y teléfono en el siguiente paso.</p>
+  <p class="form-paso1__nota">Gratis y sin compromiso. En el siguiente paso te pedimos tus datos de contacto y qué necesitas.</p>
 </form>
 {% if empresas ?? false %}<p class="form-paso1__empresas">¿Prefieres elegir tú? <a href="/empresas/?{{ empresas is same as(true) ? '' : 'q=' ~ empresas|url_encode ~ '&amp;' }}servicio={{ servicio_fijo|url_encode }}" rel="nofollow">Mira las empresas que trabajan en {{ empresas is same as(true) ? 'tu zona' : empresas }}</a>.</p>{% endif %}

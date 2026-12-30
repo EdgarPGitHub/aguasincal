@@ -1,0 +1,29 @@
+{#- Qué conviene según el agua del municipio (página general de empresas). Variables: m, dureza (fh, ruta), agua (o null), ruta_osmosis (o null). -#}
+{% set cat = dureza(cal.fh) %}
+<section class="bloque agua-municipio" id="agua">
+  <h2>¿Descalcificador u ósmosis en {{ m.nombre }}?</h2>
+  <div class="rejilla rejilla--2">
+    <div class="tarjeta">
+      <h3>Para la cal: descalcificador</h3>
+      <p>El agua de {{ m.nombre }} tiene <b>{{ cal.fh|num(1) }} °fH</b> ({{ cat.nombre|lower }}){% if agua and agua.min_fh is not null and agua.max_fh - agua.min_fh >= 3 %}; según la zona, de {{ agua.min_fh|num }} a {{ agua.max_fh|num }}{% endif %}.
+      {% if cat.clave == 'blanda' %}Con tan poca cal no suele hacer falta un descalcificador.
+      {% elseif cat.clave == 'media' %}La cal ya se nota en grifos, mampara y termo. Un descalcificador la quita en toda la casa.
+      {% elseif cat.clave == 'dura' %}La cal se acumula en el termo, la caldera y la lavadora. Un descalcificador los protege y deja la mampara más limpia.
+      {% else %}Es mucha cal: el termo, la caldera y la lavadora lo sufren pronto. Es donde más se aprovecha un descalcificador.{% endif %}</p>
+      <p><a href="/guias/precio-descalcificador/">Qué cuesta y qué comparar</a></p>
+    </div>
+    <div class="tarjeta">
+      <h3>Para beber: ósmosis</h3>
+      {% if agua %}{% set veces = agua.habitual.cloruro ? agua.valores.cloruro / agua.habitual.cloruro : 1 %}
+      <p>Lleva <b>{{ agua.valores.cloruro|num }} mg/L de cloruros</b>; lo habitual son {{ agua.habitual.cloruro|num }}.
+      {% if veces >= 4 %}Son muchas sales y se notan en el sabor. La ósmosis retiene la mayor parte.
+      {% elseif veces >= 2 %}Las sales pueden notarse en el sabor. La ósmosis las reduce; un filtro de carbón solo quita el cloro.
+      {% else %}Es una cantidad normal. La ósmosis compensa si quieres un agua más suave o dejar de comprar garrafas.{% endif %}</p>
+      {% else %}
+      <p>La ósmosis quita cal, sales y sabor a cloro del agua que bebes. Se instala bajo el fregadero, con su propio grifo.</p>
+      {% endif %}
+      <p>{% if ruta_osmosis %}<a href="{{ ruta_osmosis }}">Empresas de ósmosis en {{ m.nombre }}</a>{% else %}<a href="/guias/descalcificador-o-osmosis/">Cómo elegir entre los dos</a>{% endif %}</p>
+    </div>
+  </div>
+  <p class="nota">Datos oficiales del SINAC (Ministerio de Sanidad). <a href="{{ cal.ruta }}">Todos los datos del agua de {{ m.nombre }}</a>.</p>
+</section>

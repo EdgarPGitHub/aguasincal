@@ -51,12 +51,10 @@
       <span class="menu__barras" aria-hidden="true"><span></span><span></span><span></span></span><span class="menu__texto">Menú</span>
     </button>
     <nav class="menu__nav" id="menu-principal" aria-label="Principal">
-      <a href="/descalcificadores/">Descalcificadores</a>
-      <a href="/osmosis-inversa/">Ósmosis</a>
-      <a href="/fuentes-agua-empresas/">Fuentes de agua</a>
-      <a href="/dureza-agua/">Dureza del agua</a>
-      <a href="/empresas/">Empresas</a>
-      <a href="/guias/">Guías</a>
+      {% for e in [['/descalcificadores/', 'Descalcificadores', 'gota'], ['/osmosis-inversa/', 'Ósmosis', 'vaso'], ['/fuentes-agua-empresas/', 'Fuentes de agua', 'fuente'], ['/dureza-agua/', 'Dureza del agua', 'dureza'], ['/guias/', 'Guías', 'guia']] %}
+      <a href="{{ e[0] }}">{% include 'components/icono.twig' with {icono: e[2]} only %}{{ e[1] }}</a>
+      {% endfor %}
+      <a class="boton boton--sec boton--peque" href="/empresas/">{% include 'components/icono.twig' with {icono: 'lugar'} only %}Buscar empresas</a>
       <a class="boton boton--peque" href="/presupuesto/">Pedir presupuesto</a>
     </nav>
   </div>
@@ -114,12 +112,25 @@
   </div>
 </footer>
 
+{% set ruta_actual = pagina.ruta ?? '' %}
+{% set de_formulario = (body_class ?? '') == 'pagina-form' %}
+{% set en_empresas = ruta_actual starts with '/empresa' %}
 <div class="barra-movil" role="navigation" aria-label="Contacto rápido">
-  <a class="boton" href="/presupuesto/">Pedir presupuesto</a>
-  {% if not ((pagina.ruta ?? '') starts with '/empresa') %}<a class="boton boton--sec" href="/empresas/{{ (servicio_form ?? '') ? '?servicio=' ~ servicio_form|url_encode : '' }}" rel="nofollow">Ver empresas</a>{% endif %}
+  <a class="boton" href="/presupuesto/?{{ (servicio_form ?? '') ? 'servicio=' ~ servicio_form|url_encode ~ '&amp;' }}origen={{ ruta_actual }}" rel="nofollow">Pedir presupuesto</a>
+  {% if not en_empresas %}<a class="boton boton--sec" href="/empresas/{{ (servicio_form ?? '') ? '?servicio=' ~ servicio_form|url_encode : '' }}" rel="nofollow" data-abrir-buscador>Ver empresas</a>{% endif %}
   {% if cubierta and site.telefono_enlace %}<a class="boton boton--sec" href="tel:+{{ site.telefono_enlace }}" data-evento="llamar">Llamar</a>{% endif %}
   {% if cubierta and site.whatsapp %}<a class="boton boton--sec" href="{{ whatsapp_url('Hola, vengo de aguasincal.es (' ~ pagina.ruta ~ ')') }}" data-evento="whatsapp" rel="nofollow">WhatsApp</a>{% endif %}
 </div>
+{% if not de_formulario and ruta_actual != '/empresas/' %}
+{% if not en_empresas and ruta_actual != '/' %}<a class="boton flotante" href="/empresas/" rel="nofollow" data-abrir-buscador>{% include 'components/icono.twig' with {icono: 'lugar'} only %}Empresas en tu zona</a>{% endif %}
+<dialog class="ventana" id="ventana-empresas" aria-labelledby="ventana-titulo">
+  <form method="dialog"><button class="ventana__cerrar" aria-label="Cerrar">{% include 'components/icono.twig' with {icono: 'cerrar'} only %}</button></form>
+  <h2 id="ventana-titulo">Encuentra empresas en tu zona</h2>
+  <p>Verás las que trabajan en tu población, de más cerca a más lejos.</p>
+  {% include 'components/buscador-empresas.twig' with {id: 'ventana', servicio: servicio_form ?? '', municipio: en_empresas ? '' : (m ?? {}).nombre ?? '', servicios: servicios} only %}
+  <p class="nota">¿No sabes qué necesitas? <a href="/guias/descalcificador-o-osmosis/">Descalcificador u ósmosis: cómo elegir</a>. ¿Prefieres que te llamen? <a href="/presupuesto/?origen={{ ruta_actual }}" rel="nofollow">Pide presupuesto</a>.</p>
+</dialog>
+{% endif %}
 <script src="{{ asset('js/app.js') }}" defer></script>
 </body>
 </html>

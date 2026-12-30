@@ -123,6 +123,16 @@ en local sin la conversación original. Lo más reciente manda sobre lo anterior
     apariciones, posición media 62,4. «osmosis inversa hospitalet» 33 apariciones, posición 22; «empresa osmosis inversa barcelona» 8, posición 22;
     «osmosis sabadell» 7, posición 39. Los presupuestos pedidos desde esas páginas guardan su ruta como página de origen.
   - **Mantenimiento, aún no:** faltan empresas que confirmen que lo ofrecen.
+  - **Buscador de empresas en toda la web (30-dic):** portada (antes buscaba la dureza), menú, botón fijo en ordenador y barra en móvil, que abren una
+    ventana (`components/buscador-empresas.twig`); nunca se abre sola, porque Google penaliza las ventanas que tapan la página. Sugiere
+    nombres parecidos si se escribe mal o en castellano (`Municipios::parecidos`). Panel → Clics cuenta cuántas veces se abre («buscador»).
+  - **Páginas de población (30-dic):** añaden qué conviene con el agua de allí y poblaciones cercanas. Se indexan con 3 empresas o más y algo propio: sede
+    allí, datos del agua o búsquedas reales. **No crear más combinaciones de servicio y población** hasta medir.
+  - **Lo que se busca (30-dic, Google Ads de noviembre, sugerencias de Google y Search Console):** sobre todo «osmosis + ciudad»: Barcelona 480 al mes, Terrassa 210,
+    Girona 90, Reus 40, Málaga 30, Mataró 20, Tarragona 20. «Descalcificadores + ciudad»: Terrassa 30, Barcelona 20. En pueblos, casi nada medible.
+    Search Console, `/empresas/` del 1 al 28-dic: 2 clics, 2.990 apariciones, posición 60,5. Mejores: «empresa osmosis mataró» 6,6,
+    «empresa osmosis el prat» 12,8, «descalcificador sabadell» 20,8, «osmosis inversa hospitalet» 20,7.
+    **Faltan empresas** en Girona, Vic, Blanes, Tortosa (ninguna) y en Tarragona, Reus, Cambrils, Lleida (2 o menos): sin ellas no hay página que ofrecer.
 - **Imágenes para compartir y para Google (23-dic):** todas las páginas llevan `og:image` (antes, 4 de 1.379). Son escenas 3D
   propias, con los equipos en uso (Edgar descartó los iconos planos, los cortes y la cal en costra): `ilustraciones/web.py` (Blender,
   `pip install bpy`) y `node scripts/ilustraciones.js`; reparto y textos alternativos en `app/src/Imagenes.php`. Los municipios usan

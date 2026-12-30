@@ -1,9 +1,10 @@
 ---
 clave: home
-titulo: Agua sin cal en casa o en tu negocio
-seo_title: "Descalcificadores y ósmosis: presupuesto gratis | AguaSinCal"
-descripcion: "Consulta la dureza del agua de tu municipio y pide presupuesto gratis de descalcificador, ósmosis inversa, filtros o fuente de agua a profesionales verificados."
-subtitulo: "Consulta la dureza del agua de tu municipio y recibe presupuesto de un profesional verificado de tu zona: descalcificadores, ósmosis inversa, filtros y fuentes de agua, en compra o alquiler."
+titulo: Empresas de descalcificadores y ósmosis en tu zona
+antetitulo: Agua sin cal en casa o en tu negocio
+seo_title: "Empresas de descalcificadores y ósmosis en tu zona | AguaSinCal"
+descripcion: "Encuentra empresas de descalcificadores, ósmosis inversa, filtros y fuentes de agua en tu población, mira cómo es tu agua y pide presupuesto gratis."
+subtitulo: "Busca quién trabaja en tu población y compara, o pide presupuesto gratis y te contacta un profesional verificado."
 ruta: /
 estado: publicado
 actualizado: 2026-10-05

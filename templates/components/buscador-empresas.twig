@@ -1,0 +1,17 @@
+{#- Buscador de empresas por servicio y población. Funciona sin JavaScript (lo resuelve /empresas/).
+    Variables: id (prefijo único en la página), servicio ('' o clave), municipio (texto inicial, opcional), boton (opcional). -#}
+<form class="buscador buscador--empresas" action="/empresas/" method="get" role="search" data-buscador="empresas">
+  <div class="buscador__que">
+    <label for="{{ id }}-servicio">¿Qué necesitas?</label>
+    <select id="{{ id }}-servicio" name="servicio">
+      <option value="">Todavía no lo sé</option>
+      {% for slug, s in servicios %}{% if slug != 'comunidades' %}<option value="{{ slug }}"{{ slug == (servicio ?? '') ? ' selected' }}>{{ s.formulario }}</option>{% endif %}{% endfor %}
+    </select>
+  </div>
+  <div class="buscador__donde">
+    <label for="{{ id }}-poblacion">¿En qué población?</label>
+    <input id="{{ id }}-poblacion" name="q" type="search" placeholder="P. ej. Sabadell" value="{{ municipio ?? '' }}" required autocomplete="off" aria-autocomplete="list" aria-controls="{{ id }}-lista">
+    <ul id="{{ id }}-lista" class="buscador__resultados" role="listbox" aria-label="Poblaciones" hidden></ul>
+  </div>
+  <button class="boton" type="submit">{{ boton ?? 'Ver empresas' }}</button>
+</form>
